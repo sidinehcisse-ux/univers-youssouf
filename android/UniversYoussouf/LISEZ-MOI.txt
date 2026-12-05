@@ -1,0 +1,23 @@
+L'UNIVERS DE YOUSSOUF — appli Android
+=====================================
+
+1. Dézippe ce dossier sur ton PC (par exemple dans Documents).
+2. Ouvre Android Studio > File > Open > choisis le dossier « UniversYoussouf ».
+   Android Studio télécharge ce qu'il faut tout seul (quelques minutes la première fois).
+   S'il propose de mettre à jour Gradle ou le plugin Android : clique « Update ».
+3. Menu Build > Build App Bundle(s) / APK(s) > Build APK(s).
+4. Clique sur « locate » : le fichier est app/build/outputs/apk/debug/app-debug.apk
+5. Copie l'APK sur la tablette (câble USB ou Google Drive) et ouvre-le pour l'installer
+   (autorise « installer des applis inconnues » si la tablette le demande).
+   Ou, tablette branchée en USB avec le mode développeur : bouton ▶ Run dans Android Studio.
+
+Dans l'appli :
+- 🔓 en haut à droite > « Activer » : l'appli est épinglée, Youssouf ne peut plus en sortir.
+  Pour sortir : 🔒 puis la multiplication (réservée aux parents).
+- 🔓 > « Réglages parents » : choisir la voix la plus naturelle (⭐), la vitesse,
+  et enregistrer ta propre voix pour le wolof, le soninké et l'arabe.
+- Pour des voix plus humaines : Paramètres de la tablette > Système > Langues >
+  Synthèse vocale > Moteur Google > installer les voix françaises, arabes, anglaises
+  de « haute qualité ».
+
+Pour modifier le contenu de l'appli : les fichiers sont dans app/src/main/assets/www
