@@ -287,7 +287,7 @@ h1,h2{text-shadow:0 2px 14px rgba(0,0,0,.25)}
 .vchip{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#fff;box-shadow:0 3px 0 #d3dcef;font-size:17px;color:var(--ink)}
 .anihero{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.anibig{font-size:clamp(110px,16vw,160px);line-height:1}
 .ptile .flag{width:84px;height:56px}
-#exmap{width:100%;height:min(74vh,900px);min-height:380px}.exwrap .glsearch{z-index:3}.exwrap .glzoom,.exwrap .glcard{z-index:3}.exwrap .glcard{max-height:48%;overflow:auto}.exsmall .exmk .em{font-size:20px}
+#exmap{width:100%;height:min(74vh,900px);min-height:380px}.exwrap .glsearch{z-index:3}.exwrap .glzoom,.exwrap .glcard{z-index:3}.exwrap .glcard{max-height:48%;overflow:auto}.exsmall .exmk .em{font-size:20px}.glcard .facts{grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}.glcard .fact{padding:6px 10px;min-height:0}.glcard .fact b{font-size:13px}.glcard .fact span{font-size:16px}
 .exmsg[hidden]{display:none!important}.exmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;font-weight:800;font-size:22px;padding:30px;background:rgba(6,10,31,.6);z-index:2}
 .exmk{display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer}.exmk .em{font-size:30px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}.exmk b{display:none;background:rgba(255,255,255,.95);color:var(--ink);padding:2px 8px;border-radius:10px;font-size:13px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .exlab .exmk b{display:block}.exlab .exmk .em{font-size:40px}
@@ -626,8 +626,9 @@ const TYPE_FR={museum:"Musée",place_of_worship:"Lieu de prière",monument:"Monu
 function cssOnce(href){if(document.querySelector(`link[href="${href}"]`))return;const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l)}
 async function wikiNear(lat,lon,r=10000,n=40){const u=`https://fr.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${lat}%7C${lon}&gsradius=${r}&gslimit=${n}&format=json&origin=*`;const j=await (await fetch(u)).json();return (j.query&&j.query.geosearch)||[]}
 async function wikiSum(title){const j=await (await fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")))).json();return j&&j.extract?j:null}
-async function wikiFind(name,lat,lon){try{const L=await wikiNear(lat,lon,2000,15),n=gnorm(name);const a=L.find(x=>gnorm(x.title).includes(n)||n.includes(gnorm(x.title)));if(a)return a.title}catch(e){}
-  try{const j=await (await fetch(`https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(name)}&srlimit=1&format=json&origin=*`)).json();const s=j.query&&j.query.search&&j.query.search[0];if(s)return s.title}catch(e){}return null}
+async function wikiFind(name,lat,lon){const n=gnorm(name);let L=[];try{L=await wikiNear(lat,lon,5000,20);const a=L.find(x=>gnorm(x.title)===n);if(a)return a.title}catch(e){}
+  try{const j=await (await fetch(`https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(name)}&srlimit=3&format=json&origin=*`)).json();const s=(j.query&&j.query.search)||[];const ex=s.find(x=>gnorm(x.title)===n)||s.find(x=>gnorm(x.title).startsWith(n));if(ex)return ex.title}catch(e){}
+  const a=L.find(x=>gnorm(x.title).includes(n));return a?a.title:null}
 async function whereAmI(lat,lon,z=17){const r=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=${z}&accept-language=fr`)).json(),a=r.address||{};
   return [[a.road,"La rue"],[a.suburb||a.city_district||a.quarter||a.neighbourhood,"Le quartier"],[a.city||a.town||a.village||a.municipality,"La ville"],[a.state,"La région"],[a.country,"Le pays"]].filter(p=>p[0])}
 const firstSent=(t,n=3)=>{const s=(t||"").replace(/\s*\([^)]*\)/g,"").match(/[^.!?]+[.!?]+/g)||[t];return s.slice(0,n).join(" ").trim()};

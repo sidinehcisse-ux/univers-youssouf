@@ -13,6 +13,8 @@ Changer aussi `CACHE` dans sw.js (univers-vNN) pour la version web.
   Le globe 3D est entre /*GLOBE-START*/ et /*GLOBE-END*/ (la copie lisible est dans outils/globe-source.js).
 - data.js : les contenus (pays, lettres, sons, histoires, langues…).
 - emo.js : icônes vectorielles Fluent Emoji (EMO[caractère]). Un emoji absent d'EMO s'affiche en emoji système : l'ajouter depuis @iconify-json/fluent-emoji.
+- L’explorateur « comme Google Earth » (MapLibre, carte/) est entre /*EXPLORER-START*/ et /*EXPLORER-END*/ (copie dans outils/explorer-source.js). Il utilise internet : OpenFreeMap, satellite Esri, Wikipédia, Nominatim. Les monuments racontés sont dans monuments.js (MONU).
+- planetes/*.jpg : textures Solar System Scope (CC BY 4.0), affichées en 3D par planet3D().
 - geolib.js (d3-geo + topojson), globe-data.js (frontières, noms FR), three-lite.js (three.js), globe/*.jpg (images NASA Blue Marble).
 - La navigation se fait avec go(fonction, argument). La voix se fait avec say(texte, callback, "fr-FR", vitesse). Les étoiles se donnent avec addStar().
 
