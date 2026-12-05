@@ -1,3 +1,4 @@
+
 /* ===================== EXPLORATEUR (comme Google Earth) — carte du monde jusqu'aux rues ===================== */
 /* Données : OpenFreeMap / OpenMapTiles / OpenStreetMap (routes, bâtiments, noms), Esri World Imagery (satellite),
    relief AWS Terrain Tiles, Wikipédia (histoires des lieux), Nominatim (recherche d'adresses). Tout est gratuit et sans publicité. */
@@ -8,6 +9,10 @@ const TYPE_FR={museum:"Musée",place_of_worship:"Lieu de prière",monument:"Monu
 function cssOnce(href){if(document.querySelector(`link[href="${href}"]`))return;const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l)}
 async function wikiNear(lat,lon,r=10000,n=40){const u=`https://fr.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${lat}%7C${lon}&gsradius=${r}&gslimit=${n}&format=json&origin=*`;const j=await (await fetch(u)).json();return (j.query&&j.query.geosearch)||[]}
 async function wikiSum(title){const j=await (await fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")))).json();return j&&j.extract?j:null}
+async function wikiFind(name,lat,lon){try{const L=await wikiNear(lat,lon,2000,15),n=gnorm(name);const a=L.find(x=>gnorm(x.title).includes(n)||n.includes(gnorm(x.title)));if(a)return a.title}catch(e){}
+  try{const j=await (await fetch(`https://fr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(name)}&srlimit=1&format=json&origin=*`)).json();const s=j.query&&j.query.search&&j.query.search[0];if(s)return s.title}catch(e){}return null}
+async function whereAmI(lat,lon,z=17){const r=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=${z}&accept-language=fr`)).json(),a=r.address||{};
+  return [[a.road,"La rue"],[a.suburb||a.city_district||a.quarter||a.neighbourhood,"Le quartier"],[a.city||a.town||a.village||a.municipality,"La ville"],[a.state,"La région"],[a.country,"Le pays"]].filter(p=>p[0])}
 const firstSent=(t,n=3)=>{const s=(t||"").replace(/\s*\([^)]*\)/g,"").match(/[^.!?]+[.!?]+/g)||[t];return s.slice(0,n).join(" ").trim()};
 function explorer(arg){
   title("Explorer la Terre");cssOnce("carte/maplibre-gl.css");
@@ -44,7 +49,7 @@ function expRun(st,start){
   function addMonu(){mmk.forEach(m=>m.remove());mmk=[];if(!mon)return;
     MONU.forEach((m,i)=>{const d=document.createElement("button");d.className="exmk";d.innerHTML=`<span class="em">${m[0]}</span><b>${esc(m[1])}</b>`;d.onclick=e=>{e.stopPropagation();showMonu(i)};
       mmk.push(new ML.Marker({element:d,anchor:"bottom"}).setLngLat([m[2],m[3]]).addTo(map))});lbl()}
-  const lbl=()=>el.classList.toggle("exlab",map.getZoom()>=5);map.on("zoom",lbl);
+  const lbl=()=>{el.classList.toggle("exlab",map.getZoom()>=5);el.classList.toggle("exsmall",map.getZoom()<2.6)};map.on("zoom",lbl);
   function card(html,txt){const k=$("#exk");k.hidden=false;k.innerHTML=`<button class="glx" aria-label="Fermer">✕</button>`+html;k.querySelector(".glx").onclick=()=>{k.hidden=true;tour=null};if(txt){const b=k.querySelector("#esay");if(b)b.onclick=()=>say(txt)}}
   function showMonu(i,fly=true){const m=MONU[i];if(fly)map.flyTo({center:[m[2],m[3]],zoom:16.2,pitch:55,bearing:-20,duration:4500,essential:true});
     const nx=tour?`<button class="btn" id="enx">Merveille suivante ➡️</button>`:"";
@@ -54,27 +59,29 @@ function expRun(st,start){
     wikiSum(m[1].replace(/^(Le |La |Les |L’)/,"")).then(w=>{if(w&&w.thumbnail&&$("#ewk")&&w.type!=="disambiguation")$("#ewk").innerHTML=`<img class="exthumb" src="${w.thumbnail.source}" alt="">`}).catch(()=>{})}
   const pass2=new Set();
   // ---- Histoires autour (Wikipédia) ----
-  async function wikiLoad(){wmk.forEach(m=>m.remove());wmk=[];if(!wik||map.getZoom()<11.5)return;const seq=++wseq,c=map.getCenter();
-    try{const L=await wikiNear(c.lat,c.lng,10000,40);if(seq!==wseq)return;
+  async function wikiLoad(){wmk.forEach(m=>m.remove());wmk=[];if(!wik||map.getZoom()<12.5)return;const seq=++wseq,c=map.getCenter();
+    try{const L=await wikiNear(c.lat,c.lng,map.getZoom()>15?2000:6000,map.getZoom()>15?30:20);if(seq!==wseq)return;
       L.forEach(a=>{if(MONU.some(m=>Math.abs(m[3]-a.lat)<.002&&Math.abs(m[2]-a.lon)<.002))return;const d=document.createElement("button");d.className="exwk";d.innerHTML=`<span class="em">📖</span><b>${esc(a.title)}</b>`;
         d.onclick=e=>{e.stopPropagation();showWiki(a.title,a.lat,a.lon)};wmk.push(new ML.Marker({element:d,anchor:"bottom"}).setLngLat([a.lon,a.lat]).addTo(map))})}catch(e){}}
   let wt=0;map.on("moveend",()=>{clearTimeout(wt);wt=setTimeout(wikiLoad,600)});
   async function showWiki(t,lat,lon,label){card(`<div class="glkh"><span class="em">📖</span><b>${esc(label||t)}</b></div><p>Je cherche son histoire…</p>`);
     try{const w=await wikiSum(t);if(!w)throw 0;const ex=firstSent(w.extract,3);
       card(`<div class="glkh"><span class="em">📖</span><b>${esc(label||w.title)}</b></div>${w.thumbnail?`<img class="exthumb" src="${w.thumbnail.source}" alt="">`:""}<p>${esc(ex)}</p><div class="row"><button class="btn alt" id="esay">🔊 Écouter</button></div><small class="excred">Texte : Wikipédia</small>`,(label||w.title)+". "+ex);say((label||w.title)+". "+ex)}
-    catch(e){card(`<div class="glkh"><span class="em">📍</span><b>${esc(label||t)}</b></div><p>Je n’ai pas trouvé d’histoire pour cet endroit.</p>`)}}
+    catch(e){placeCard(label||t,lat,lon)}}
+  async function placeCard(nm,lat,lon){try{const parts=await whereAmI(lat,lon,14);const t=nm+". "+parts.map(p=>p[1]+" : "+p[0]).join(". ");
+      card(`<div class="glkh"><span class="em">📍</span><b>${esc(nm)}</b></div><div class="facts" style="margin:6px 0 10px">${parts.map(p=>`<div class="fact"><div><b>${p[1]}</b><span>${esc(p[0])}</span></div></div>`).join("")}</div><div class="row"><button class="btn alt" id="esay">🔊 Écouter</button></div>`,t);say(t)}
+    catch(e){card(`<div class="glkh"><span class="em">📍</span><b>${esc(nm)}</b></div><p>Je n’ai pas trouvé d’histoire pour cet endroit.</p>`)}}
   // ---- Toucher la carte : nom du lieu, quartier, ville ----
   map.on("click",async e=>{if(tour)tour=null;const fs=map.queryRenderedFeatures(e.point).filter(f=>f.properties&&(f.properties["name:fr"]||f.properties.name));
     const f=fs.find(f=>f.layer.type==="symbol")||fs[0];
     if(f){const nm=f.properties["name:fr"]||f.properties.name,cl=TYPE_FR[f.properties.subclass]||TYPE_FR[f.properties.class]||"";
       const isPlace=f.sourceLayer==="place";card(`<div class="glkh"><span class="em">📍</span><b>${esc(nm)}</b></div><p>${cl?`<small style="color:#5a6690;font-weight:800">${cl}</small><br>`:""}Je cherche son histoire…</p>`);say(nm+(cl?". "+cl:""));
       try{const L=await wikiNear(e.lngLat.lat,e.lngLat.lng,isPlace?10000:500,8),n=gnorm(nm);const a=L.find(x=>gnorm(x.title).includes(n)||n.includes(gnorm(x.title)))||(!isPlace&&L[0]&&L[0].dist<120?L[0]:null);
-        if(a)return showWiki(a.title,a.lat,a.lon,nm);card(`<div class="glkh"><span class="em">📍</span><b>${esc(nm)}</b></div><p>${cl?cl+". ":""}</p>`)}catch(err){}
+        if(a)return showWiki(a.title,a.lat,a.lon,nm);placeCard(nm,e.lngLat.lat,e.lngLat.lng)}catch(err){}
       return}
     // pas de nom : on dit où l'on est
     card(`<div class="glkh"><span class="em">📍</span><b>Où suis-je ?</b></div><p>Je regarde…</p>`);
-    try{const r=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${e.lngLat.lat}&lon=${e.lngLat.lng}&zoom=17&accept-language=fr`)).json(),a=r.address||{};
-      const parts=[[a.road,"La rue"],[a.suburb||a.city_district||a.quarter||a.neighbourhood,"Le quartier"],[a.city||a.town||a.village||a.municipality,"La ville"],[a.state,"La région"],[a.country,"Le pays"]].filter(p=>p[0]);
+    try{const parts=await whereAmI(e.lngLat.lat,e.lngLat.lng,map.getZoom()>14?17:map.getZoom()>9?12:8);
       if(!parts.length){card(`<div class="glkh"><span class="em">🌊</span><b>Ici, c’est l’eau !</b></div><p>Il n’y a pas de ville ici : c’est la mer ou un lac.</p>`);say("Ici, c’est l’eau ! Il n’y a pas de ville.");return}
       const t=parts.map(p=>p[1]+" : "+p[0]).join(". ");card(`<div class="glkh"><span class="em">📍</span><b>Tu es ici</b></div><div class="facts" style="margin:6px 0 10px">${parts.map(p=>`<div class="fact"><div><b>${p[1]}</b><span>${esc(p[0])}</span></div></div>`).join("")}</div><div class="row"><button class="btn alt" id="esay">🔊 Écouter</button></div>`,t);say(t)}
     catch(err){card(`<div class="glkh"><span class="em">📍</span><b>Où suis-je ?</b></div><p>Je n’ai pas réussi à trouver le nom de cet endroit.</p>`)}});
@@ -84,7 +91,7 @@ function expRun(st,start){
     const qn=gnorm(q),loc=MONU.map((m,i)=>({m,i})).filter(x=>gnorm(x.m[1]).includes(qn)).slice(0,3);
     const draw=(ext)=>{res.innerHTML=loc.map(x=>`<button data-m="${x.i}"><span class="em">${x.m[0]}</span><b>${esc(x.m[1])}</b><small>merveille</small></button>`).join("")+ext.map((r,i)=>`<button data-r="${i}"><span class="em">📍</span><b>${esc(r.name||r.display_name.split(",")[0])}</b><small>${esc(r.display_name.split(",").slice(1,3).join(","))}</small></button>`).join("")||"<p>Je cherche…</p>";
       res.querySelectorAll("button").forEach(b=>b.onclick=()=>{res.innerHTML="";inp.value="";inp.blur();if(b.dataset.m)return showMonu(+b.dataset.m);const r=ext[+b.dataset.r],bb=r.boundingbox.map(Number);
-        map.fitBounds([[bb[2],bb[0]],[bb[3],bb[1]]],{padding:40,maxZoom:17,duration:4000});const nm=r.name||r.display_name.split(",")[0];say("On part à "+nm+" !");setTimeout(()=>showWiki(nm,+r.lat,+r.lon,nm),4200)})};
+        map.fitBounds([[bb[2],bb[0]],[bb[3],bb[1]]],{padding:40,maxZoom:17,duration:4000});const nm=r.name||r.display_name.split(",")[0];say("On part à "+nm+" !");setTimeout(async()=>{const t=await wikiFind(nm,+r.lat,+r.lon);if(t)showWiki(t,+r.lat,+r.lon,nm);else placeCard(nm,+r.lat,+r.lon)},4200)})};
     draw([]);st2=setTimeout(async()=>{try{const L=await (await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=6&accept-language=fr`)).json();if(inp.value.trim()===q)draw(L)}catch(e){}},700)};
   // ---- Boutons ----
   $("#ezin").onclick=()=>map.zoomIn();$("#ezout").onclick=()=>map.zoomOut();$("#enord").onclick=()=>map.easeTo({bearing:0,pitch:0});
@@ -92,7 +99,7 @@ function expRun(st,start){
   $("#e3d").onclick=e=>{const on=map.getPitch()<20;map.easeTo({pitch:on?60:0,duration:1200});e.currentTarget.classList.toggle("on",on);setTimeout(applyMode,1300);if(on)say("Vue en 3D : penche la tête et regarde les bâtiments !")};
   $("#erel").onclick=e=>{const on=!map.getTerrain();try{map.setTerrain(on?{source:"dem",exaggeration:1.4}:null)}catch(x){}e.currentTarget.classList.toggle("on",on);if(on){map.easeTo({pitch:60,duration:1200});say("Le relief est allumé : regarde les montagnes en 3D !")}};
   $("#emon").onclick=e=>{mon=!mon;e.currentTarget.classList.toggle("on",mon);addMonu()};
-  $("#ewik").onclick=e=>{wik=!wik;e.currentTarget.classList.toggle("on",wik);wikiLoad();if(wik&&map.getZoom()<11.5)say("Zoome sur une ville pour voir les histoires autour de toi.")};
+  $("#ewik").onclick=e=>{wik=!wik;e.currentTarget.classList.toggle("on",wik);wikiLoad();if(wik&&map.getZoom()<12.5)say("Zoome sur une ville pour voir les histoires autour de toi.")};
   $("#esur").onclick=()=>{const i=Math.floor(Math.random()*MONU.length);map.flyTo({center:[MONU[i][2],MONU[i][3]],zoom:3,duration:1500});setTimeout(()=>showMonu(i),1600)};
   $("#etour").onclick=()=>{const k=$("#exk");k.hidden=false;
     k.innerHTML=`<button class="glx">✕</button><div class="glkh"><span class="em">🎒</span><b>Visite des merveilles</b></div><p>Choisis où partir :</p><div class="row">${Object.entries({af:"🌍 Afrique",eu:"🏰 Europe",as:"🕌 Asie",na:"🗽 Amérique du Nord",sa:"🏔️ Amérique du Sud",oc:"🐨 Océanie",fr:"🗼 Paris"}).map(([c,n])=>`<button class="btn alt" data-c="${c}">${n}</button>`).join("")}</div>`;
@@ -122,3 +129,4 @@ function planet3D(box,tex,opt={}){
     c.onwheel=e=>{e.preventDefault();cam.position.z=Math.max(z0*.55,Math.min(z0*1.6,cam.position.z*Math.pow(1.001,e.deltaY)))};
     const loop=()=>{if(!box.isConnected){ren.dispose();return}ball.rotation.y+=spin;ren.render(sc,cam);requestAnimationFrame(loop)};loop()}).catch(()=>{});
 }
+
