@@ -1,3 +1,4 @@
+
 /* ===================== LE GLOBE 3D — voyage virtuel ===================== */
 const GL_OCEANS=[
  ["Océan Atlantique",-35,15,"L’océan Atlantique sépare l’Europe et l’Afrique de l’Amérique. Autrefois, les grands voiliers mettaient des semaines pour le traverser !",1],
@@ -97,13 +98,13 @@ const GL_SHIPS=[
 ];
 const GL_CONTCOL={af:"#f7b267",eu:"#7fb7ff",as:"#ff8f8f",na:"#b892ff",sa:"#6fd39b",oc:"#ff9fd6",an:"#f2f7ff","":"#cfd8e3"};
 const GL_CONTN={af:"Afrique",eu:"Europe",as:"Asie",na:"Amérique du Nord",sa:"Amérique du Sud",oc:"Océanie",an:"Antarctique"};
-const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g," ").replace(/^(le |la |les |l |mer |ocean |)/,"").trim();
+const gnorm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g," ").replace(/^(le |la |les |l |mer |ocean |)/,"").trim();
 let GLB=null,GL_GOTO=null;
 function loadScript(src){return new Promise((ok,ko)=>{if(document.querySelector(`script[data-src="${src}"]`))return ok();const s=document.createElement("script");s.src=src;s.dataset.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 function glPrep(){
   if(GLB)return GLB;
   const f110=G3.feature(GEO110,GEO110.objects.countries).features,f50=G3.feature(GEO50,GEO50.objects.countries).features;
-  const meta=f=>{const n=GNAMES[f.id]||GNAMES[f.properties.name]||[f.properties.name,"",""];f.fr=n[0];f.a2=n[1];f.ct=n[2];f.k=n[1]==="gb"?"uk":n[1];return f};
+  const meta=f=>{const n=GNAMES[f.id]||GNAMES[f.properties.name]||[f.properties.name,"",""];f.a2=n[1];f.ct=n[2];f.k=n[1]==="gb"?"uk":n[1];f.fr=(MONDE[n[1]]&&MONDE[n[1]].n)||n[0];return f};
   f110.forEach(meta);f50.forEach(meta);
   f50.forEach(f=>{f.c=G3.geoCentroid(f);f.ar=G3.geoArea(f)});
   const zones=GL_ZONES.map(z=>({z,g:G3.geoCircle().center([z[3],z[4]]).radius(z[5])()}));
@@ -143,9 +144,9 @@ function glRun(){
   try{if(window.T3){const T=T3,glc=$("#glg"),ren=new T.WebGLRenderer({canvas:glc,antialias:true,alpha:true});
     const scn=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,10);cam.position.z=5;
     const tl=new T.TextureLoader(),tx=u=>tl.load(u,()=>{dirty=true});const map=tx("globe/terre.jpg");map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());
-    const earth=new T.Mesh(new T.SphereGeometry(1,128,96),new T.MeshPhongMaterial({map,bumpMap:tx("globe/relief.jpg"),bumpScale:5,specularMap:tx("globe/eau.jpg"),specular:new T.Color(0x3a5a80),shininess:22}));
-    const clouds=new T.Mesh(new T.SphereGeometry(1.012,96,64),new T.MeshLambertMaterial({color:0xffffff,alphaMap:tx("globe/nuages.jpg"),transparent:true,opacity:.8,depthWrite:false}));
-    scn.add(earth,clouds);scn.add(new T.AmbientLight(0xffffff,1.15));const sun=new T.DirectionalLight(0xffffff,2.4);sun.position.set(-3,2.2,4);scn.add(sun);
+    const earth=new T.Mesh(new T.SphereGeometry(1,128,96),new T.MeshPhongMaterial({map,bumpMap:tx("globe/relief.jpg"),bumpScale:5,specularMap:tx("globe/eau.jpg"),specular:new T.Color(0x1c2a3a),shininess:40}));
+    const clouds=new T.Mesh(new T.SphereGeometry(1.012,96,64),new T.MeshLambertMaterial({color:0xffffff,alphaMap:tx("globe/nuages.jpg"),transparent:true,opacity:.9,depthWrite:false}));
+    scn.add(earth,clouds);scn.add(new T.AmbientLight(0xffffff,.55));const sun=new T.DirectionalLight(0xffffff,2.9);sun.position.set(-3,2.2,4);scn.add(sun);
     gl={ren,scn,cam,earth,clouds,glc};sat=true}}catch(e){gl=null;sat=false}
   if(!gl){$("#glmode").classList.remove("on");$("#glmode").innerHTML='<span class="em">🗺️</span>Vue carte';$("#glg").hidden=true}
   const renderGL=t=>{if(!gl||!sat)return;const{ren,cam,earth,clouds}=gl;ren.setPixelRatio(dpr);ren.setSize(W,H,false);const s=R*zoom;
@@ -158,7 +159,7 @@ function glRun(){
     proj.scale(R*zoom).translate([W/2,H/2]).rotate([rot[0],rot[1]]);
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);hits.length=0;
     const r=R*zoom,cx=W/2,cy=H/2;
-    let g=ctx.createRadialGradient(cx,cy,r*.9,cx,cy,r*1.12);g.addColorStop(0,"rgba(120,190,255,.55)");g.addColorStop(1,"rgba(120,190,255,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r*1.12,0,7);ctx.fill();
+    let g=ctx.createRadialGradient(cx,cy,r*.99,cx,cy,r*1.12);g.addColorStop(0,"rgba(120,190,255,.6)");g.addColorStop(1,"rgba(120,190,255,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r*1.12,0,7);ctx.arc(cx,cy,r*.995,0,7,true);ctx.fill("evenodd");
     if(!sat){g=ctx.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);g.addColorStop(0,"#5ec2ff");g.addColorStop(.6,"#1f7fd8");g.addColorStop(1,"#0b3f8f");
     ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill();
     ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=1;ctx.beginPath();path(D.grat);ctx.stroke();}
@@ -183,7 +184,7 @@ function glRun(){
       const c=G3.geoInterpolate(pts[seg],pts[seg+1])(lt);icon(s[0],c[0],c[1],30,{t:"bateau",s})});
     if(!sat){g=ctx.createRadialGradient(cx-r*.35,cy-r*.42,r*.05,cx,cy,r*1.02);g.addColorStop(0,"rgba(255,255,255,.28)");g.addColorStop(.35,"rgba(255,255,255,0)");g.addColorStop(.82,"rgba(0,10,40,0)");g.addColorStop(1,"rgba(0,10,40,.42)");
     ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill();}
-    else{g=ctx.createRadialGradient(cx,cy,r*.75,cx,cy,r);g.addColorStop(0,"rgba(120,190,255,0)");g.addColorStop(1,"rgba(150,210,255,.35)");ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill()}
+    else{g=ctx.createRadialGradient(cx,cy,r*.86,cx,cy,r);g.addColorStop(0,"rgba(120,190,255,0)");g.addColorStop(1,"rgba(150,210,255,.3)");ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill()}
     if(sel&&sel.lon!=null&&vis(sel.lon,sel.lat)){const p=proj([sel.lon,sel.lat]),pu=6+3*Math.sin(t/200);ctx.strokeStyle="#ffcf2e";ctx.lineWidth=3;ctx.beginPath();ctx.arc(p[0],p[1],10+pu,0,7);ctx.stroke()}
   }
   function label(s,x,y,fs,col,halo,small){ctx.font=`800 ${fs}px "Baloo 2",sans-serif`;ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle=halo;ctx.lineJoin="round";ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
@@ -219,26 +220,26 @@ function glRun(){
     let o=null,dm=9;for(const oc of GL_OCEANS){const d=G3.geoDistance(ll,[oc[1],oc[2]]);if(d<dm){dm=d;o=oc}}if(o)show({t:"mer",o});
   }
   function show(o){
-    const k=$("#glk");k.hidden=false;let ic="",ti="",tx="",extra="";
-    if(o.t==="pays"){const f=o.f,P=PAYS.find(p=>p.k===f.k);sel={f,lon:f.c[0],lat:f.c[1]};ti=f.fr;
-      ic=FLAGS[f.k]?flag(f.k,"glflag"):`<span class="em">🌍</span>`;
-      const cn=GL_CONTN[f.ct];tx=P?`Capitale : ${P.cap}. On dit bonjour : « ${P.bj} ». ${P.sv}`:(cn?`Ce pays se trouve en ${cn}.`:"");
-      if(P)extra=`<button class="btn" id="glgo">${P.mo[0]} Visiter ${esc(f.fr)}</button>`;
+    const k=$("#glk");k.hidden=false;$("#glh").hidden=true;let ic="",ti="",tx="",extra="";
+    if(o.t==="pays"){const f=o.f,P=PAYS.find(p=>p.k===f.k),M=MONDE[mk(f.k)];sel={f,lon:f.c[0],lat:f.c[1]};ti=M?M.n:f.fr;
+      ic=(FLAGS[f.k]||DRAPEAUX[mk(f.k)])?flag(f.k,"glflag"):`<span class="em">🌍</span>`;
+      const cn=GL_CONTN[f.ct];tx=M?`Capitale : ${M.cap}. ${popTxt(M.pop).replace(/^./,c=>c.toUpperCase())}. ${M.f}`:P?`Capitale : ${P.cap}. ${P.sv}`:(cn?`Ce pays se trouve en ${cn}.`:"");
+      if(P||M)extra=`<button class="btn" id="glgo">📖 Tout savoir sur ${esc(ti)}</button>`;
       if(!pass.has(f.fr)){pass.add(f.fr);savePass(pass);$("#glpc").textContent=pass.size;addStar();tx+=" 🛂 Nouveau tampon dans ton passeport !"}
-      say(f.fr+". "+(P?`La capitale est ${P.cap}. ${P.sv}`:(cn?`Ce pays se trouve en ${cn}.`:"")));
+      say(ti+". "+(M?`La capitale est ${M.cap}. Il y a ${popTxt(M.pop)}. ${M.f}`:P?`La capitale est ${P.cap}. ${P.sv}`:(cn?`Ce pays se trouve en ${cn}.`:"")));
     }else if(o.t==="mer"){sel={lon:o.o[1],lat:o.o[2]};ic=`<span class="em">🌊</span>`;ti=o.o[0];tx=o.o[3];say(ti+". "+tx)}
     else if(o.t==="fleuve"){const m=o.r[1][Math.floor(o.r[1].length/2)];sel={lon:m[0],lat:m[1]};ic=`<span class="em">🏞️</span>`;ti=o.r[0];tx=o.r[2];say(ti+". "+tx)}
     else if(o.t==="bateau"){sel=null;ic=`<span class="em">${o.s[0]}</span>`;ti="Un bateau en voyage";tx=o.s[2];say(tx)}
     else{const p=o.p,isZ=p.length===7;sel={lon:isZ?p[3]:p[3],lat:p[4]};ic=`<span class="em">${p[0]}</span>`;ti=p[1];tx=isZ?p[6]:p[5];say(ti+". "+tx)}
     k.innerHTML=`<button class="glx" aria-label="Fermer">✕</button><div class="glkh">${ic}<b>${esc(ti)}</b></div><p>${esc(tx)}</p><div class="row"><button class="btn alt" id="glsay">🔊 Écouter</button>${extra}</div>`;
     k.querySelector(".glx").onclick=()=>{k.hidden=true;sel=null};$("#glsay").onclick=()=>say(ti+". "+tx);
-    if($("#glgo"))$("#glgo").onclick=()=>go(pays,o.f.k);
+    if($("#glgo"))$("#glgo").onclick=()=>goPays(o.f.k);
   }
   function flyTo(lon,lat,z,cb){let a=rot.slice(),b=[-lon,clampLat(-lat)];while(b[0]-a[0]>180)b[0]-=360;while(b[0]-a[0]<-180)b[0]+=360;
     const dist=Math.hypot(b[0]-a[0],b[1]-a[1]);fly={a,b,za:zoom,zb:z,t0:performance.now(),d:Math.max(900,Math.min(2600,dist*14)),cb};busy=1}
   const inp=$("#gls"),res=$("#glr");
-  inp.oninput=()=>{const q=norm(inp.value);if(!q){res.innerHTML="";return}
-    const out=D.idx.filter(x=>norm(x.n).includes(q)).sort((a,b)=>norm(a.n).indexOf(q)-norm(b.n).indexOf(q)).slice(0,7);
+  inp.oninput=()=>{const q=gnorm(inp.value);if(!q){res.innerHTML="";return}
+    const out=D.idx.filter(x=>gnorm(x.n).includes(q)).sort((a,b)=>gnorm(a.n).indexOf(q)-gnorm(b.n).indexOf(q)).slice(0,7);
     res.innerHTML=out.map((x,i)=>`<button data-i="${D.idx.indexOf(x)}">${x.f&&FLAGS[x.f.k]?flag(x.f.k,"glflag sm"):""}<b>${esc(x.n)}</b><small>${x.t}</small></button>`).join("")||`<p>Rien trouvé… essaie un autre mot !</p>`;
     res.querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=D.idx[+b.dataset.i];inp.value="";res.innerHTML="";inp.blur();
       const z=x.f?Math.max(1.6,Math.min(6,.06/Math.sqrt(x.f.ar||.001))):2.2;
@@ -258,6 +259,7 @@ function glRun(){
       say("Bravo ! C’est bien "+f.fr+" !",()=>{if(game)gameNext()});$("#glk").querySelector("p").textContent="Bravo ! 🎉 Score : "+game.score+" ⭐"}
     else{game.tries++;say(f?"Non, ça c’est "+f.fr+". Essaie encore !":"Ça c’est la mer ! Essaie encore.");if(game.tries>=3){flyTo(tgt.c[0],tgt.c[1],Math.max(1.5,Math.min(5,.06/Math.sqrt(tgt.ar))));sel={lon:tgt.c[0],lat:tgt.c[1]}}}}
   $("#glgame").onclick=()=>{game=null;gameNext()};
-  if(GL_GOTO){const x=D.idx.find(x=>x.n===GL_GOTO);GL_GOTO=null;if(x)setTimeout(()=>flyTo(x.lon,x.lat,x.f?2:2.2,()=>show(x.f?{t:"pays",f:x.f}:x.o?{t:"mer",o:x.o}:x.r?{t:"fleuve",r:x.r}:{t:"lieu",p:x.p})),400)}
+  if(GL_GOTO){const x=GL_GOTO[0]==="#"?D.idx.find(x=>x.f&&mk(x.f.k)===GL_GOTO.slice(1)):D.idx.find(x=>x.n===GL_GOTO);GL_GOTO=null;if(x)setTimeout(()=>flyTo(x.lon,x.lat,x.f?2:2.2,()=>show(x.f?{t:"pays",f:x.f}:x.o?{t:"mer",o:x.o}:x.r?{t:"fleuve",r:x.r}:{t:"lieu",p:x.p})),400)}
   requestAnimationFrame(loop);
 }
+
