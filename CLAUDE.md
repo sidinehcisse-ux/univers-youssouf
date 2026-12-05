@@ -1,0 +1,24 @@
+# L'univers de Youssouf — consignes pour les améliorations
+
+Appli éducative pour Youssouf (5 ans), en français. Elle est installée en APK sur sa tablette Lenovo, sur le Pixel et sur le PC.
+
+## Comment l'appli se met à jour
+L'APK (android/UniversYoussouf) télécharge au démarrage `version.json` depuis
+raw.githubusercontent.com (branche main). Il télécharge ensuite les fichiers qui ont changé (vérification SHA-1) et les applique au prochain retour à l'accueil.
+**Après chaque modification : lancer `python3 outils/publier.py`, puis commit + push sur main.** Sans cela, rien n'arrive sur la tablette.
+Changer aussi `CACHE` dans sw.js (univers-vNN) pour la version web.
+
+## Structure
+- index.html : toute l'interface. Le script principal est dans un bloc `{ ... }` : les const ($, view, esc, flag…) n'y sont pas globales. Ajouter le code DANS ce bloc.
+  Le globe 3D est entre /*GLOBE-START*/ et /*GLOBE-END*/ (la copie lisible est dans outils/globe-source.js).
+- data.js : les contenus (pays, lettres, sons, histoires, langues…).
+- emo.js : icônes vectorielles Fluent Emoji (EMO[caractère]). Un emoji absent d'EMO s'affiche en emoji système : l'ajouter depuis @iconify-json/fluent-emoji.
+- geolib.js (d3-geo + topojson), globe-data.js (frontières, noms FR), three-lite.js (three.js), globe/*.jpg (images NASA Blue Marble).
+- La navigation se fait avec go(fonction, argument). La voix se fait avec say(texte, callback, "fr-FR", vitesse). Les étoiles se donnent avec addStar().
+
+## Règles
+- Contenu adapté à un enfant de 5 ans, phrases courtes, tout est lu à voix haute.
+- Pas de personnages ni de marques protégés (Disney, Pokémon…), pas de photos de personnes réelles.
+- Garder les données des enfants (localStorage uy_*, IndexedDB univers_photos) : ne jamais changer leur format sans migration.
+- Tester avec Playwright (node --check sur le script, puis capture d'écran) avant de pousser.
+- Ne rien casser du verrouillage (lockOn, AndroidApp) ni des voix enregistrées par le parent.

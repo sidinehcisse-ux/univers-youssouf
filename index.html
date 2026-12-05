@@ -269,6 +269,21 @@ h1,h2{text-shadow:0 2px 14px rgba(0,0,0,.25)}
 .slots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.slot{min-width:110px;height:84px;border-radius:20px;border:4px dashed #b9c8e6;display:grid;place-items:center;font-size:42px;font-weight:800;color:#2f9e44}
 .medal{min-height:150px;filter:grayscale(1);opacity:.55}.medal.got{filter:none;opacity:1;background:linear-gradient(160deg,#fff3c4,#ffd56b)}
 .lchip{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:22px;background:#eef1f6;color:#9aa3b5}.lchip.l{background:#d0ebff;color:#1c7ed6}.lchip.t{background:#b2f2bb;color:#2b8a3e}
+.glwrap{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#16245a,#060a1f 70%);box-shadow:0 14px 40px rgba(0,0,30,.4)}
+.glwrap::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 75%,#fff,transparent),radial-gradient(1.5px 1.5px at 80% 15%,#fff,transparent),radial-gradient(1px 1px at 65% 88%,#fff,transparent),radial-gradient(1px 1px at 90% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 6% 55%,#fff,transparent),radial-gradient(1px 1px at 45% 8%,#fff,transparent);opacity:.8;pointer-events:none}
+#glg{position:absolute;left:0;top:0;width:100%;pointer-events:none}#glc{position:relative;display:block;width:100%;touch-action:none;cursor:grab}
+.glsearch{position:absolute;top:12px;left:12px;right:12px;max-width:520px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border-radius:999px;padding:6px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.glsearch .em{font-size:24px}.glsearch input{flex:1;border:0;outline:0;font:700 19px "Baloo 2",sans-serif;background:transparent;color:var(--ink);min-width:0;padding:6px 0}
+.glres{position:absolute;top:100%;left:0;right:0;margin-top:6px;background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden}.glres:empty{display:none}
+.glres button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;text-align:left;background:#fff;border-bottom:1px solid #eef1f6;font-size:18px;color:var(--ink)}.glres small{margin-left:auto;color:#7a86a8}.glres p{padding:12px 16px;margin:0}
+.glflag{width:52px;height:35px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.3);flex:none}.glflag.sm{width:32px;height:22px}
+.glzoom{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px}.glzoom button{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);font-size:28px;font-weight:800;color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.3)}.glzoom button.on{background:#ffd84d}
+.glcard{position:absolute;left:12px;bottom:12px;right:84px;max-width:560px;background:rgba(255,255,255,.97);border-radius:24px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:pop .25s}
+.glcard p{margin:6px 0 10px;font-size:18px;font-weight:600;line-height:1.35}.glkh{display:flex;align-items:center;gap:12px;font-size:24px;padding-right:34px}.glkh .em{font-size:40px}.glx{position:absolute;top:8px;right:10px;width:38px;height:38px;border-radius:50%;background:#eef1f6;font-size:18px}
+.glhint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:8px 16px;border-radius:999px;font-weight:700;white-space:nowrap;pointer-events:none;font-size:16px}
+.glbar{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}.glchip{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#fff;font-weight:800;font-size:16px;color:#7a86a8;box-shadow:0 3px 0 #d3dcef;opacity:.65}.glchip.on{opacity:1;color:var(--ink);background:#fff6cf}.glchip .em{font-size:22px}
+.stamps{display:flex;flex-wrap:wrap;gap:6px;max-height:160px;overflow:auto}.stamp{display:flex;align-items:center;gap:6px;padding:4px 10px;border:2px dashed #c33;border-radius:10px;color:#a22;font-weight:800;transform:rotate(-2deg)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
 /* modal */
 #mod{position:fixed;inset:0;background:rgba(10,20,50,.7);display:none;place-items:center;z-index:60;padding:16px}
 #mod.on{display:grid}
@@ -313,6 +328,272 @@ body.locked #bLock{opacity:.35}
 {
 const $=s=>document.querySelector(s);
 const view=$("#view");
+/*GLOBE-START*/
+/* ===================== LE GLOBE 3D — voyage virtuel ===================== */
+const GL_OCEANS=[
+ ["Océan Atlantique",-35,15,"L’océan Atlantique sépare l’Europe et l’Afrique de l’Amérique. Autrefois, les grands voiliers mettaient des semaines pour le traverser !",1],
+ ["Océan Atlantique",-30,-25,"L’océan Atlantique est le deuxième plus grand océan du monde.",1],
+ ["Océan Pacifique",-150,5,"Le Pacifique est le plus grand océan de la Terre : tous les continents pourraient y tenir ! On y trouve des milliers d’îles.",1],
+ ["Océan Pacifique",165,15,"Dans l’océan Pacifique se trouve l’endroit le plus profond du monde : la fosse des Mariannes, plus de 10 kilomètres de profondeur !",1],
+ ["Océan Indien",78,-18,"L’océan Indien est chaud. Il baigne l’Afrique, l’Inde et l’Australie. Les tortues de mer y pondent leurs œufs sur les plages.",1],
+ ["Océan Arctique",0,84,"L’océan Arctique, tout en haut de la Terre, est couvert de glace. C’est la maison des ours polaires et des phoques.",1],
+ ["Océan Austral",30,-62,"L’océan Austral entoure l’Antarctique. L’eau y est glacée et les manchots y pêchent des poissons.",1],
+ ["Mer Méditerranée",18,35,"La Méditerranée est une mer presque fermée entre l’Europe et l’Afrique. Son eau est bleue et salée, et il y fait souvent beau.",0],
+ ["Mer Rouge",38,20,"La mer Rouge est très chaude et pleine de coraux de toutes les couleurs et de poissons magnifiques.",0],
+ ["Mer Noire",34,43.3,"La mer Noire est entourée par six pays, dont la Turquie et l’Ukraine.",0],
+ ["Mer des Caraïbes",-75,14.5,"La mer des Caraïbes a une eau turquoise et des plages de sable blanc. C’était le pays des pirates !",0],
+ ["Mer du Nord",3,56,"La mer du Nord est froide et il y a souvent du vent. Beaucoup d’éoliennes y tournent pour faire de l’électricité.",0],
+ ["Golfe de Guinée",3,1.5,"Le golfe de Guinée est un grand creux de l’océan Atlantique, le long de la côte de l’Afrique de l’Ouest.",0],
+ ["Mer de Chine",114,13,"La mer de Chine du Sud est l’une des mers où passent le plus de bateaux au monde.",0],
+ ["La Manche",-1.5,50.1,"La Manche sépare la France de l’Angleterre. Un tunnel passe même sous la mer pour que les trains la traversent !",0],
+ ["Mer Baltique",19.5,58,"La mer Baltique est peu salée. L’hiver, elle gèle parfois près des côtes.",0],
+ ["Golfe du Mexique",-90,25,"Le golfe du Mexique est une mer chaude où naissent parfois de grosses tempêtes appelées ouragans.",0],
+ ["Mer d’Arabie",64,15,"La mer d’Arabie se trouve entre l’Inde et la péninsule Arabique.",0],
+ ["Mer de Tasman",160,-38,"La mer de Tasman sépare l’Australie de la Nouvelle-Zélande.",0]
+];
+const GL_RIVERS=[
+ ["Le Nil",[[33,-0.5],[32.6,1.5],[31.6,4.8],[31.7,9.5],[32.5,15.6],[33.9,17.7],[31.3,21.8],[32.9,24.1],[32.6,25.7],[31.2,27.2],[31.2,30],[31,31.5]],"Le Nil est le plus long fleuve d’Afrique : plus de 6 600 kilomètres ! Les anciens Égyptiens ont construit les pyramides tout près de ses rives."],
+ ["L’Amazone",[[-73,-15],[-74,-10],[-73.3,-4],[-70,-4.2],[-65,-3.5],[-60,-3.1],[-55,-2.3],[-52,-1.5],[-50,-0.2]],"L’Amazone est le fleuve qui transporte le plus d’eau au monde. Il traverse la grande forêt d’Amazonie, où vivent des dauphins roses !"],
+ ["Le Mississippi",[[-95.2,47.2],[-93.2,45],[-91,43],[-91,40],[-90.2,38.6],[-89.5,36.5],[-90.5,34],[-91.2,31.5],[-90.1,29.9],[-89.3,29.1]],"Le Mississippi est le grand fleuve des États-Unis. Autrefois, de grands bateaux à roue le remontaient."],
+ ["Le Yangzi Jiang",[[91,33],[97,33],[100,28],[103,26.5],[104.6,28.7],[106.5,29.6],[111.3,30.7],[114.3,30.6],[117,31],[119,32.2],[121.8,31.4]],"Le Yangzi Jiang, aussi appelé fleuve Bleu, est le plus long fleuve d’Asie. Il traverse toute la Chine."],
+ ["Le Niger",[[-10.5,9],[-8,12.5],[-4.2,14.5],[-3,16.8],[0,16.3],[2.1,13.5],[4,11],[6,8],[6.4,5]],"Le Niger traverse le Mali, le Niger et le Nigeria. Il fait une grande boucle au bord du désert du Sahara."],
+ ["Le fleuve Sénégal",[[-11.4,14.5],[-12.3,15.3],[-13.3,16.1],[-14.5,16.6],[-15.8,16.5],[-16.5,16]],"Le fleuve Sénégal sépare le Sénégal et la Mauritanie. Ses eaux aident les gens à cultiver le riz et à pêcher."],
+ ["Le Congo",[[27.5,-11.5],[26,-6],[25.5,0.5],[23,1.5],[19,2],[17.7,0],[16,-2.5],[15.3,-4.3],[13.5,-5.8],[12.3,-6]],"Le fleuve Congo est très profond et traverse une immense forêt tropicale où vivent les gorilles."],
+ ["Le Danube",[[8.2,48],[10.9,48.7],[13.4,48.5],[16.4,48.2],[19,47.5],[18.9,45.5],[20.5,44.8],[22.6,44.5],[25,43.7],[27.9,44.2],[28.2,45.4],[29.6,45.2]],"Le Danube traverse dix pays d’Europe, plus que n’importe quel autre fleuve !"],
+ ["La Seine",[[4.7,47.7],[4,48.3],[3,48.4],[2.35,48.85],[1.5,49.1],[1,49.4],[0.1,49.45]],"La Seine traverse Paris, sous de très beaux ponts, avant de rejoindre la mer à côté du Havre."],
+ ["La Loire",[[4.2,44.8],[4,46],[3.1,47],[2.4,47.6],[1.3,47.4],[0,47.25],[-1.5,47.2],[-2.2,47.3]],"La Loire est le plus long fleuve de France. On y trouve de magnifiques châteaux, comme Chambord."],
+ ["La Volga",[[33,57],[37,57.5],[40,57.7],[44,56.3],[48,55.8],[49.1,53.2],[46,51.5],[44.5,48.7],[47,46.8],[48,46.3]],"La Volga est le plus long fleuve d’Europe. Elle coule en Russie jusqu’à la mer Caspienne."],
+ ["Le Gange",[[79,31],[78.2,29.9],[80.3,26.4],[82,25.3],[85,25.6],[87.5,25],[88.6,24],[89.5,22.5]],"Le Gange est un fleuve sacré en Inde. Des millions de personnes viennent s’y baigner."],
+ ["Le Mékong",[[94,33],[98.5,29],[100,22],[102.5,18],[105.8,15],[105.9,11.5],[106.6,10]],"Le Mékong traverse six pays d’Asie. Sur ses rives, il y a des marchés flottants sur des bateaux !"],
+ ["Le Rhin",[[9.5,46.6],[9.5,47.5],[8.2,47.6],[7.6,47.6],[7.8,48.6],[8.4,49.5],[7.6,50.3],[6.9,51],[6.2,51.8],[4.1,51.95]],"Le Rhin sépare la France et l’Allemagne. Beaucoup de péniches y transportent des marchandises."]
+];
+const GL_ZONES=[
+ ["🌳","L’Amazonie","forest",-62,-5,13,"L’Amazonie est la plus grande forêt tropicale du monde. Elle produit beaucoup d’oxygène, c’est le poumon de la Terre ! On y trouve des jaguars, des perroquets et des singes."],
+ ["🌳","La forêt du Congo","forest",22,-1,7,"La forêt du bassin du Congo est la deuxième plus grande forêt tropicale. Les gorilles et les éléphants de forêt y vivent."],
+ ["🌲","La taïga","forest",100,61,16,"La taïga est une immense forêt de sapins en Russie. L’hiver, il fait très froid et tout est couvert de neige. Les ours et les loups y vivent."],
+ ["🌲","La forêt du Canada","forest",-100,55,11,"Le Canada est couvert de grandes forêts de sapins et d’érables. La feuille d’érable est sur son drapeau !"],
+ ["🌴","La forêt de Bornéo","forest",114,1,5,"Sur l’île de Bornéo, la forêt tropicale abrite les orangs-outans, de grands singes roux très intelligents."],
+ ["🏜️","Le Sahara","desert",8,23,13,"Le Sahara est le plus grand désert chaud du monde. Il y a des dunes de sable immenses, et les chameaux peuvent marcher des jours sans boire."],
+ ["🏜️","Le désert de Gobi","desert",105,43,7,"Le désert de Gobi, en Mongolie et en Chine, est très froid l’hiver. On y a trouvé beaucoup d’os de dinosaures !"],
+ ["🏜️","Le désert d’Australie","desert",130,-25,9,"Le centre de l’Australie est un grand désert rouge. On y trouve Uluru, un énorme rocher sacré."],
+ ["🧊","La banquise","ice",0,90,17,"La banquise, c’est de l’eau de mer gelée. Au pôle Nord, l’ours polaire marche dessus pour chasser."]
+];
+const GL_PLACES=[
+ ["🏔️","Le mont Everest","mountain",86.9,28,"Le mont Everest, dans l’Himalaya, est la plus haute montagne du monde : 8 849 mètres !"],
+ ["🏔️","Le mont Blanc","mountain",6.9,45.8,"Le mont Blanc, dans les Alpes, est la plus haute montagne de France. Son sommet est toujours couvert de neige."],
+ ["🗻","Le Kilimandjaro","mountain",37.4,-3.1,"Le Kilimandjaro, en Tanzanie, est la plus haute montagne d’Afrique. C’est un ancien volcan avec de la neige au sommet."],
+ ["⛰️","La cordillère des Andes","mountain",-69,-20,"Les Andes sont la plus longue chaîne de montagnes du monde. Les lamas et les condors y vivent."],
+ ["⛰️","Les montagnes Rocheuses","mountain",-110,45,"Les Rocheuses traversent le Canada et les États-Unis. Les ours bruns et les aigles y vivent."],
+ ["🌋","Le volcan Etna","mountain",15,37.75,"L’Etna, en Italie, est un volcan qui crache souvent de la lave rouge."],
+ ["🦁","Les lions de la savane","animal",35,-2.5,"Dans la savane d’Afrique de l’Est vivent les lions, les zèbres et les girafes."],
+ ["🦒","Les girafes","animal",24,-19,"Les girafes sont les animaux les plus grands du monde. Elles mangent les feuilles en haut des arbres."],
+ ["🐘","Les éléphants","animal",20,-12,"L’éléphant d’Afrique est le plus gros animal sur la terre ferme. Il a de grandes oreilles et une trompe."],
+ ["🦘","Le kangourou","animal",140,-28,"Le kangourou vit en Australie. Il saute très loin et porte son bébé dans une poche !"],
+ ["🐨","Le koala","animal",148,-32,"Le koala vit dans les arbres en Australie et mange des feuilles d’eucalyptus. Il dort presque toute la journée."],
+ ["🐼","Le panda","animal",103,31,"Le panda géant vit dans les montagnes de Chine et mange du bambou toute la journée."],
+ ["🐅","Le tigre","animal",80,22,"Le tigre vit en Inde. C’est le plus grand des félins, avec de belles rayures."],
+ ["🐻‍❄️","L’ours polaire","animal",-45,76,"L’ours polaire vit sur la glace de l’Arctique. Sa fourrure blanche le cache dans la neige."],
+ ["🐧","Les manchots","animal",10,-75,"En Antarctique, les manchots empereurs vivent par milliers, serrés les uns contre les autres pour avoir chaud."],
+ ["🦜","Les perroquets","animal",-58,-8,"Dans la forêt d’Amazonie vivent des perroquets de toutes les couleurs, comme le ara."],
+ ["🐫","Le chameau","animal",3,20,"Dans le Sahara, le dromadaire porte les voyageurs et les marchandises. Il garde des réserves dans sa bosse."],
+ ["🦅","L’aigle","animal",-100,42,"Le pygargue à tête blanche est le symbole des États-Unis."],
+ ["🐊","Le crocodile","animal",31,8,"Les crocodiles du Nil se cachent dans l’eau, seuls leurs yeux dépassent !"],
+ ["🗼","La tour Eiffel","wonder",2.29,48.86,"La tour Eiffel, à Paris, mesure 330 mètres. Elle a été construite en 1889 et brille la nuit !"],
+ ["🏛️","Les pyramides d’Égypte","wonder",31.13,29.98,"Les pyramides de Gizeh ont plus de 4 500 ans ! Ce sont les tombeaux des pharaons."],
+ ["🏯","La Grande Muraille de Chine","wonder",116.5,40.4,"La Grande Muraille de Chine est si longue qu’il faudrait des mois pour la parcourir à pied."],
+ ["🗽","La statue de la Liberté","wonder",-74,40.7,"La statue de la Liberté, à New York, a été offerte par la France aux États-Unis."],
+ ["🕌","Le Taj Mahal","wonder",78,27.2,"Le Taj Mahal, en Inde, est un palais de marbre blanc construit par amour."],
+ ["🏛️","Le Colisée","wonder",12.49,41.89,"Le Colisée, à Rome, est un immense stade construit il y a 2 000 ans."],
+ ["🗿","Les statues de l’île de Pâques","wonder",-109.4,-27.1,"Sur l’île de Pâques, au milieu du Pacifique, des centaines de statues géantes regardent l’horizon."],
+ ["🏰","Le château de Chambord","wonder",1.52,47.62,"Chambord est un grand château de la Loire avec un escalier magique à double hélice."],
+ ["🕌","La grande mosquée de Djenné","wonder",-4.55,13.9,"La grande mosquée de Djenné, au Mali, est le plus grand bâtiment du monde construit en terre crue."],
+ ["🏖️","Le lac Rose","wonder",-17.23,14.84,"Le lac Rose, près de Dakar, au Sénégal, a une eau toute rose grâce à une petite algue."],
+ ["🕌","La Kaaba de La Mecque","wonder",39.83,21.42,"La Mecque, en Arabie saoudite, est la ville sainte de l’islam. Des millions de pèlerins y viennent chaque année."],
+ ["🏝️","Les îles de Polynésie","wonder",-149.5,-17.6,"En Polynésie, il y a des îles avec des lagons turquoise, au milieu du Pacifique."],
+ ["🐋","Les baleines","sea",-30,-40,"Les baleines sont les plus grands animaux du monde. Elles chantent sous l’eau pour se parler !"],
+ ["🐬","Les dauphins","sea",-20,30,"Les dauphins sont très intelligents. Ils sautent hors de l’eau et jouent ensemble."],
+ ["🐢","Les tortues de mer","sea",60,-10,"Les tortues de mer nagent des milliers de kilomètres et reviennent pondre sur la plage où elles sont nées."],
+ ["🦈","Le requin","sea",-140,-20,"Le requin a plusieurs rangées de dents qui repoussent quand il en perd !"],
+ ["🐙","La pieuvre","sea",150,20,"La pieuvre a huit bras et peut changer de couleur pour se cacher."],
+ ["🐠","Les poissons des coraux","sea",147,-18,"La Grande Barrière de corail, en Australie, est si grande qu’on la voit depuis l’espace !"]
+];
+const GL_SHIPS=[
+ ["🚢",[[-5.5,36],[-20,33],[-45,36],[-72,40.2]],"Ce grand paquebot traverse l’océan Atlantique, de l’Europe jusqu’à New York."],
+ ["⛵",[[-0.3,49.6],[-6,47],[-11,40],[-14,28],[-17.7,14.7]],"Ce voilier part du Havre, en France, et descend jusqu’à Dakar, au Sénégal, poussé par le vent."],
+ ["🛳️",[[44,12.5],[60,12],[80,6],[95,6],[103.8,1.3]],"Ce bateau traverse l’océan Indien de l’Arabie jusqu’à Singapour."],
+ ["🚢",[[139.8,35],[170,38],[-160,35],[-123,37.7]],"Ce porte-conteneurs traverse le Pacifique, du Japon jusqu’en Amérique, avec des milliers de boîtes remplies de jouets et d’objets."],
+ ["⛴️",[[5.3,43.3],[6.5,41.5],[8.5,39],[10.2,36.9]],"Ce ferry traverse la Méditerranée de Marseille jusqu’en Tunisie."],
+ ["⛵",[[18.4,-34],[10,-20],[0,-5],[-15,5]],"Ce voilier remonte l’Atlantique depuis le cap de Bonne-Espérance, tout au sud de l’Afrique."],
+ ["🚤",[[-80,25.5],[-77,23],[-73,19],[-66,18.2]],"Ce bateau rapide fait le tour des îles des Caraïbes."]
+];
+const GL_CONTCOL={af:"#f7b267",eu:"#7fb7ff",as:"#ff8f8f",na:"#b892ff",sa:"#6fd39b",oc:"#ff9fd6",an:"#f2f7ff","":"#cfd8e3"};
+const GL_CONTN={af:"Afrique",eu:"Europe",as:"Asie",na:"Amérique du Nord",sa:"Amérique du Sud",oc:"Océanie",an:"Antarctique"};
+const gnorm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g," ").replace(/^(le |la |les |l |mer |ocean |)/,"").trim();
+let GLB=null,GL_GOTO=null;
+function loadScript(src){return new Promise((ok,ko)=>{if(document.querySelector(`script[data-src="${src}"]`))return ok();const s=document.createElement("script");s.src=src;s.dataset.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+function glPrep(){
+  if(GLB)return GLB;
+  const f110=G3.feature(GEO110,GEO110.objects.countries).features,f50=G3.feature(GEO50,GEO50.objects.countries).features;
+  const meta=f=>{const n=GNAMES[f.id]||GNAMES[f.properties.name]||[f.properties.name,"",""];f.fr=n[0];f.a2=n[1];f.ct=n[2];f.k=n[1]==="gb"?"uk":n[1];return f};
+  f110.forEach(meta);f50.forEach(meta);
+  f50.forEach(f=>{f.c=G3.geoCentroid(f);f.ar=G3.geoArea(f)});
+  const zones=GL_ZONES.map(z=>({z,g:G3.geoCircle().center([z[3],z[4]]).radius(z[5])()}));
+  const idx=[];
+  f50.forEach(f=>{if(f.fr)idx.push({n:f.fr,t:"pays",lon:f.c[0],lat:f.c[1],f})});
+  GL_OCEANS.forEach(o=>{if(!idx.some(x=>x.n===o[0]))idx.push({n:o[0],t:"mer",lon:o[1],lat:o[2],o})});
+  GL_RIVERS.forEach(r=>{const m=r[1][Math.floor(r[1].length/2)];idx.push({n:r[0],t:"fleuve",lon:m[0],lat:m[1],r})});
+  GL_ZONES.forEach(z=>idx.push({n:z[1],t:z[2]==="desert"?"désert":z[2]==="ice"?"glace":"forêt",lon:z[3],lat:z[4],p:z}));
+  GL_PLACES.forEach(p=>idx.push({n:p[1],t:{mountain:"montagne",animal:"animal",wonder:"merveille",sea:"mer"}[p[2]],lon:p[3],lat:p[4],p}));
+  return GLB={f110,f50,zones,idx,grat:G3.geoGraticule10(),imgs:{}};
+}
+function glImg(ch){const g=GLB.imgs;if(g[ch])return g[ch];const e=EMO[ch]||EMO[ch.replace(/️/g,"")]||EMO[ch+"️"];const im=new Image();
+  if(e)im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 ${e[1]} ${e[2]}">${e[0]}</svg>`);return g[ch]=im}
+function getPass(){try{return new Set(JSON.parse(localStorage.getItem("uy_pass")||"[]"))}catch(e){return new Set()}}
+function savePass(s){try{localStorage.setItem("uy_pass",JSON.stringify([...s]))}catch(e){}}
+
+function globe(){
+  title("Le globe terrestre");
+  view.innerHTML=`<div class="glwrap" id="glw"><canvas id="glg"></canvas><canvas id="glc" aria-label="Globe terrestre en 3D"></canvas>
+   <div class="glsearch"><span class="em">🔍</span><input id="gls" type="search" placeholder="Cherche un pays, une mer, un fleuve…" autocomplete="off"><div id="glr" class="glres"></div></div>
+   <div class="glzoom"><button id="zin" aria-label="Zoomer">＋</button><button id="zout" aria-label="Dézoomer">－</button><button id="zrot" aria-label="Tourner tout seul" class="on">🔄</button></div>
+   <div class="glcard" id="glk" hidden></div><div class="glhint" id="glh">👆 Fais tourner la Terre avec ton doigt, puis touche un pays !</div></div>
+   <div class="glbar"><button class="glchip on mode" id="glmode"><span class="em">🛰️</span>Vue satellite</button><button class="glchip on" data-l="cl"><span class="em">☁️</span>Nuages</button>${[["oc","🌊","Océans"],["ri","🏞️","Fleuves"],["fo","🌳","Forêts et déserts"],["mo","🏔️","Montagnes"],["an","🦁","Animaux"],["wo","🏛️","Merveilles"],["sh","⛵","Bateaux"],["nm","🗺️","Noms des pays"]].map(x=>`<button class="glchip on" data-l="${x[0]}"><span class="em">${x[1]}</span>${x[2]}</button>`).join("")}</div>
+   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="glrand">🎲 Voyage surprise</button><button class="btn alt" id="glgame">🎯 Jeu : trouve le pays</button><button class="btn alt" id="glpass">🛂 Mon passeport (<span id="glpc">0</span>)</button></div>`;
+  const fail=e=>{console.error("GLOBE",e&&e.stack||e);view.insertAdjacentHTML("beforeend",`<p class="panel">Le globe n’a pas pu se charger.</p>`)};
+  Promise.all([loadScript("geolib.js"),loadScript("globe-data.js"),loadScript("three-lite.js").catch(()=>0)]).then(()=>glRun()).catch(fail);
+  say("Voici notre planète, la Terre ! Fais-la tourner avec ton doigt, et touche un pays, une mer ou un animal pour le découvrir.");
+}
+function glRun(){
+  const D=glPrep(),cv=$("#glc"),wrap=$("#glw"),ctx=cv.getContext("2d");
+  const L={oc:1,ri:1,fo:1,mo:1,an:1,wo:1,sh:1,nm:1,cl:1};let sat=false,gl=null;
+  let rot=[-10,-20],zoom=1,W=0,H=0,R=0,dpr=1,auto=true,vel=[0,0],sel=null,game=null,lastT=performance.now(),busy=0,fly=null,dirty=true,alive=true;
+  const pass=getPass();$("#glpc").textContent=pass.size;
+  const proj=G3.geoOrthographic().clipAngle(90).precision(.4),path=G3.geoPath(proj,ctx);
+  const size=()=>{const r=wrap.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=Math.max(360,Math.min(window.innerHeight*.72,r.width*1.05));cv.style.height=H+"px";cv.width=W*dpr;cv.height=H*dpr;R=Math.min(W,H)*.43;dirty=true};
+  size();const ro=new ResizeObserver(size);ro.observe(wrap);
+  try{if(window.T3){const T=T3,glc=$("#glg"),ren=new T.WebGLRenderer({canvas:glc,antialias:true,alpha:true});
+    const scn=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,10);cam.position.z=5;
+    const tl=new T.TextureLoader(),tx=u=>tl.load(u,()=>{dirty=true});const map=tx("globe/terre.jpg");map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());
+    const earth=new T.Mesh(new T.SphereGeometry(1,128,96),new T.MeshPhongMaterial({map,bumpMap:tx("globe/relief.jpg"),bumpScale:5,specularMap:tx("globe/eau.jpg"),specular:new T.Color(0x1c2a3a),shininess:40}));
+    const clouds=new T.Mesh(new T.SphereGeometry(1.012,96,64),new T.MeshLambertMaterial({color:0xffffff,alphaMap:tx("globe/nuages.jpg"),transparent:true,opacity:.9,depthWrite:false}));
+    scn.add(earth,clouds);scn.add(new T.AmbientLight(0xffffff,.55));const sun=new T.DirectionalLight(0xffffff,2.9);sun.position.set(-3,2.2,4);scn.add(sun);
+    gl={ren,scn,cam,earth,clouds,glc};sat=true}}catch(e){gl=null;sat=false}
+  if(!gl){$("#glmode").classList.remove("on");$("#glmode").innerHTML='<span class="em">🗺️</span>Vue carte';$("#glg").hidden=true}
+  const renderGL=t=>{if(!gl||!sat)return;const{ren,cam,earth,clouds}=gl;ren.setPixelRatio(dpr);ren.setSize(W,H,false);const s=R*zoom;
+    cam.left=-W/2/s;cam.right=W/2/s;cam.top=H/2/s;cam.bottom=-H/2/s;cam.updateProjectionMatrix();
+    const Lr=-rot[0]*Math.PI/180,Br=-rot[1]*Math.PI/180;earth.rotation.set(Br,-(Lr+Math.PI/2),0,"XYZ");clouds.visible=!!L.cl;clouds.rotation.set(Br,-(Lr+Math.PI/2)+t*.000004,0,"XYZ");ren.render(gl.scn,cam)};
+  const vis=(lon,lat)=>G3.geoDistance([lon,lat],[-rot[0],-rot[1]])<Math.PI/2-.06;
+  const shrink=(lon,lat)=>Math.max(.35,Math.cos(G3.geoDistance([lon,lat],[-rot[0],-rot[1]])));
+  const hits=[];
+  function draw(t){
+    proj.scale(R*zoom).translate([W/2,H/2]).rotate([rot[0],rot[1]]);
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);hits.length=0;
+    const r=R*zoom,cx=W/2,cy=H/2;
+    let g=ctx.createRadialGradient(cx,cy,r*.99,cx,cy,r*1.12);g.addColorStop(0,"rgba(120,190,255,.6)");g.addColorStop(1,"rgba(120,190,255,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r*1.12,0,7);ctx.arc(cx,cy,r*.995,0,7,true);ctx.fill("evenodd");
+    if(!sat){g=ctx.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);g.addColorStop(0,"#5ec2ff");g.addColorStop(.6,"#1f7fd8");g.addColorStop(1,"#0b3f8f");
+    ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=1;ctx.beginPath();path(D.grat);ctx.stroke();}
+    const feats=(busy||zoom<1.7)?D.f110:D.f50;
+    if(sat){if(sel&&sel.f){ctx.beginPath();path(sel.f);ctx.fillStyle="rgba(255,216,77,.5)";ctx.fill()}}
+    else for(const f of feats){ctx.beginPath();path(f);ctx.fillStyle=(sel&&sel.f&&sel.f.fr===f.fr)?"#ffd84d":(pass.has(f.fr)?shade(GL_CONTCOL[f.ct]||GL_CONTCOL[""]):(GL_CONTCOL[f.ct]||GL_CONTCOL[""]));ctx.fill()}
+    if(L.fo&&!sat)for(const z of D.zones){ctx.beginPath();path(z.g);ctx.fillStyle=z.z[2]==="forest"?"rgba(30,140,60,.42)":z.z[2]==="desert"?"rgba(240,200,110,.55)":"rgba(255,255,255,.75)";ctx.fill()}
+    ctx.strokeStyle=sat?"rgba(255,255,255,"+(L.nm?.55:.0)+")":"rgba(255,255,255,.9)";ctx.lineWidth=sat?.8:.7;ctx.beginPath();for(const f of feats)path(f);ctx.stroke();
+    if(L.ri){ctx.lineCap="round";ctx.lineJoin="round";for(const rv of GL_RIVERS){ctx.beginPath();path({type:"LineString",coordinates:rv[1]});ctx.strokeStyle="#1565d8";ctx.lineWidth=Math.min(5,2.2*Math.sqrt(zoom));ctx.stroke();ctx.strokeStyle="#7fd0ff";ctx.lineWidth=Math.min(2.5,1*Math.sqrt(zoom));ctx.stroke();
+      for(const c of rv[1]){if(!vis(c[0],c[1]))continue;const p=proj(c);hits.push({x:p[0],y:p[1],r:14,o:{t:"fleuve",r:rv}})}
+      if(zoom>=1.6){const m=rv[1][Math.floor(rv[1].length/2)];if(vis(m[0],m[1])){const p=proj(m);label(rv[0],p[0]+6,p[1],12,"#0d3c8c","rgba(255,255,255,.85)")}}}}
+    if(L.nm&&zoom>=1.25){ctx.textAlign="center";const th=.01/(zoom*zoom);for(const f of D.f50){if(f.ar<th||!f.fr||!vis(f.c[0],f.c[1]))continue;const p=proj(f.c);label(f.fr,p[0],p[1],Math.min(15,9+zoom*1.3),"#24304f","rgba(255,255,255,.7)",true)}}
+    if(L.oc)for(const o of GL_OCEANS){if(!vis(o[1],o[2]))continue;if(!o[4]&&zoom<1.5)continue;const p=proj([o[1],o[2]]),fs=(o[4]?16:12)*Math.min(1.5,Math.sqrt(zoom))*shrink(o[1],o[2]);
+      ctx.font=`italic 800 ${fs}px "Baloo 2",sans-serif`;ctx.textAlign="center";ctx.fillStyle="rgba(230,245,255,.95)";ctx.shadowColor="rgba(0,40,100,.7)";ctx.shadowBlur=4;ctx.fillText(o[0],p[0],p[1]);ctx.shadowBlur=0;
+      const w=ctx.measureText(o[0]).width;hits.push({x:p[0],y:p[1]-fs/3,r:Math.max(18,w/2),o:{t:"mer",o}})}
+    const icon=(ch,lon,lat,s,o)=>{if(!vis(lon,lat))return;const p=proj([lon,lat]),k=s*Math.min(1.8,.75+zoom*.25)*shrink(lon,lat);const im=glImg(ch);
+      ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.ellipse(p[0],p[1]+k*.42,k*.38,k*.12,0,0,7);ctx.fill();
+      if(im.complete&&im.naturalWidth)ctx.drawImage(im,p[0]-k/2,p[1]-k/2,k,k);hits.push({x:p[0],y:p[1],r:k*.6,o,pri:1})};
+    if(L.fo)for(const z of GL_ZONES)icon(z[0],z[3],z[4],34,{t:"lieu",p:z});
+    for(const p of GL_PLACES){const on={mountain:L.mo,animal:L.an,wonder:L.wo,sea:L.an}[p[2]];if(on)icon(p[0],p[3],p[4],p[2]==="wonder"?32:34,{t:"lieu",p})}
+    if(L.sh)GL_SHIPS.forEach((s,i)=>{const pts=s[1],n=pts.length-1,per=40000+i*7000,u=((t/per)+i*.37)%2,uu=u>1?2-u:u,seg=Math.min(n-1,Math.floor(uu*n)),lt=uu*n-seg;
+      const c=G3.geoInterpolate(pts[seg],pts[seg+1])(lt);icon(s[0],c[0],c[1],30,{t:"bateau",s})});
+    if(!sat){g=ctx.createRadialGradient(cx-r*.35,cy-r*.42,r*.05,cx,cy,r*1.02);g.addColorStop(0,"rgba(255,255,255,.28)");g.addColorStop(.35,"rgba(255,255,255,0)");g.addColorStop(.82,"rgba(0,10,40,0)");g.addColorStop(1,"rgba(0,10,40,.42)");
+    ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill();}
+    else{g=ctx.createRadialGradient(cx,cy,r*.86,cx,cy,r);g.addColorStop(0,"rgba(120,190,255,0)");g.addColorStop(1,"rgba(150,210,255,.3)");ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill()}
+    if(sel&&sel.lon!=null&&vis(sel.lon,sel.lat)){const p=proj([sel.lon,sel.lat]),pu=6+3*Math.sin(t/200);ctx.strokeStyle="#ffcf2e";ctx.lineWidth=3;ctx.beginPath();ctx.arc(p[0],p[1],10+pu,0,7);ctx.stroke()}
+  }
+  function label(s,x,y,fs,col,halo,small){ctx.font=`800 ${fs}px "Baloo 2",sans-serif`;ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle=halo;ctx.lineJoin="round";ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
+  function shade(h){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,m=x=>Math.max(0,Math.round(x*.82));return `rgb(${m(r)},${m(g)},${m(b)})`}
+  function loop(t){
+    if(!alive)return;if(!cv.isConnected){alive=false;ro.disconnect();return}
+    const dt=Math.min(50,t-lastT);lastT=t;
+    if(fly){const k=Math.min(1,(t-fly.t0)/fly.d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;rot=[fly.a[0]+(fly.b[0]-fly.a[0])*e,fly.a[1]+(fly.b[1]-fly.a[1])*e];zoom=fly.za+(fly.zb-fly.za)*e-Math.sin(e*Math.PI)*.35*Math.max(0,fly.za-.6);if(k>=1){const cb=fly.cb;fly=null;busy=0;cb&&cb()}}
+    else if(!drag.on){if(Math.abs(vel[0])+Math.abs(vel[1])>.01){rot[0]+=vel[0]*dt;rot[1]=clampLat(rot[1]+vel[1]*dt);vel=vel.map(v=>v*Math.pow(.94,dt/16));busy=1}
+      else{busy=0;if(auto&&!sel)rot[0]+=dt*.006}}
+    renderGL(t);draw(t);requestAnimationFrame(loop)}
+  const clampLat=v=>Math.max(-85,Math.min(85,v));
+  const drag={on:false,pts:new Map(),moved:0,d0:0,z0:1};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag.pts.set(e.pointerId,[e.clientX,e.clientY]);drag.on=true;drag.moved=0;vel=[0,0];fly=null;$("#glh").hidden=true;
+    if(drag.pts.size===2){const[a,b]=[...drag.pts.values()];drag.d0=Math.hypot(a[0]-b[0],a[1]-b[1]);drag.z0=zoom}};
+  cv.onpointermove=e=>{if(!drag.pts.has(e.pointerId))return;const pr=drag.pts.get(e.pointerId),dx=e.clientX-pr[0],dy=e.clientY-pr[1];drag.pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(drag.pts.size===2){const[a,b]=[...drag.pts.values()];zoom=Math.max(.8,Math.min(7,drag.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/drag.d0));drag.moved=99;busy=1;return}
+    drag.moved+=Math.abs(dx)+Math.abs(dy);const k=.42/zoom*(160/Math.max(120,R));rot[0]+=dx*k;rot[1]=clampLat(rot[1]-dy*k);busy=1;const tt=performance.now();vel=[dx*k/16,-dy*k/16]};
+  cv.onpointerup=cv.onpointercancel=e=>{const pr=drag.pts.get(e.pointerId);drag.pts.delete(e.pointerId);if(drag.pts.size)return;drag.on=false;
+    if(drag.moved<10&&pr){vel=[0,0];const r=cv.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)}};
+  cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.8,Math.min(7,zoom*Math.pow(.999,e.deltaY)))};
+  $("#zin").onclick=()=>{zoom=Math.min(7,zoom*1.4)};$("#zout").onclick=()=>{zoom=Math.max(.8,zoom/1.4)};
+  $("#zrot").onclick=e=>{auto=!auto;e.currentTarget.classList.toggle("on",auto)};
+  $("#glmode").onclick=e=>{if(!gl)return say("La vue satellite n’est pas disponible sur cet appareil.");sat=!sat;const b=e.currentTarget;b.innerHTML=sat?'<span class="em">🛰️</span>Vue satellite':'<span class="em">🗺️</span>Vue carte';$("#glg").hidden=!sat;say(sat?"Vue satellite : la Terre comme la voient les astronautes !":"Vue carte : chaque continent a sa couleur.")};
+  view.querySelectorAll(".glchip[data-l]").forEach(b=>b.onclick=()=>{const l=b.dataset.l;L[l]=L[l]?0:1;b.classList.toggle("on",!!L[l])});
+  function tap(x,y){
+    let best=null;for(const h of hits){const d=Math.hypot(h.x-x,h.y-y);if(d<=h.r&&(!best||(h.pri||0)>(best.h.pri||0)||((h.pri||0)===(best.h.pri||0)&&d<best.d)))best={h,d}}
+    if(best&&!game)return show(best.h.o);
+    const ll=proj.invert([x,y]);if(!ll||G3.geoDistance(ll,[-rot[0],-rot[1]])>Math.PI/2)return;
+    const f=D.f50.find(f=>G3.geoContains(f,ll));
+    if(game)return gameTap(f);
+    if(f)return show({t:"pays",f});
+    let o=null,dm=9;for(const oc of GL_OCEANS){const d=G3.geoDistance(ll,[oc[1],oc[2]]);if(d<dm){dm=d;o=oc}}if(o)show({t:"mer",o});
+  }
+  function show(o){
+    const k=$("#glk");k.hidden=false;$("#glh").hidden=true;let ic="",ti="",tx="",extra="";
+    if(o.t==="pays"){const f=o.f,P=PAYS.find(p=>p.k===f.k);sel={f,lon:f.c[0],lat:f.c[1]};ti=f.fr;
+      ic=FLAGS[f.k]?flag(f.k,"glflag"):`<span class="em">🌍</span>`;
+      const cn=GL_CONTN[f.ct];tx=P?`Capitale : ${P.cap}. On dit bonjour : « ${P.bj} ». ${P.sv}`:(cn?`Ce pays se trouve en ${cn}.`:"");
+      if(P)extra=`<button class="btn" id="glgo">${P.mo[0]} Visiter ${esc(f.fr)}</button>`;
+      if(!pass.has(f.fr)){pass.add(f.fr);savePass(pass);$("#glpc").textContent=pass.size;addStar();tx+=" 🛂 Nouveau tampon dans ton passeport !"}
+      say(f.fr+". "+(P?`La capitale est ${P.cap}. ${P.sv}`:(cn?`Ce pays se trouve en ${cn}.`:"")));
+    }else if(o.t==="mer"){sel={lon:o.o[1],lat:o.o[2]};ic=`<span class="em">🌊</span>`;ti=o.o[0];tx=o.o[3];say(ti+". "+tx)}
+    else if(o.t==="fleuve"){const m=o.r[1][Math.floor(o.r[1].length/2)];sel={lon:m[0],lat:m[1]};ic=`<span class="em">🏞️</span>`;ti=o.r[0];tx=o.r[2];say(ti+". "+tx)}
+    else if(o.t==="bateau"){sel=null;ic=`<span class="em">${o.s[0]}</span>`;ti="Un bateau en voyage";tx=o.s[2];say(tx)}
+    else{const p=o.p,isZ=p.length===7;sel={lon:isZ?p[3]:p[3],lat:p[4]};ic=`<span class="em">${p[0]}</span>`;ti=p[1];tx=isZ?p[6]:p[5];say(ti+". "+tx)}
+    k.innerHTML=`<button class="glx" aria-label="Fermer">✕</button><div class="glkh">${ic}<b>${esc(ti)}</b></div><p>${esc(tx)}</p><div class="row"><button class="btn alt" id="glsay">🔊 Écouter</button>${extra}</div>`;
+    k.querySelector(".glx").onclick=()=>{k.hidden=true;sel=null};$("#glsay").onclick=()=>say(ti+". "+tx);
+    if($("#glgo"))$("#glgo").onclick=()=>go(pays,o.f.k);
+  }
+  function flyTo(lon,lat,z,cb){let a=rot.slice(),b=[-lon,clampLat(-lat)];while(b[0]-a[0]>180)b[0]-=360;while(b[0]-a[0]<-180)b[0]+=360;
+    const dist=Math.hypot(b[0]-a[0],b[1]-a[1]);fly={a,b,za:zoom,zb:z,t0:performance.now(),d:Math.max(900,Math.min(2600,dist*14)),cb};busy=1}
+  const inp=$("#gls"),res=$("#glr");
+  inp.oninput=()=>{const q=gnorm(inp.value);if(!q){res.innerHTML="";return}
+    const out=D.idx.filter(x=>gnorm(x.n).includes(q)).sort((a,b)=>gnorm(a.n).indexOf(q)-gnorm(b.n).indexOf(q)).slice(0,7);
+    res.innerHTML=out.map((x,i)=>`<button data-i="${D.idx.indexOf(x)}">${x.f&&FLAGS[x.f.k]?flag(x.f.k,"glflag sm"):""}<b>${esc(x.n)}</b><small>${x.t}</small></button>`).join("")||`<p>Rien trouvé… essaie un autre mot !</p>`;
+    res.querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=D.idx[+b.dataset.i];inp.value="";res.innerHTML="";inp.blur();
+      const z=x.f?Math.max(1.6,Math.min(6,.06/Math.sqrt(x.f.ar||.001))):2.2;
+      flyTo(x.lon,x.lat,z,()=>show(x.f?{t:"pays",f:x.f}:x.o?{t:"mer",o:x.o}:x.r?{t:"fleuve",r:x.r}:{t:"lieu",p:x.p}))})};
+  $("#glrand").onclick=()=>{const big=D.f50.filter(f=>f.ar>.0004&&f.fr);const f=big[Math.floor(Math.random()*big.length)];say("Attache ta ceinture, on décolle !");$("#glk").hidden=true;
+    zoom=Math.min(zoom,1.6);setTimeout(()=>flyTo(f.c[0],f.c[1],Math.max(1.6,Math.min(5,.06/Math.sqrt(f.ar))),()=>show({t:"pays",f})),300)};
+  $("#glpass").onclick=()=>{const k=$("#glk");k.hidden=false;sel=null;const list=[...pass];
+    k.innerHTML=`<button class="glx">✕</button><div class="glkh"><span class="em">🛂</span><b>Mon passeport</b></div><p>${list.length?`Tu as visité ${list.length} pays !`:"Touche des pays sur le globe pour avoir des tampons !"}</p><div class="stamps">${list.map(n=>{const f=D.f50.find(x=>x.fr===n);return `<span class="stamp">${f&&FLAGS[f.k]?flag(f.k,"glflag sm"):"🌍"} ${esc(n)}</span>`}).join("")}</div>`;
+    k.querySelector(".glx").onclick=()=>{k.hidden=true};say(list.length?`Bravo ! Tu as déjà visité ${list.length} pays !`:"Ton passeport est vide. Touche des pays pour avoir des tampons !")};
+  const GAME=["France","Sénégal","Mauritanie","Mali","Maroc","Algérie","Égypte","Espagne","Italie","Allemagne","Royaume-Uni","Chine","Inde","Japon","Australie","Brésil","Canada","États-Unis","Mexique","Russie","Argentine","Madagascar","Arabie saoudite","Afrique du Sud","Nigeria","Turquie","Côte d'Ivoire","Kenya"].map(n=>D.f50.find(f=>f.fr===n)).filter(Boolean);
+  function gameNext(){const f=GAME[Math.floor(Math.random()*GAME.length)];game={f,score:game?game.score:0,tries:0};const k=$("#glk");k.hidden=false;sel=null;
+    k.innerHTML=`<button class="glx">✕</button><div class="glkh">${FLAGS[f.k]?flag(f.k,"glflag"):"<span class='em'>🎯</span>"}<b>Trouve : ${esc(f.fr)}</b></div><p>Fais tourner la Terre et touche le pays. Score : ${game.score} ⭐</p><div class="row"><button class="btn alt" id="glhelp">💡 Aide-moi</button></div>`;
+    k.querySelector(".glx").onclick=()=>{k.hidden=true;game=null};$("#glhelp").onclick=()=>{flyTo(f.c[0]+25,f.c[1],1.3);say(`Cherche du côté de l’${GL_CONTN[f.ct]?GL_CONTN[f.ct]:"écran"} !`.replace("l’Europe","Europe").replace("de l’A","de l’A"))};
+    say("Trouve le pays : "+f.fr)}
+  function gameTap(f){if(!game)return;const tgt=game.f;
+    if(f&&f.fr===tgt.fr){game.score++;sel={f,lon:f.c[0],lat:f.c[1]};addStar();if(!pass.has(f.fr)){pass.add(f.fr);savePass(pass);$("#glpc").textContent=pass.size}
+      say("Bravo ! C’est bien "+f.fr+" !",()=>{if(game)gameNext()});$("#glk").querySelector("p").textContent="Bravo ! 🎉 Score : "+game.score+" ⭐"}
+    else{game.tries++;say(f?"Non, ça c’est "+f.fr+". Essaie encore !":"Ça c’est la mer ! Essaie encore.");if(game.tries>=3){flyTo(tgt.c[0],tgt.c[1],Math.max(1.5,Math.min(5,.06/Math.sqrt(tgt.ar))));sel={lon:tgt.c[0],lat:tgt.c[1]}}}}
+  $("#glgame").onclick=()=>{game=null;gameNext()};
+  if(GL_GOTO){const x=D.idx.find(x=>x.n===GL_GOTO);GL_GOTO=null;if(x)setTimeout(()=>flyTo(x.lon,x.lat,x.f?2:2.2,()=>show(x.f?{t:"pays",f:x.f}:x.o?{t:"mer",o:x.o}:x.r?{t:"fleuve",r:x.r}:{t:"lieu",p:x.p})),400)}
+  requestAnimationFrame(loop);
+}
+
+/*GLOBE-END*/
 /* ---------- mémoire (étoiles) ---------- */
 let stars=0,sound=true,locked=false;
 try{stars=+localStorage.getItem("uy_stars")||0;sound=localStorage.getItem("uy_snd")!=="0"}catch(e){}
@@ -372,7 +653,8 @@ function heroize(){
   d.querySelector("h1").textContent=txt;if(lead)d.querySelector("p").textContent=lead.textContent;d.querySelector(".hicon").textContent=icon;
   h1.replaceWith(d);if(lead)lead.remove();
 }
-function go(fn,arg,push=true){clearT();hush();if(push&&cur)stack.push(cur);cur={fn,arg};fn(arg);heroize();replay();window.scrollTo(0,0)}
+let UPD=false;window.__updateReady=()=>{UPD=true};
+function go(fn,arg,push=true){if(UPD&&fn===home){UPD=false;location.reload();return}clearT();hush();if(push&&cur)stack.push(cur);cur={fn,arg};fn(arg);heroize();replay();window.scrollTo(0,0)}
 function replay(){view.style.animation="none";void view.offsetWidth;view.style.animation=""}
 let cur=null;
 $("#bHome").onclick=()=>{stack=[];go(home,null,false)};
@@ -383,6 +665,7 @@ function bindTiles(list,fn){view.querySelectorAll(".tile").forEach(b=>b.onclick=
 
 /* ================= ACCUEIL ================= */
 const SECTIONS=[
+ {e:"🌐",n:"Le globe 3D",s:"Voyage sur la vraie Terre !",c:"c6",go:()=>go(globe)},
  {e:"🌍",n:"Le tour du monde",s:"53 pays, drapeaux, monuments",c:"c5",go:()=>go(monde)},
  {e:"🇫🇷",n:"La France",s:"Symboles, régions, villes",c:"c4",go:()=>go(france)},
  {e:"🇪🇺",n:"L’Europe",s:"Pays, capitales, l’Union",c:"c6",go:()=>go(europe)},
@@ -427,8 +710,8 @@ function home(){
   const hour=new Date().getHours(),hi=hour<12?"Bonjour":hour<18?"Bon après-midi":"Bonsoir";
   view.innerHTML=`<div class="homehero">${homeScene()}<div class="txt"><h1>${hi} Youssouf ! 👋</h1><p>Où veux-tu partir à l’aventure aujourd’hui ?</p></div></div>
   <button class="svt" id="svt"><span class="em">${sv[0]}</span><div><b>✨ Le savais-tu ?</b><span class="t">${sv[1]}</span></div></button>
-  <div class="sect">🧭 Découvrir le monde</div>${tiles(L.slice(0,7),"grid big")}
-  <div class="sect" style="margin-top:22px">🔭 Explorer et s’amuser</div>${tiles(L.slice(7),"grid big")}`;
+  <div class="sect">🧭 Découvrir le monde</div>${tiles(L.slice(0,8),"grid big")}
+  <div class="sect" style="margin-top:22px">🔭 Explorer et s’amuser</div>${tiles(L.slice(8),"grid big")}`;
   $("#svt").onclick=()=>say("Le savais-tu ? "+sv[1]);
   view.querySelectorAll(".tile").forEach((b,i)=>{b.dataset.i=i;b.onclick=()=>L[i].go()});
 }
@@ -451,7 +734,7 @@ function monde(){
    ${CONT.map(c=>`<text x="${c.lx}" y="${c.ly}" text-anchor="middle" style="${c.id==="an"?"fill:#2a6fd6;stroke:none;font-size:18px":""}">${c.n}</text>`).join("")}
    <text x="470" y="236" style="font-size:22px;stroke:none" class="fl">🐪</text><text x="740" y="210" style="font-size:24px;stroke:none" class="fl">🐼</text><text x="860" y="408" style="font-size:22px;stroke:none" class="fl">🦘</text><text x="300" y="320" style="font-size:22px;stroke:none" class="fl">🦜</text><text x="560" y="480" style="font-size:20px;stroke:none" class="fl">🐧</text><text x="150" y="118" style="font-size:22px;stroke:none" class="fl">🦫</text><text x="510" y="90" style="font-size:20px;stroke:none" class="fl">🗼</text>
   </svg>`;
-  view.innerHTML=`<h1>Le tour du monde 🌍</h1><p class="lead">Touche un continent pour le visiter !</p>${svg}`;
+  view.innerHTML=`<h1>Le tour du monde 🌍</h1><p class="lead">Touche un continent pour le visiter !</p><button class="btn" id="toglobe" style="margin:0 0 14px">🌐 Ouvrir le globe 3D</button>${svg}`;$("#toglobe").onclick=()=>go(globe);
   say("Voici la carte du monde. Il y a sept continents. Touche un continent pour le visiter !");
   view.querySelectorAll(".ct").forEach(p=>{const f=()=>go(continent,p.dataset.id);p.onclick=f;p.onkeydown=e=>{if(e.key==="Enter")f()}});
 }
@@ -1093,14 +1376,14 @@ function makeSet(mode){
 
 
 /* ================= APPRENDRE À LIRE ================= */
-let PRG={l:{},t:{},s:{},g:0};try{PRG=Object.assign(PRG,JSON.parse(localStorage.getItem("uy_lire")||"{}"))}catch(e){}
+let PRG={l:{},t:{},s:{},g:0,w:{}};try{PRG=Object.assign(PRG,JSON.parse(localStorage.getItem("uy_lire")||"{}"));PRG.w=PRG.w||{}}catch(e){}
 function prgSave(){try{localStorage.setItem("uy_lire",JSON.stringify(PRG))}catch(e){}}
 function lire(){
   title("Apprendre à lire");
   const nl=Object.keys(PRG.l).length,nt=Object.keys(PRG.t).length,ns=Object.keys(PRG.s).length;
   const L=[
    {e:"🔤",n:"1. Les lettres et leurs sons",s:`${nl}/26 découvertes`,c:"c5",go:()=>go(lettresLire)},
-   {e:"✍️",n:"2. J’écris les lettres",s:`${nt}/26 tracées au doigt`,c:"c7",go:()=>go(tracerMenu)},
+   {e:"✍️",n:"2. J’écris avec mon doigt",s:`Lettres, chiffres, prénom, formes`,c:"c7",go:()=>go(ecrire)},
    {e:"🧩",n:"3. Les syllabes",s:"M + A = MA",c:"c2",go:()=>go(syllabes)},
    {e:"🏗️",n:"4. Je fabrique des syllabes",s:"Assemble les lettres",c:"c8",go:()=>go(fabrique)},
    {e:"🎵",n:"5. Les sons ou, on, an, ch…",s:`${ns}/${SONS.length} sons appris`,c:"c3",go:()=>go(sonsLire)},
@@ -1178,6 +1461,80 @@ function tracer(i){
   if($("#pv"))$("#pv").onclick=()=>mv(i-1);if($("#nx"))$("#nx").onclick=()=>mv(i+1);
   setTimeout(setup,60);
 }
+
+/* ===== Exercices d'écriture : modèle transparent à suivre au doigt ===== */
+const ECR_MOTS=["papa","maman","ami","lune","chat","moto","vélo","école","soleil","maison","Paris","Dakar"];
+const ECR_AR=["ا","ب","ت","ث","ج","ح","د","ر","س","م","ن","و"];
+const ECR_FORMES=[
+ ["Les traits debout","⬇️",t=>{const k=Math.floor(t*3),u=t*3-k;return[.25+k*.25,.15+Math.min(1,u)*.7]},3,"Trace des traits du haut vers le bas, comme la pluie qui tombe."],
+ ["Les traits couchés","➡️",t=>{const k=Math.floor(t*3),u=t*3-k;return[.12+Math.min(1,u)*.76,.25+k*.25]},3,"Trace des traits de gauche à droite, comme une route."],
+ ["Les vagues","🌊",t=>[.06+t*.88,.5-.18*Math.sin(t*Math.PI*6)],1,"Fais des vagues, comme la mer : en haut, en bas, en haut, en bas."],
+ ["Le zigzag","⚡",t=>{const n=6,k=t*n,i=Math.floor(k),f=k-i;return[.06+t*.88,(i%2?.25+f*.5:.75-f*.5)]},1,"Fais un zigzag, comme un éclair : monte, descends, monte, descends."],
+ ["Les ponts","🌉",t=>{const n=5,k=t*n,f=k-Math.floor(k);return[.08+t*.84,.72-.42*Math.sin(f*Math.PI)]},1,"Fais des petits ponts, comme la lettre m."],
+ ["Les boucles","➰",t=>{const a=t*Math.PI*2*5;return[.1+t*.72+.08*Math.cos(a-Math.PI/2)*-1+.0,.55-.22*Math.sin(a)*Math.sin(Math.min(1,t*10)*Math.PI/2)-.05*(1-Math.cos(a))]},1,"Fais des boucles, comme des ressorts. Ne lève pas ton doigt !"],
+ ["Le rond","⭕",t=>{const a=-Math.PI/2-t*Math.PI*2;return[.5+.3*Math.cos(a)*.75,.5+.36*Math.sin(a)]},1,"Fais un grand rond, en tournant comme la lettre o. Commence en haut."],
+ ["L’escargot","🐌",t=>{const a=t*Math.PI*2*2.6,r=.04+t*.34;return[.5+r*Math.cos(a)*.8,.5+r*Math.sin(a)]},1,"Fais une spirale, comme la coquille de l’escargot. Commence au milieu."],
+ ["Les escaliers","🪜",t=>{const n=4,k=t*n*2,i=Math.floor(k),f=k-i,st=Math.floor(i/2);return i%2?[.12+(st+1)*.18,.8-st*.16-f*.16]:[.12+st*.18+f*.18,.8-st*.16]},1,"Monte les escaliers : un pas en avant, un pas en haut."]
+];
+function ecrire(){
+  title("J’écris avec mon doigt");
+  const L=[
+   {e:"🔤",n:"Les lettres",s:`${Object.keys(PRG.t).length}/26 écrites`,c:"c5",go:()=>go(tracerMenu)},
+   {e:"〰️",n:"Les formes",s:"Vagues, ponts, boucles…",c:"c3",go:()=>go(ecrMenu,"f")},
+   {e:"🔢",n:"Les chiffres",s:"De 0 à 9",c:"c2",go:()=>go(ecrMenu,"c")},
+   {e:"⭐",n:"Mon prénom",s:"Youssouf",c:"c1",go:()=>go(ecrTrace,["p",0])},
+   {e:"🔠",n:"Les petits mots",s:ECR_MOTS.length+" mots",c:"c8",go:()=>go(ecrMenu,"m")},
+   {e:"🌙",n:"Les lettres arabes",s:"ا ب ت…",c:"c6",go:()=>go(ecrMenu,"a")}
+  ];
+  view.innerHTML=`<h1>✍️ J’écris avec mon doigt</h1><p class="lead">Le modèle est transparent : suis-le avec ton doigt, en partant du point vert ! Commence par les formes, puis les lettres.</p>`+tiles(L,"grid big");
+  say("Écris avec ton doigt ! Commence par les formes, puis les lettres, les chiffres et ton prénom.");bindTiles(L,t=>t.go());
+}
+function ecrItems(k){return k==="f"?ECR_FORMES.map((f,i)=>({lab:f[1],sub:f[0]})):k==="c"?"0123456789".split("").map(c=>({lab:c,sub:""})):k==="m"?ECR_MOTS.map(m=>({lab:m,sub:""})):k==="a"?ECR_AR.map(a=>({lab:a,sub:ARABE&&ARABE.find?((ARABE.find(x=>x[0]===a)||[])[2]||""):""})):[{lab:"Youssouf",sub:""}]}
+function ecrMenu(k){
+  const nm={f:"Les formes",c:"Les chiffres",m:"Les petits mots",a:"Les lettres arabes"}[k];title(nm);const it=ecrItems(k);
+  view.innerHTML=`<h1>✍️ ${nm}</h1><p class="lead">Choisis un modèle à suivre avec ton doigt.</p><div class="grid lgrid">${it.map((x,i)=>`<button class="tile lcard${PRG.w[k+i]?" done":""}" data-i="${i}"><span class="lbig" style="color:${LCOL[i%8]};${k==="a"?"font-family:'Noto Naskh Arabic',serif":""}${k==="m"?";font-size:38px":""}">${esc(x.lab)}</span><b>${esc(x.sub||(PRG.w[k+i]?"⭐ Bravo":"À écrire"))}</b></button>`).join("")}</div>`;
+  say(nm+". Choisis un modèle.");view.querySelectorAll(".lcard").forEach(b=>b.onclick=()=>go(ecrTrace,[k,+b.dataset.i]));
+}
+function ecrTrace([k,i]){
+  const items=ecrItems(k),it=items[i],col=LCOL[(i+3)%8],isF=k==="f",F=isF?ECR_FORMES[i]:null,txt=isF?F[0]:it.lab;
+  let cursive=false;title(isF?F[0]:"J’écris "+txt);
+  const nom=isF?F[4]:k==="c"?`Écris le chiffre ${txt}.`:k==="p"?"Écris ton prénom : Youssouf !":k==="a"?"Écris la lettre arabe. Attention, en arabe on écrit de droite à gauche !":`Écris le mot ${txt}.`;
+  view.innerHTML=`<div class="panel" style="text-align:center"><p class="q" style="margin:0 0 8px">${isF?F[1]+" ":""}${esc(isF?F[0]:"Suis le modèle : "+txt)} ✍️</p>
+   <div class="row" style="justify-content:center;margin-bottom:10px">${k==="m"||k==="p"?`<button class="btn alt" id="cv1">Script</button><button class="btn alt" id="cv2">Attaché</button>`:""}<button class="btn alt" id="ef">🧽 Effacer</button><button class="btn alt" id="ec">🔊</button></div>
+   <canvas id="tc" class="tracecv"></canvas><div class="fb" id="fb"></div>
+   <div class="row" style="justify-content:center">${i>0?`<button class="btn alt" id="pv">⬅️ Avant</button>`:""}${i<items.length-1?`<button class="btn alt" id="nx">Suivant ➡️</button>`:""}</div></div>`;
+  const cv=$("#tc"),ctx=cv.getContext("2d");let mask=null,cover=null,total=0,hit=0,down=false,lx=0,ly=0,won=false,ow=0;
+  const setup=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);
+    const W=r.width,H=r.height;ow=Math.round(W);const off=document.createElement("canvas");off.width=ow;off.height=Math.round(H);const oc=off.getContext("2d");
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+    for(let y=H*.2;y<H;y+=H*.2){ctx.strokeStyle=y>H*.55&&y<H*.65?"#ffc9c9":"#e3ecfa";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    if(isF){const pts=[],N=400;for(let s=0;s<=N;s++){const p=F[2](s/N);pts.push([p[0]*W,p[1]*H])}
+      const stroke=(c,lw,dash)=>{c.lineCap="round";c.lineJoin="round";c.setLineDash(dash||[]);c.lineWidth=lw;c.beginPath();let last=null;pts.forEach((p,j)=>{if(last&&Math.hypot(p[0]-last[0],p[1]-last[1])>W*.08)c.moveTo(p[0],p[1]);else if(j)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);last=p});c.stroke();c.setLineDash([])};
+      oc.strokeStyle="#000";stroke(oc,Math.max(30,W*.05));ctx.strokeStyle=col+"33";stroke(ctx,Math.max(30,W*.05));ctx.strokeStyle="#9aa8c7";stroke(ctx,3,[10,12]);
+      const p0=pts[0],p1=pts[8];ctx.fillStyle="#2bb673";ctx.beginPath();ctx.arc(p0[0],p0[1],14,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 15px 'Baloo 2'";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("1",p0[0],p0[1]+1);
+      const a=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),ax=p0[0]+Math.cos(a)*34,ay=p0[1]+Math.sin(a)*34;ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.fillStyle="#2bb673";ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-9);ctx.lineTo(-6,9);ctx.fill();ctx.restore();
+      const pe=pts[pts.length-1];ctx.font="30px sans-serif";ctx.fillText("🏁",pe[0]+4,pe[1]-22)}
+    else{const fam=k==="a"?"'Noto Naskh Arabic',serif":cursive?"'Segoe Script','Comic Sans MS','Brush Script MT',cursive":"'Baloo 2',sans-serif";
+      let fs=Math.min(H*.72,W*1.55/Math.max(1,txt.length));const font=`${k==="a"?600:800} ${fs}px ${fam}`;
+      for(const c of [oc,ctx]){c.font=font;c.textAlign="center";c.textBaseline="middle"}
+      oc.fillStyle="#000";oc.fillText(txt,W/2,H/2+fs*.05);
+      ctx.fillStyle=col+"2e";ctx.fillText(txt,W/2,H/2+fs*.05);ctx.setLineDash([9,11]);ctx.lineWidth=3;ctx.strokeStyle="#8f9dbf";ctx.strokeText(txt,W/2,H/2+fs*.05);ctx.setLineDash([]);
+      const m=ctx.measureText(txt),sx=k==="a"?W/2+m.width/2:W/2-m.width/2;ctx.fillStyle="#2bb673";ctx.beginPath();ctx.arc(sx+(k==="a"?-6:6),H/2-fs*.3,11,0,7);ctx.fill()}
+    mask=oc.getImageData(0,0,off.width,off.height).data;cover=new Uint8Array(off.width*off.height);total=0;for(let p=3;p<mask.length;p+=4)if(mask[p]>100)total++;hit=0;won=false;$("#fb").textContent=""};
+  const mark=(px,py)=>{const rad=18;for(let yy=-rad;yy<=rad;yy+=2)for(let xx=-rad;xx<=rad;xx+=2){const X=Math.round(px+xx),Y=Math.round(py+yy);if(X<0||Y<0||X>=ow)continue;const q=Y*ow+X;if(!cover[q]&&mask[q*4+3]>100){cover[q]=1;hit+=4}}};
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);down=true;[lx,ly]=pt(e);mark(lx,ly)};
+  cv.onpointermove=e=>{if(!down)return;const[px,py]=pt(e);ctx.strokeStyle=col;ctx.lineWidth=isF?20:22;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(px,py);ctx.stroke();
+    const st=Math.max(1,Math.hypot(px-lx,py-ly)/6);for(let s=0;s<=st;s++)mark(lx+(px-lx)*s/st,ly+(py-ly)*s/st);lx=px;ly=py};
+  cv.onpointerup=cv.onpointercancel=()=>{down=false;const pc=total?hit/total:0,need=isF?.7:.55;
+    if(!won&&pc>need){won=true;PRG.w[k+i]=1;prgSave();addStar();$("#fb").textContent="Bravo ! C’est très bien écrit ⭐";say(["Bravo !","Super, champion !","Magnifique !","Excellent travail !"][Math.floor(Math.random()*4)])}
+    else if(!won)$("#fb").textContent="Continue… ("+Math.min(99,Math.round(pc/need*100))+" %)"};
+  const rd=()=>say(nom,null,"fr-FR",.85);$("#ef").onclick=setup;$("#ec").onclick=rd;
+  if($("#cv1")){$("#cv1").onclick=()=>{cursive=false;setup()};$("#cv2").onclick=()=>{cursive=true;setup()}}
+  const mv=n=>{cur.arg=[k,n];clearT();hush();ecrTrace([k,n]);heroize()};
+  if($("#pv"))$("#pv").onclick=()=>mv(i-1);if($("#nx"))$("#nx").onclick=()=>mv(i+1);
+  setTimeout(()=>{setup();rd()},60);
+}
 function fabrique(){
   title("Je fabrique des syllabes");let c=null,v=null;
   const CS=["b","c","d","f","l","m","n","p","r","s","t","v"],VS=["a","e","i","o","u","é"];
@@ -1240,7 +1597,7 @@ function carnet(){
   const nl=Object.keys(PRG.l).length,nt=Object.keys(PRG.t).length,ns=Object.keys(PRG.s).length;
   const med=[["🥉","Petit lecteur","Découvrir 10 lettres",nl>=10],["🥈","Explorateur des lettres","Découvrir les 26 lettres",nl>=26],["✏️","Petite main","Écrire 10 lettres",nt>=10],["🖊️","Grand écrivain","Écrire les 26 lettres",nt>=26],["🎵","Oreille fine","Apprendre 5 sons",ns>=5],["🎼","Champion des sons","Apprendre tous les sons",ns>=SONS.length],["🎮","Joueur malin","Réussir 20 jeux",PRG.g>=20],["🏆","Super lecteur","Réussir 60 jeux",PRG.g>=60]];
   view.innerHTML=`<h1>🏅 Mon carnet de lecture</h1><p class="lead">Bravo Youssouf ! Voici tout ce que tu as déjà appris.</p>
-  <div class="panel"><div class="facts" style="margin-top:0">${[["🔤","Lettres découvertes",nl+" / 26"],["✍️","Lettres écrites",nt+" / 26"],["🎵","Sons appris",ns+" / "+SONS.length],["🎯","Jeux réussis",String(PRG.g)]].map(f=>`<div class="fact"><span class="em">${f[0]}</span><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("")}</div>
+  <div class="panel"><div class="facts" style="margin-top:0">${[["🔤","Lettres découvertes",nl+" / 26"],["✍️","Lettres écrites",nt+" / 26"],["🎵","Sons appris",ns+" / "+SONS.length],["🎯","Jeux réussis",String(PRG.g)],["🖍️","Exercices d’écriture",String(Object.keys(PRG.w).length)]].map(f=>`<div class="fact"><span class="em">${f[0]}</span><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("")}</div>
   <h2 style="color:var(--ink)">Mes médailles</h2><div class="grid">${med.map(m=>`<div class="tile medal ${m[3]?"got":""}"><span class="em">${m[0]}</span><b>${m[1]}</b><small>${m[3]?"✅ Gagnée !":m[2]}</small></div>`).join("")}</div>
   <h2 style="color:var(--ink)">Mes lettres</h2><div class="row">${LETTRES.map(x=>`<span class="lchip ${PRG.t[x[0]]?"t":PRG.l[x[0]]?"l":""}">${x[0]}</span>`).join("")}</div>
   <p style="color:#5a6690">Bleu clair : lettre découverte · Vert : lettre écrite au doigt</p></div>`;
@@ -1412,6 +1769,9 @@ function diapo(list,urls){
 function buildIndex(){
   const I=[];
   PAYS.forEach(p=>{I.push({e:"",f:p.k,t:p.n,x:`Pays · capitale ${p.cap}. ${p.sv}`,o:()=>go(pays,p.k)});I.push({e:p.mo[0],t:p.mo[1],x:`À visiter (${p.n}). ${DETAILS[p.k].mo}`,o:()=>go(detail,[p.k,"mo"])});I.push({e:p.an[0],t:p.an[1],x:`Animal (${p.n}). ${DETAILS[p.k].an}`,o:()=>go(detail,[p.k,"an"])});I.push({e:"🏙️",t:p.cap,x:`Capitale du pays ${p.n}.`,o:()=>go(pays,p.k)})});
+  GL_OCEANS.forEach(o=>{if(!I.some(x=>x.t===o[0]))I.push({e:"🌊",t:o[0],x:"Sur le globe · "+o[3],o:()=>{GL_GOTO=o[0];go(globe)}})});
+  GL_RIVERS.forEach(r=>I.push({e:"🏞️",t:r[0],x:"Fleuve · "+r[2],o:()=>{GL_GOTO=r[0];go(globe)}}));
+  GL_ZONES.concat(GL_PLACES).forEach(p=>I.push({e:p[0],t:p[1],x:"Sur le globe · "+p[p.length-1],o:()=>{GL_GOTO=p[1];go(globe)}}));
   HIST.forEach((h,i)=>I.push({e:h.e,t:h.n,x:`Histoire · ${h.d}. ${h.t}`,o:()=>go(epoque,i)}));
   PERS.forEach(p=>I.push({e:p.e,t:p.n,x:`Personnage · ${p.d}. ${p.t}`,o:()=>go(personnages)}));
   FRANCE.forEach((s,i)=>s.f.forEach(f=>I.push({e:f[0],t:f[1],x:`France · ${f[2]}`,o:()=>go(franceTheme,i)})));
