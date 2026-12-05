@@ -322,6 +322,7 @@ body.locked #bLock{opacity:.35}
 <script src="savoirs.js"></script>
 <script src="monuments.js"></script>
 <script src="aliments.js"></script>
+<script src="villes.js"></script>
 <script src="illus.js"></script>
 <script src="emo.js"></script>
 <script>
@@ -464,13 +465,15 @@ function glPrep(){
   const f110=G3.feature(GEO110,GEO110.objects.countries).features,f50=G3.feature(GEO50,GEO50.objects.countries).features;
   const meta=f=>{const n=GNAMES[f.id]||GNAMES[f.properties.name]||[f.properties.name,"",""];f.a2=n[1];f.ct=n[2];f.k=n[1]==="gb"?"uk":n[1];f.fr=(MONDE[n[1]]&&MONDE[n[1]].n)||n[0];return f};
   f110.forEach(meta);f50.forEach(meta);
-  f50.forEach(f=>{f.c=G3.geoCentroid(f);f.ar=G3.geoArea(f)});
+  f50.forEach(f=>{f.ar=G3.geoArea(f);const g=f.geometry;if(g&&g.type==="MultiPolygon"){let best=null,ba=-1;for(const p of g.coordinates){const a=G3.geoArea({type:"Polygon",coordinates:p});if(a>ba){ba=a;best=p}}f.c=G3.geoCentroid({type:"Polygon",coordinates:best})}else f.c=G3.geoCentroid(f)});
   const zones=GL_ZONES.map(z=>({z,g:G3.geoCircle().center([z[3],z[4]]).radius(z[5])()}));
   const idx=[];
   f50.forEach(f=>{if(f.fr)idx.push({n:f.fr,t:"pays",lon:f.c[0],lat:f.c[1],f})});
   GL_OCEANS.forEach(o=>{if(!idx.some(x=>x.n===o[0]))idx.push({n:o[0],t:"mer",lon:o[1],lat:o[2],o})});
   GL_RIVERS.forEach(r=>{const m=r[1][Math.floor(r[1].length/2)];idx.push({n:r[0],t:"fleuve",lon:m[0],lat:m[1],r})});
   GL_ZONES.forEach(z=>idx.push({n:z[1],t:z[2]==="desert"?"désert":z[2]==="ice"?"glace":"forêt",lon:z[3],lat:z[4],p:z}));
+  MONU.forEach(m=>idx.push({n:m[1],t:m[5].toLowerCase(),lon:m[2],lat:m[3],m}));
+  VILLES.forEach(v=>idx.push({n:v[0],t:v[3]===1?"capitale":"ville",lon:v[1],lat:v[2],v}));
   GL_PLACES.forEach(p=>idx.push({n:p[1],t:{mountain:"montagne",animal:"animal",wonder:"merveille",sea:"mer"}[p[2]],lon:p[3],lat:p[4],p}));
   return GLB={f110,f50,zones,idx,grat:G3.geoGraticule10(),imgs:{}};
 }
@@ -537,7 +540,11 @@ function glRun(){
       ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.ellipse(p[0],p[1]+k*.42,k*.38,k*.12,0,0,7);ctx.fill();
       if(im.complete&&im.naturalWidth)ctx.drawImage(im,p[0]-k/2,p[1]-k/2,k,k);hits.push({x:p[0],y:p[1],r:k*.6,o,pri:1})};
     if(L.fo)for(const z of GL_ZONES)icon(z[0],z[3],z[4],34,{t:"lieu",p:z});
-    for(const p of GL_PLACES){const on={mountain:L.mo,animal:L.an,wonder:L.wo,sea:L.an}[p[2]];if(on)icon(p[0],p[3],p[4],p[2]==="wonder"?32:34,{t:"lieu",p})}
+    if(zoom>=2.4){for(const v of VILLES){if(v[3]===2&&zoom<3.6)continue;if(!vis(v[1],v[2]))continue;const p=proj([v[1],v[2]]),cap=v[3]===1;
+        ctx.fillStyle=cap?"#ffd84d":"#fff";ctx.strokeStyle="#24304f";ctx.lineWidth=2;ctx.beginPath();if(cap){ctx.rect(p[0]-5,p[1]-5,10,10)}else ctx.arc(p[0],p[1],4,0,7);ctx.fill();ctx.stroke();
+        ctx.textAlign="left";label(v[0],p[0]+8,p[1]+4,cap?14:12,"#fff","rgba(10,20,50,.85)");hits.push({x:p[0],y:p[1],r:14,o:{t:"ville",v},pri:1})}}
+    if(L.wo&&zoom>=2.2)for(const m of MONU)icon(m[0],m[2],m[3],26,{t:"monu",m});
+    for(const p of GL_PLACES){const on={mountain:L.mo,animal:L.an,wonder:L.wo&&zoom<2.2,sea:L.an}[p[2]];if(on)icon(p[0],p[3],p[4],p[2]==="wonder"?32:34,{t:"lieu",p})}
     if(L.sh)GL_SHIPS.forEach((s,i)=>{const pts=s[1],n=pts.length-1,per=40000+i*7000,u=((t/per)+i*.37)%2,uu=u>1?2-u:u,seg=Math.min(n-1,Math.floor(uu*n)),lt=uu*n-seg;
       const c=G3.geoInterpolate(pts[seg],pts[seg+1])(lt);icon(s[0],c[0],c[1],30,{t:"bateau",s})});
     if(!sat){g=ctx.createRadialGradient(cx-r*.35,cy-r*.42,r*.05,cx,cy,r*1.02);g.addColorStop(0,"rgba(255,255,255,.28)");g.addColorStop(.35,"rgba(255,255,255,0)");g.addColorStop(.82,"rgba(0,10,40,0)");g.addColorStop(1,"rgba(0,10,40,.42)");
@@ -559,12 +566,13 @@ function glRun(){
   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag.pts.set(e.pointerId,[e.clientX,e.clientY]);drag.on=true;drag.moved=0;vel=[0,0];fly=null;$("#glh").hidden=true;
     if(drag.pts.size===2){const[a,b]=[...drag.pts.values()];drag.d0=Math.hypot(a[0]-b[0],a[1]-b[1]);drag.z0=zoom}};
   cv.onpointermove=e=>{if(!drag.pts.has(e.pointerId))return;const pr=drag.pts.get(e.pointerId),dx=e.clientX-pr[0],dy=e.clientY-pr[1];drag.pts.set(e.pointerId,[e.clientX,e.clientY]);
-    if(drag.pts.size===2){const[a,b]=[...drag.pts.values()];zoom=Math.max(.8,Math.min(7,drag.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/drag.d0));drag.moved=99;busy=1;return}
+    if(drag.pts.size===2){const[a,b]=[...drag.pts.values()];const zr=drag.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/drag.d0;zoom=Math.max(.8,Math.min(7,zr));drag.moved=99;busy=1;if(zr>7.6)toStreets();return}
     drag.moved+=Math.abs(dx)+Math.abs(dy);const k=.42/zoom*(160/Math.max(120,R));rot[0]+=dx*k;rot[1]=clampLat(rot[1]-dy*k);busy=1;const tt=performance.now();vel=[dx*k/16,-dy*k/16]};
   cv.onpointerup=cv.onpointercancel=e=>{const pr=drag.pts.get(e.pointerId);drag.pts.delete(e.pointerId);if(drag.pts.size)return;drag.on=false;
     if(drag.moved<10&&pr){vel=[0,0];const r=cv.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)}};
-  cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.8,Math.min(7,zoom*Math.pow(.999,e.deltaY)))};
-  $("#zin").onclick=()=>{zoom=Math.min(7,zoom*1.4)};$("#zout").onclick=()=>{zoom=Math.max(.8,zoom/1.4)};
+  cv.onwheel=e=>{e.preventDefault();const zr=zoom*Math.pow(.999,e.deltaY);zoom=Math.max(.8,Math.min(7,zr));if(zr>7.6)toStreets()};
+  let toS=false;function toStreets(){if(toS)return;if(!navigator.onLine){say("Pour voir les rues et les maisons, il faut internet.");return}toS=true;say("On descend voir les rues de plus près !");go(explorer,{lon:-rot[0],lat:-rot[1],z:6})}
+  $("#zin").onclick=()=>{if(zoom>=6.9)return toStreets();zoom=Math.min(7,zoom*1.4)};$("#zout").onclick=()=>{zoom=Math.max(.8,zoom/1.4)};
   $("#zrot").onclick=e=>{auto=!auto;e.currentTarget.classList.toggle("on",auto)};
   $("#glmode").onclick=e=>{if(!gl)return say("La vue satellite n’est pas disponible sur cet appareil.");sat=!sat;const b=e.currentTarget;b.innerHTML=sat?'<span class="em">🛰️</span>Vue satellite':'<span class="em">🗺️</span>Vue carte';$("#glg").hidden=!sat;say(sat?"Vue satellite : la Terre comme la voient les astronautes !":"Vue carte : chaque continent a sa couleur.")};
   view.querySelectorAll(".glchip[data-l]").forEach(b=>b.onclick=()=>{const l=b.dataset.l;L[l]=L[l]?0:1;b.classList.toggle("on",!!L[l])});
@@ -588,8 +596,10 @@ function glRun(){
     }else if(o.t==="mer"){sel={lon:o.o[1],lat:o.o[2]};ic=`<span class="em">🌊</span>`;ti=o.o[0];tx=o.o[3];say(ti+". "+tx)}
     else if(o.t==="fleuve"){const m=o.r[1][Math.floor(o.r[1].length/2)];sel={lon:m[0],lat:m[1]};ic=`<span class="em">🏞️</span>`;ti=o.r[0];tx=o.r[2];say(ti+". "+tx)}
     else if(o.t==="bateau"){sel=null;ic=`<span class="em">${o.s[0]}</span>`;ti="Un bateau en voyage";tx=o.s[2];say(tx)}
+    else if(o.t==="monu"){const m=o.m;sel={lon:m[2],lat:m[3]};ic=`<span class="em">${m[0]}</span>`;ti=m[1];tx=m[6];say(ti+". "+tx);if(!pass.has(ti)){addStar()}}
+    else if(o.t==="ville"){const v=o.v,M=MONDE[v[4]];sel={lon:v[1],lat:v[2]};ic=flag(v[4],"glflag");ti=v[0];tx=M?(v[3]===1?`C’est la capitale du pays ${M.n}.`:`C’est une grande ville du pays ${M.n}.`)+(v[3]===1?` ${M.f}`:""):"";if(M)extra=`<button class="btn" id="glgo">📖 Le pays ${esc(M.n)}</button>`;o.f={k:v[4]==="gb"?"uk":v[4]};say(ti+". "+tx)}
     else{const p=o.p,isZ=p.length===7;sel={lon:isZ?p[3]:p[3],lat:p[4]};ic=`<span class="em">${p[0]}</span>`;ti=p[1];tx=isZ?p[6]:p[5];say(ti+". "+tx)}
-    const zz=o.t==="pays"?Math.max(4,Math.min(9,5.5-Math.log10((o.f.ar||.001)*1e4))):o.t==="mer"?4:o.t==="lieu"?(o.p.length===7?5:13):6;
+    const zz=o.t==="monu"?16:o.t==="ville"?11.5:o.t==="pays"?Math.max(4,Math.min(9,5.5-Math.log10((o.f.ar||.001)*1e4))):o.t==="mer"?4:o.t==="lieu"?(o.p.length===7?5:13):6;
     k.innerHTML=`<button class="glx" aria-label="Fermer">✕</button><div class="glkh">${ic}<b>${esc(ti)}</b></div><p>${esc(tx)}</p><div class="row"><button class="btn alt" id="glsay">🔊 Écouter</button>${extra}${sel&&sel.lon!=null?`<button class="btn alt" id="glnear">🔍 Voir de près</button>`:""}</div>`;
     if($("#glnear")){const s2=sel;$("#glnear").onclick=()=>go(explorer,{lon:s2.lon,lat:s2.lat,z:zz})}
     k.querySelector(".glx").onclick=()=>{k.hidden=true;sel=null};$("#glsay").onclick=()=>say(ti+". "+tx);
@@ -602,8 +612,8 @@ function glRun(){
     const out=D.idx.filter(x=>gnorm(x.n).includes(q)).sort((a,b)=>gnorm(a.n).indexOf(q)-gnorm(b.n).indexOf(q)).slice(0,7);
     res.innerHTML=out.map((x,i)=>`<button data-i="${D.idx.indexOf(x)}">${x.f&&FLAGS[x.f.k]?flag(x.f.k,"glflag sm"):""}<b>${esc(x.n)}</b><small>${x.t}</small></button>`).join("")||`<p>Rien trouvé… essaie un autre mot !</p>`;
     res.querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=D.idx[+b.dataset.i];inp.value="";res.innerHTML="";inp.blur();
-      const z=x.f?Math.max(1.6,Math.min(6,.06/Math.sqrt(x.f.ar||.001))):2.2;
-      flyTo(x.lon,x.lat,z,()=>show(x.f?{t:"pays",f:x.f}:x.o?{t:"mer",o:x.o}:x.r?{t:"fleuve",r:x.r}:{t:"lieu",p:x.p}))})};
+      const z=x.f?Math.max(1.6,Math.min(6,.06/Math.sqrt(x.f.ar||.001))):(x.m||x.v)?5:2.2;
+      flyTo(x.lon,x.lat,z,()=>show(x.f?{t:"pays",f:x.f}:x.m?{t:"monu",m:x.m}:x.v?{t:"ville",v:x.v}:x.o?{t:"mer",o:x.o}:x.r?{t:"fleuve",r:x.r}:{t:"lieu",p:x.p}))})};
   $("#glrand").onclick=()=>{const big=D.f50.filter(f=>f.ar>.0004&&f.fr);const f=big[Math.floor(Math.random()*big.length)];say("Attache ta ceinture, on décolle !");$("#glk").hidden=true;
     zoom=Math.min(zoom,1.6);setTimeout(()=>flyTo(f.c[0],f.c[1],Math.max(1.6,Math.min(5,.06/Math.sqrt(f.ar))),()=>show({t:"pays",f})),300)};
   $("#glpass").onclick=()=>{const k=$("#glk");k.hidden=false;sel=null;const list=[...pass];
@@ -621,7 +631,7 @@ function glRun(){
   $("#glgame").onclick=()=>{game=null;gameNext()};
   $("#glexp").onclick=()=>go(explorer,{lon:-rot[0],lat:-rot[1],z:Math.min(6,1.2+zoom*.75)});
   $("#zin").addEventListener("click",()=>{if(zoom>=6.9){say("Pour voir encore plus près, jusqu’aux maisons, touche le bouton loupe en dessous !");$("#glexp").classList.add("pulse")}});
-  if(GL_GOTO){const x=GL_GOTO[0]==="#"?D.idx.find(x=>x.f&&mk(x.f.k)===GL_GOTO.slice(1)):D.idx.find(x=>x.n===GL_GOTO);GL_GOTO=null;if(x)setTimeout(()=>flyTo(x.lon,x.lat,x.f?2:2.2,()=>show(x.f?{t:"pays",f:x.f}:x.o?{t:"mer",o:x.o}:x.r?{t:"fleuve",r:x.r}:{t:"lieu",p:x.p})),400)}
+  if(GL_GOTO){const x=GL_GOTO[0]==="#"?D.idx.find(x=>x.f&&mk(x.f.k)===GL_GOTO.slice(1)):D.idx.find(x=>x.n===GL_GOTO);GL_GOTO=null;if(x)setTimeout(()=>flyTo(x.lon,x.lat,x.f?2:2.2,()=>show(x.f?{t:"pays",f:x.f}:x.m?{t:"monu",m:x.m}:x.v?{t:"ville",v:x.v}:x.o?{t:"mer",o:x.o}:x.r?{t:"fleuve",r:x.r}:{t:"lieu",p:x.p})),400)}
   requestAnimationFrame(loop);
 }
 
