@@ -252,6 +252,23 @@ h1,h2{text-shadow:0 2px 14px rgba(0,0,0,.25)}
 .pulse{animation:pulse 1.2s ease-in-out infinite;background:linear-gradient(180deg,#ffd95c,#ffb703)!important}
 @keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 0 8px rgba(255,183,3,.35)}}
 .todo{color:#b86e00;font-weight:700;font-style:normal}
+.prgbar{height:16px;background:rgba(255,255,255,.25);border-radius:999px;margin:-6px 0 20px;overflow:hidden}.prgbar span{display:block;height:100%;background:linear-gradient(90deg,#ffd95c,#51cf66);border-radius:999px}
+.lgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+.lcard{min-height:170px}.lcard.done::after,.soncard.done::after{content:"✓";position:absolute;top:8px;right:12px;background:#2bb673;color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:800}
+.lbig{font-size:64px;font-weight:800;line-height:1}.lbig small{font-size:.6em;margin-left:6px}
+.letterhero{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,30px);flex-wrap:wrap}
+.lh1,.lh2{font-size:clamp(110px,18vw,180px);font-weight:800;line-height:1;text-shadow:0 8px 0 rgba(0,0,0,.08)}.lh2{font-size:clamp(90px,14vw,140px)}.lhimg{font-size:clamp(90px,14vw,140px)}
+.motlire{font-size:clamp(40px,7vw,64px);font-weight:800;margin:6px 0 16px;letter-spacing:2px}
+.tracecv{width:100%;height:min(56vh,480px);border-radius:24px;touch-action:none;background:#fff;box-shadow:inset 0 0 0 3px #e3eaf7;display:block}
+.fabres{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.fbox{min-width:110px;height:110px;border-radius:24px;background:var(--soft);display:grid;place-items:center;font-size:64px;font-weight:800;padding:0 14px;box-shadow:inset 0 0 0 3px #d5def0}.big2{color:#2f9e44;background:#ebfbee}
+.fplus{font-size:48px;font-weight:800;color:#5a6690}
+.ltile{min-width:72px;min-height:72px;border-radius:20px;font-size:38px;font-weight:800;background:#fff;box-shadow:0 5px 0 #c3d2ee;color:var(--ink);padding:0 14px}
+.ltile.cons{color:#1c7ed6}.ltile.voy{color:#e03131}.ltile:active{transform:translateY(4px);box-shadow:0 1px 0 #c3d2ee}.ltile.no{animation:shake .4s;background:#ffd0d0}
+.sonbig{font-size:52px;font-weight:800;line-height:1.1}.sonhero{font-size:clamp(90px,16vw,160px);font-weight:800;line-height:1}
+.slots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.slot{min-width:110px;height:84px;border-radius:20px;border:4px dashed #b9c8e6;display:grid;place-items:center;font-size:42px;font-weight:800;color:#2f9e44}
+.medal{min-height:150px;filter:grayscale(1);opacity:.55}.medal.got{filter:none;opacity:1;background:linear-gradient(160deg,#fff3c4,#ffd56b)}
+.lchip{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:22px;background:#eef1f6;color:#9aa3b5}.lchip.l{background:#d0ebff;color:#1c7ed6}.lchip.t{background:#b2f2bb;color:#2b8a3e}
 /* modal */
 #mod{position:fixed;inset:0;background:rgba(10,20,50,.7);display:none;place-items:center;z-index:60;padding:16px}
 #mod.on{display:grid}
@@ -1076,12 +1093,158 @@ function makeSet(mode){
 
 
 /* ================= APPRENDRE À LIRE ================= */
+let PRG={l:{},t:{},s:{},g:0};try{PRG=Object.assign(PRG,JSON.parse(localStorage.getItem("uy_lire")||"{}"))}catch(e){}
+function prgSave(){try{localStorage.setItem("uy_lire",JSON.stringify(PRG))}catch(e){}}
 function lire(){
   title("Apprendre à lire");
-  const L=[{e:"🧩",n:"1. Les syllabes",s:"M + A = MA",c:"c5",go:()=>go(syllabes)},{e:"🔤",n:"2. Les mots",s:LIRE_MOTS.length+" mots illustrés",c:"c1",go:()=>go(lireMots)},{e:"💬",n:"3. Les petites phrases",s:LIRE_PHRASES.length+" phrases",c:"c2",go:()=>go(lirePhrases)},{e:"📚",n:"4. Les petites histoires",s:LIRE_HISTOIRES.length+" histoires faciles",c:"c3",go:()=>go(lireHistoires)},{e:"🎯",n:"Jeu : lis et trouve",s:"Lis le mot, touche l’image",c:"c6",go:()=>go(jeuLire)}];
-  view.innerHTML=`<h1>📖 Apprendre à lire</h1><p class="lead">Pas à pas : les syllabes, puis les mots, les phrases et les petites histoires.</p>`+tiles(L,"grid big");
-  say("Apprenons à lire ! Commence par les syllabes, puis les mots, les phrases et les petites histoires.");
+  const nl=Object.keys(PRG.l).length,nt=Object.keys(PRG.t).length,ns=Object.keys(PRG.s).length;
+  const L=[
+   {e:"🔤",n:"1. Les lettres et leurs sons",s:`${nl}/26 découvertes`,c:"c5",go:()=>go(lettresLire)},
+   {e:"✍️",n:"2. J’écris les lettres",s:`${nt}/26 tracées au doigt`,c:"c7",go:()=>go(tracerMenu)},
+   {e:"🧩",n:"3. Les syllabes",s:"M + A = MA",c:"c2",go:()=>go(syllabes)},
+   {e:"🏗️",n:"4. Je fabrique des syllabes",s:"Assemble les lettres",c:"c8",go:()=>go(fabrique)},
+   {e:"🎵",n:"5. Les sons ou, on, an, ch…",s:`${ns}/${SONS.length} sons appris`,c:"c3",go:()=>go(sonsLire)},
+   {e:"👂",n:"6. Jeu : le premier son",s:"Quelle image commence par… ?",c:"c6",go:()=>go(jeuPremierSon)},
+   {e:"🔠",n:"7. Les mots",s:LIRE_MOTS.length+" mots illustrés",c:"c1",go:()=>go(lireMots)},
+   {e:"🧱",n:"8. Jeu : remets le mot en ordre",s:"Les syllabes dans le bon ordre",c:"c4",go:()=>go(jeuOrdre)},
+   {e:"🎯",n:"9. Jeu : lis et trouve",s:"Lis le mot, touche l’image",c:"c5",go:()=>go(jeuLire)},
+   {e:"💬",n:"10. Les petites phrases",s:LIRE_PHRASES.length+" phrases",c:"c2",go:()=>go(lirePhrases)},
+   {e:"📚",n:"11. Les petites histoires",s:LIRE_HISTOIRES.length+" histoires faciles",c:"c3",go:()=>go(lireHistoires)},
+   {e:"🏅",n:"Mon carnet de lecture",s:"Mes progrès et mes médailles",c:"c1",go:()=>go(carnet)}
+  ];
+  view.innerHTML=`<h1>📖 Apprendre à lire</h1><p class="lead">Pas à pas, comme à l’école : les lettres, les sons, les syllabes, puis les mots et les histoires.</p>
+  <div class="prgbar"><span style="width:${Math.round((nl+nt+ns)/(52+SONS.length)*100)}%"></span></div>`+tiles(L,"grid big");
+  say("Apprenons à lire ! Suis les étapes dans l’ordre, et gagne des médailles dans ton carnet.");
   bindTiles(L,t=>t.go());
+}
+const LCOL=["#ff6b6b","#ff922b","#fcc419","#51cf66","#22b8cf","#4c6ef5","#845ef7","#f06595"];
+const isVoy=l=>"AEIOUY".includes(l);
+function lettresLire(){
+  title("Les lettres");
+  view.innerHTML=`<h1>🔤 Les lettres et leurs sons</h1><p class="lead">Les voyelles sont en rouge, les consonnes en bleu. Touche une lettre !</p>
+  <div class="grid lgrid">${LETTRES.map((x,i)=>`<button class="tile lcard${PRG.l[x[0]]?" done":""}" data-i="${i}"><span class="lbig" style="color:${isVoy(x[0])?"#e03131":"#1c7ed6"}">${x[0]}<small>${x[0].toLowerCase()}</small></span><span class="em" style="font-size:44px">${x[3]}</span><b>${x[2]}</b></button>`).join("")}</div>`;
+  say("Les lettres de l’alphabet. Les voyelles sont en rouge : a, e, i, o, u, y. Touche une lettre pour découvrir son son.");
+  view.querySelectorAll(".lcard").forEach(b=>b.onclick=()=>go(lettre,+b.dataset.i));
+}
+function lettre(i){
+  const x=LETTRES[i],col=isVoy(x[0])?"#e03131":"#1c7ed6";title("La lettre "+x[0]);
+  PRG.l[x[0]]=1;prgSave();
+  const mot=x[2],j=mot.toLowerCase().indexOf(x[0].toLowerCase());
+  const motHtml=j<0?esc(mot):esc(mot.slice(0,j))+`<span style="color:${col}">${esc(mot.slice(j,j+1))}</span>`+esc(mot.slice(j+1));
+  view.innerHTML=`<div class="panel" style="text-align:center">
+   <div class="letterhero"><span class="lh1" style="color:${col}">${x[0]}</span><span class="lh2" style="color:${col}">${x[0].toLowerCase()}</span><span class="lhimg fl">${x[3]}</span></div>
+   <p class="q" style="margin:10px 0">${x[0]==="H"?"Le H ne se prononce pas : c’est une lettre muette !":`La lettre <b style="color:${col}">${x[0]}</b> fait le son « ${x[1]} »`}</p>
+   <p class="motlire">${motHtml}</p>
+   <div class="row" style="justify-content:center"><button class="btn" id="ec">🔊 Écouter</button><button class="btn alt" id="tr">✍️ Je l’écris</button></div>
+   <div class="row" style="justify-content:center;margin-top:14px">${i>0?`<button class="btn alt" id="pv">⬅️ ${LETTRES[i-1][0]}</button>`:""}${i<25?`<button class="btn alt" id="nx">${LETTRES[i+1][0]} ➡️</button>`:""}</div></div>`;
+  const r=()=>say(x[0]==="H"?"La lettre H. Elle est muette, on ne l’entend pas. Comme dans hibou.":`La lettre ${x[0]}. Elle fait le son ${x[1]}. ${x[1]}, comme dans ${x[2]}.`,null,"fr-FR",.75);r();
+  $("#ec").onclick=r;$("#tr").onclick=()=>go(tracer,i);
+  const mv=k=>{cur.arg=k;clearT();hush();lettre(k);heroize();window.scrollTo(0,0)};
+  if($("#pv"))$("#pv").onclick=()=>mv(i-1);if($("#nx"))$("#nx").onclick=()=>mv(i+1);
+}
+function tracerMenu(){
+  title("J’écris les lettres");
+  view.innerHTML=`<h1>✍️ J’écris les lettres</h1><p class="lead">Choisis une lettre et suis-la avec ton doigt. Une étoile pour chaque lettre bien tracée !</p>
+  <div class="grid lgrid">${LETTRES.map((x,i)=>`<button class="tile lcard${PRG.t[x[0]]?" done":""}" data-i="${i}"><span class="lbig" style="color:${LCOL[i%8]}">${x[0]}<small>${x[0].toLowerCase()}</small></span>${PRG.t[x[0]]?"<b>⭐ Bravo</b>":"<b>À écrire</b>"}</button>`).join("")}</div>`;
+  say("Choisis une lettre à écrire avec ton doigt.");
+  view.querySelectorAll(".lcard").forEach(b=>b.onclick=()=>go(tracer,+b.dataset.i));
+}
+function tracer(i){
+  const x=LETTRES[i];let maj=true;title("J’écris "+x[0]);
+  view.innerHTML=`<div class="panel" style="text-align:center"><p class="q" style="margin:0 0 8px">Suis la lettre <b style="color:${LCOL[i%8]}">${x[0]}</b> avec ton doigt ✍️</p>
+   <div class="row" style="justify-content:center;margin-bottom:10px"><button class="btn alt" id="mj">Majuscule ${x[0]}</button><button class="btn alt" id="mn">Minuscule ${x[0].toLowerCase()}</button><button class="btn alt" id="ef">🧽 Effacer</button></div>
+   <canvas id="tc" class="tracecv"></canvas><div class="fb" id="fb"></div>
+   <div class="row" style="justify-content:center">${i>0?`<button class="btn alt" id="pv">⬅️ ${LETTRES[i-1][0]}</button>`:""}${i<25?`<button class="btn alt" id="nx">${LETTRES[i+1][0]} ➡️</button>`:""}</div></div>`;
+  const cv=$("#tc"),ctx=cv.getContext("2d");let mask=null,cover=null,total=0,hit=0,down=false,lx=0,ly=0,won=false;
+  const setup=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);
+    const W=r.width,H=r.height,L=maj?x[0]:x[0].toLowerCase(),fs=Math.min(H*.85,W*.7);
+    const off=document.createElement("canvas");off.width=Math.round(W);off.height=Math.round(H);const oc=off.getContext("2d");
+    oc.font=`800 ${fs}px "Baloo 2",sans-serif`;oc.textAlign="center";oc.textBaseline="middle";oc.fillText(L,W/2,H/2+fs*.05);
+    mask=oc.getImageData(0,0,off.width,off.height).data;cover=new Uint8Array(off.width*off.height);total=0;for(let p=3;p<mask.length;p+=4)if(mask[p]>100)total++;hit=0;won=false;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+    ctx.font=`800 ${fs}px "Baloo 2",sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#e7ecf8";ctx.fillText(L,W/2,H/2+fs*.05);
+    ctx.setLineDash([10,12]);ctx.lineWidth=3;ctx.strokeStyle="#9aa8c7";ctx.strokeText(L,W/2,H/2+fs*.05);ctx.setLineDash([]);
+    $("#fb").textContent="";say(`Écris la lettre ${x[0]}, en ${maj?"majuscule":"minuscule"}. Suis les pointillés avec ton doigt.`,null,"fr-FR",.8)};
+  const mark=(px,py)=>{const ow=Math.round(cv.getBoundingClientRect().width),rad=16;for(let yy=-rad;yy<=rad;yy+=2)for(let xx=-rad;xx<=rad;xx+=2){const X=Math.round(px+xx),Y=Math.round(py+yy);if(X<0||Y<0||X>=ow)continue;const k=Y*ow+X;if(!cover[k]&&mask[k*4+3]>100){cover[k]=1;hit+=4}}};
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);down=true;[lx,ly]=pt(e);mark(lx,ly)};
+  cv.onpointermove=e=>{if(!down)return;const[px,py]=pt(e);ctx.strokeStyle=LCOL[i%8];ctx.lineWidth=26;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(px,py);ctx.stroke();
+    const st=Math.max(1,Math.hypot(px-lx,py-ly)/6);for(let s=0;s<=st;s++)mark(lx+(px-lx)*s/st,ly+(py-ly)*s/st);lx=px;ly=py};
+  cv.onpointerup=cv.onpointercancel=()=>{down=false;const pc=total?hit/total:0;
+    if(!won&&pc>.6){won=true;PRG.t[x[0]]=1;prgSave();addStar();$("#fb").textContent="Bravo ! Tu as bien écrit la lettre "+x[0]+" ⭐";say("Bravo ! Tu as bien écrit la lettre "+x[0]+" !")}
+    else if(!won)$("#fb").textContent="Continue… ("+Math.min(99,Math.round(pc/.6*100))+" %)"};
+  $("#mj").onclick=()=>{maj=true;setup()};$("#mn").onclick=()=>{maj=false;setup()};$("#ef").onclick=setup;
+  const mv=k=>{cur.arg=k;clearT();hush();tracer(k);heroize()};
+  if($("#pv"))$("#pv").onclick=()=>mv(i-1);if($("#nx"))$("#nx").onclick=()=>mv(i+1);
+  setTimeout(setup,60);
+}
+function fabrique(){
+  title("Je fabrique des syllabes");let c=null,v=null;
+  const CS=["b","c","d","f","l","m","n","p","r","s","t","v"],VS=["a","e","i","o","u","é"];
+  view.innerHTML=`<h1>🏗️ Je fabrique des syllabes</h1><p class="lead">Choisis une consonne (bleue) puis une voyelle (rouge) : la syllabe apparaît et se lit !</p>
+  <div class="panel"><div class="fabres"><span id="fc" class="fbox" style="color:#1c7ed6">?</span><span class="fplus">+</span><span id="fv" class="fbox" style="color:#e03131">?</span><span class="fplus">=</span><span id="fs" class="fbox big2">?</span></div>
+  <p style="font-weight:800;margin:14px 0 6px">Les consonnes</p><div class="row">${CS.map(x=>`<button class="ltile cons" data-c="${x}">${x}</button>`).join("")}</div>
+  <p style="font-weight:800;margin:14px 0 6px">Les voyelles</p><div class="row">${VS.map(x=>`<button class="ltile voy" data-v="${x}">${x}</button>`).join("")}</div></div>`;
+  say("Choisis une consonne bleue, puis une voyelle rouge.");
+  const upd=()=>{$("#fc").textContent=c||"?";$("#fv").textContent=v||"?";if(c&&v){const s=(c==="c"&&"eéi".includes(v)?"k":c)+v;const show=c+v;$("#fs").textContent=show;say(c+", "+(v==="é"?"é":v)+"… "+(c==="c"&&"eéi".includes(v)?"ké":show),null,"fr-FR",.7);addStar()}else $("#fs").textContent="?"};
+  view.querySelectorAll(".cons").forEach(b=>b.onclick=()=>{c=b.dataset.c;v=null;say(c,null,"fr-FR",.7);upd()});
+  view.querySelectorAll(".voy").forEach(b=>b.onclick=()=>{v=b.dataset.v;if(!c)say(v,null,"fr-FR",.7);upd()});
+}
+function sonsLire(){
+  title("Les sons");
+  view.innerHTML=`<h1>🎵 Les sons à plusieurs lettres</h1><p class="lead">Parfois, deux lettres ensemble font un seul son. Touche un son !</p>
+  <div class="grid">${SONS.map((s,i)=>`<button class="tile soncard${PRG.s[i]?" done":""}" data-i="${i}" style="background:linear-gradient(160deg,#fff,${s[2]}33)"><span class="sonbig" style="color:${s[2]}">${s[0]}</span><span class="em" style="font-size:40px">${s[3][0][0]}</span><b>${s[3][0][1]}</b></button>`).join("")}</div>`;
+  say("Les sons à plusieurs lettres. Par exemple, o et u ensemble font le son ou.");
+  view.querySelectorAll(".soncard").forEach(b=>b.onclick=()=>go(son,+b.dataset.i));
+}
+function hlSon(word,g,col){const parts=g.split(" / ").map(x=>x.trim());let best=null;for(const p of parts){const k=word.indexOf(p);if(k>=0&&(best==null||k<best[0]))best=[k,p]}
+  if(!best)return esc(word);return esc(word.slice(0,best[0]))+`<span style="color:${col};text-decoration:underline 4px">${esc(best[1])}</span>`+esc(word.slice(best[0]+best[1].length))}
+function son(i){
+  const s=SONS[i];title("Le son "+s[0]);PRG.s[i]=1;prgSave();
+  view.innerHTML=`<div class="panel" style="text-align:center"><div class="sonhero" style="color:${s[2]}">${s[0]}</div>
+  <p class="q">Le son « ${s[1]} »</p>
+  <div class="grid">${s[3].map((w,j)=>`<button class="tile wcard" data-j="${j}"><span class="em">${w[0]}</span><b style="font-size:30px">${hlSon(w[1],s[0],s[2])}</b></button>`).join("")}</div>
+  <div class="row" style="justify-content:center;margin-top:14px">${i>0?`<button class="btn alt" id="pv">⬅️ ${SONS[i-1][0]}</button>`:""}<button class="btn" id="ec">🔊 Écouter</button>${i<SONS.length-1?`<button class="btn alt" id="nx">${SONS[i+1][0]} ➡️</button>`:""}</div></div>`;
+  const r=()=>say(`Le son ${s[1]}. Comme dans : ${s[3].map(w=>w[1]).join(", ")}.`,null,"fr-FR",.75);r();$("#ec").onclick=r;
+  view.querySelectorAll(".wcard").forEach(b=>b.onclick=()=>say(s[3][+b.dataset.j][1],null,"fr-FR",.7));
+  const mv=k=>{cur.arg=k;clearT();hush();son(k);heroize();window.scrollTo(0,0)};
+  if($("#pv"))$("#pv").onclick=()=>mv(i-1);if($("#nx"))$("#nx").onclick=()=>mv(i+1);
+}
+function jeuPremierSon(){
+  title("Le premier son");let score=0;
+  const pool=LETTRES.filter(x=>x[0]!=="H"&&x[0]!=="X"&&x[0]!=="Y"&&x[0]!=="Q");
+  const q=()=>{const pick=pool.slice().sort(()=>Math.random()-.5).slice(0,3),ans=rnd(0,2),t=pick[ans];
+    view.innerHTML=`<div class="panel"><p class="q" style="text-align:center">👂 Quelle image commence par le son « ${t[1]} » ?</p><p style="text-align:center;font-size:56px;font-weight:800;margin:0;color:${isVoy(t[0])?"#e03131":"#1c7ed6"}">${t[0]} ${t[0].toLowerCase()}</p>
+    <div class="opts">${pick.map((p,i)=>`<button class="opt" data-i="${i}"><span class="em" style="font-size:72px">${p[3]}</span></button>`).join("")}</div><div class="fb" id="fb"></div><p style="text-align:center;color:#5a6690">Score : ${score} ⭐</p></div>`;
+    const rd=()=>say("Quelle image commence par le son "+t[1]+" ?",null,"fr-FR",.8);rd();
+    view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const p=pick[+b.dataset.i];if(+b.dataset.i===ans){b.classList.add("ok");score++;PRG.g++;prgSave();addStar();$("#fb").textContent="Bravo ! "+p[2]+" commence par "+t[0]+" 🎉";view.querySelectorAll(".opt").forEach(x=>x.onclick=null);say("Bravo ! "+p[2]+" commence par le son "+t[1],()=>{if(cur&&cur.fn===jeuPremierSon)q()},"fr-FR",.8)}else{b.classList.add("no");say("Non, ça c’est "+p[2]+". Essaie encore !",null,"fr-FR",.8)}});
+  };q();
+}
+function jeuOrdre(){
+  title("Remets le mot en ordre");let score=0;
+  const pool=LIRE_MOTS.filter(m=>m[2].includes("·"));
+  const q=()=>{const m=pool[rnd(0,pool.length-1)],syl=m[2].split("·");let got=[];
+    const mix=syl.map((s,k)=>({s,k})).sort(()=>Math.random()-.5);
+    view.innerHTML=`<div class="panel" style="text-align:center"><div style="font-size:110px;line-height:1.1">${m[0]}</div><p class="q">Remets les syllabes dans l’ordre pour écrire le mot</p>
+    <div class="slots">${syl.map((_,k)=>`<span class="slot" id="sl${k}"></span>`).join("")}</div>
+    <div class="row" style="justify-content:center;margin-top:16px">${mix.map((o,k)=>`<button class="ltile syltile" data-k="${o.k}" data-s="${esc(o.s)}">${esc(o.s)}</button>`).join("")}</div><div class="fb" id="fb"></div><p style="color:#5a6690">Score : ${score} ⭐</p></div>`;
+    say("Remets les syllabes dans l’ordre.",null,"fr-FR",.85);
+    view.querySelectorAll(".syltile").forEach(b=>b.onclick=()=>{say(b.dataset.s,null,"fr-FR",.7);
+      if(+b.dataset.k===got.length){$("#sl"+got.length).textContent=b.dataset.s;got.push(1);b.disabled=true;b.style.opacity=.3;
+        if(got.length===syl.length){score++;PRG.g++;prgSave();addStar();$("#fb").textContent="Bravo ! C’est « "+m[1]+" » 🎉";say("Bravo ! "+syl.join(", ")+"… "+m[1]+" !",()=>{if(cur&&cur.fn===jeuOrdre)q()},"fr-FR",.75)}}
+      else{b.classList.add("no");setTimeout(()=>b.classList.remove("no"),500);say("Pas encore celle-là !")}});
+  };q();
+}
+function carnet(){
+  title("Mon carnet de lecture");
+  const nl=Object.keys(PRG.l).length,nt=Object.keys(PRG.t).length,ns=Object.keys(PRG.s).length;
+  const med=[["🥉","Petit lecteur","Découvrir 10 lettres",nl>=10],["🥈","Explorateur des lettres","Découvrir les 26 lettres",nl>=26],["✏️","Petite main","Écrire 10 lettres",nt>=10],["🖊️","Grand écrivain","Écrire les 26 lettres",nt>=26],["🎵","Oreille fine","Apprendre 5 sons",ns>=5],["🎼","Champion des sons","Apprendre tous les sons",ns>=SONS.length],["🎮","Joueur malin","Réussir 20 jeux",PRG.g>=20],["🏆","Super lecteur","Réussir 60 jeux",PRG.g>=60]];
+  view.innerHTML=`<h1>🏅 Mon carnet de lecture</h1><p class="lead">Bravo Youssouf ! Voici tout ce que tu as déjà appris.</p>
+  <div class="panel"><div class="facts" style="margin-top:0">${[["🔤","Lettres découvertes",nl+" / 26"],["✍️","Lettres écrites",nt+" / 26"],["🎵","Sons appris",ns+" / "+SONS.length],["🎯","Jeux réussis",String(PRG.g)]].map(f=>`<div class="fact"><span class="em">${f[0]}</span><div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join("")}</div>
+  <h2 style="color:var(--ink)">Mes médailles</h2><div class="grid">${med.map(m=>`<div class="tile medal ${m[3]?"got":""}"><span class="em">${m[0]}</span><b>${m[1]}</b><small>${m[3]?"✅ Gagnée !":m[2]}</small></div>`).join("")}</div>
+  <h2 style="color:var(--ink)">Mes lettres</h2><div class="row">${LETTRES.map(x=>`<span class="lchip ${PRG.t[x[0]]?"t":PRG.l[x[0]]?"l":""}">${x[0]}</span>`).join("")}</div>
+  <p style="color:#5a6690">Bleu clair : lettre découverte · Vert : lettre écrite au doigt</p></div>`;
+  const got=med.filter(m=>m[3]).length;say(got?`Bravo ! Tu as déjà ${got} médaille${got>1?"s":""} !`:"Voici ton carnet. Joue pour gagner tes premières médailles !");
 }
 function lireMots(){
   title("Les mots");

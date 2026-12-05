@@ -512,3 +512,22 @@ const SONINKE_THEMES=[
  {e:"📅",n:"Les jours",w:[["1️⃣","lundi","Tene","téné"],["2️⃣","mardi","Talata","talata"],["3️⃣","mercredi","Araba","araba"],["4️⃣","jeudi","Alamisa","alamissa"],["5️⃣","vendredi","Aljuma","aldjouma"],["6️⃣","samedi","Sibiti","sibiti"],["7️⃣","dimanche","Alaxadi","alakhadi"]]}
 ];
 LOCAL.wo.themes=WOLOF_THEMES;LOCAL.sk.themes=SONINKE_THEMES;
+
+/* ---------- méthode de lecture : lettres, sons, jeux ---------- */
+/* [lettre, son à prononcer, mot, image] */
+const LETTRES=[["A","a","avion","✈️"],["B","beu","ballon","🎈"],["C","keu","canard","🦆"],["D","deu","dauphin","🐬"],["E","eu","escargot","🐌"],["F","ffff","fusée","🚀"],["G","gueu","gâteau","🎂"],["H","(la lettre muette)","hibou","🦉"],["I","i","igloo","🧊"],["J","jeu","jus","🧃"],["K","keu","kangourou","🦘"],["L","llll","lion","🦁"],["M","mmmm","mouton","🐑"],["N","nnnn","nuage","☁️"],["O","o","orange","🍊"],["P","peu","pomme","🍎"],["Q","keu","quatre","4️⃣"],["R","rrrr","robot","🤖"],["S","ssss","soleil","☀️"],["T","teu","tortue","🐢"],["U","u","usine","🏭"],["V","vvvv","vélo","🚲"],["W","oua","wagon","🚃"],["X","ks","taxi","🚕"],["Y","i","yaourt","🥛"],["Z","zzzz","zèbre","🦓"]];
+/* les sons à plusieurs lettres : [graphie, comment on le dit, couleur, mots [image, mot]] */
+const SONS=[
+ ["ou","ou","#2a7de1",[["🐺","loup"],["🛞","roue"],["🦉","hibou"],["🦘","kangourou"]]],
+ ["on","on","#8e5cf7",[["🎈","ballon"],["🍬","bonbon"],["🐷","cochon"],["🦁","lion"]]],
+ ["an / en","an","#ff6b2b",[["🐘","éléphant"],["👩","maman"],["🧤","gant"],["🧒","enfant"]]],
+ ["in","in","#2bb673",[["🐰","lapin"],["🎄","sapin"],["🍇","raisin"],["🐬","dauphin"]]],
+ ["ch","che","#d6336c",[["🐱","chat"],["🐴","cheval"],["👟","chaussure"],["🐪","chameau"]]],
+ ["oi","oi","#f59f00",[["👑","roi"],["⭐","étoile"],["🐟","poisson"],["🌰","noisette"]]],
+ ["au / eau","o","#1098ad",[["⛵","bateau"],["🎂","gâteau"],["🐦","oiseau"],["🚗","auto"]]],
+ ["é","é","#e8590c",[["👶","bébé"],["🚲","vélo"],["☕","café"],["🚀","fusée"]]],
+ ["eu","eu","#5c7cfa",[["🔥","feu"],["🔵","bleu"],["2️⃣","deux"],["🌸","fleur"]]],
+ ["gn","gne","#2f9e44",[["🏔️","montagne"],["🍄","champignon"],["🕷️","araignée"],["🐶","chien… non : peigne"]]],
+ ["ill","ye","#c2255c",[["👧","fille"],["🍃","feuille"],["🐝","abeille"],["🦋","papillon"]]]
+];
+SONS[9][3][3]=["💇","peigne"];
