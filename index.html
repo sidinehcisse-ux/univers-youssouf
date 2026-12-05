@@ -287,6 +287,16 @@ h1,h2{text-shadow:0 2px 14px rgba(0,0,0,.25)}
 .vchip{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#fff;box-shadow:0 3px 0 #d3dcef;font-size:17px;color:var(--ink)}
 .anihero{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.anibig{font-size:clamp(110px,16vw,160px);line-height:1}
 .ptile .flag{width:84px;height:56px}
+#exmap{width:100%;height:min(74vh,900px);min-height:380px}.exwrap .glsearch{z-index:3}.exwrap .glzoom,.exwrap .glcard{z-index:3}.exwrap .glcard{max-height:62%;overflow:auto}
+.exmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;font-weight:800;font-size:22px;padding:30px;background:rgba(6,10,31,.6);z-index:2}
+.exmk{display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer}.exmk .em{font-size:30px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}.exmk b{display:none;background:rgba(255,255,255,.95);color:var(--ink);padding:2px 8px;border-radius:10px;font-size:13px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.exlab .exmk b{display:block}.exlab .exmk .em{font-size:40px}
+.exwk{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.93);border-radius:999px;padding:3px 10px 3px 4px;box-shadow:0 2px 8px rgba(0,0,0,.35);font-size:13px;max-width:180px;color:var(--ink)}.exwk b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.exwk .em{font-size:18px}
+.exthumb{width:100%;max-height:200px;object-fit:cover;border-radius:16px;margin:8px 0}
+.excred{display:block;color:#9fb0dd;font-size:13px;text-align:center;margin:8px 0 0}
+.bigx{display:block;margin:14px auto 0;font-size:20px}.pulse{animation:pls 1s infinite}@keyframes pls{50%{transform:scale(1.06)}}
+.pl3d{width:100%;height:min(46vh,380px);margin-bottom:6px}.pl3d canvas{display:block;width:100%!important;height:100%!important;cursor:grab}.pl3hint{text-align:center;margin:0 0 10px;font-weight:700;opacity:.85}
+.maplibregl-ctrl-attrib{font-size:11px}
 /* modal */
 #mod{position:fixed;inset:0;background:rgba(10,20,50,.7);display:none;place-items:center;z-index:60;padding:16px}
 #mod.on{display:grid}
@@ -300,6 +310,7 @@ body.locked #bLock{opacity:.35}
 <script src="monde.js"></script>
 <script src="animaux.js"></script>
 <script src="savoirs.js"></script>
+<script src="monuments.js"></script>
 <script src="illus.js"></script>
 <script src="emo.js"></script>
 <script>
@@ -464,7 +475,7 @@ function globe(){
    <div class="glzoom"><button id="zin" aria-label="Zoomer">＋</button><button id="zout" aria-label="Dézoomer">－</button><button id="zrot" aria-label="Tourner tout seul" class="on">🔄</button></div>
    <div class="glcard" id="glk" hidden></div><div class="glhint" id="glh">👆 Fais tourner la Terre avec ton doigt, puis touche un pays !</div></div>
    <div class="glbar"><button class="glchip on mode" id="glmode"><span class="em">🛰️</span>Vue satellite</button><button class="glchip on" data-l="cl"><span class="em">☁️</span>Nuages</button>${[["oc","🌊","Océans"],["ri","🏞️","Fleuves"],["fo","🌳","Forêts et déserts"],["mo","🏔️","Montagnes"],["an","🦁","Animaux"],["wo","🏛️","Merveilles"],["sh","⛵","Bateaux"],["nm","🗺️","Noms des pays"]].map(x=>`<button class="glchip on" data-l="${x[0]}"><span class="em">${x[1]}</span>${x[2]}</button>`).join("")}</div>
-   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="glrand">🎲 Voyage surprise</button><button class="btn alt" id="glgame">🎯 Jeu : trouve le pays</button><button class="btn alt" id="glpass">🛂 Mon passeport (<span id="glpc">0</span>)</button></div>`;
+   <button class="btn bigx" id="glexp">🔍 Zoomer jusqu’aux rues et aux maisons</button><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="glrand">🎲 Voyage surprise</button><button class="btn alt" id="glgame">🎯 Jeu : trouve le pays</button><button class="btn alt" id="glpass">🛂 Mon passeport (<span id="glpc">0</span>)</button></div>`;
   const fail=e=>{console.error("GLOBE",e&&e.stack||e);view.insertAdjacentHTML("beforeend",`<p class="panel">Le globe n’a pas pu se charger.</p>`)};
   Promise.all([loadScript("geolib.js"),loadScript("globe-data.js"),loadScript("three-lite.js").catch(()=>0)]).then(()=>glRun()).catch(fail);
   say("Voici notre planète, la Terre ! Fais-la tourner avec ton doigt, et touche un pays, une mer ou un animal pour le découvrir.");
@@ -567,7 +578,9 @@ function glRun(){
     else if(o.t==="fleuve"){const m=o.r[1][Math.floor(o.r[1].length/2)];sel={lon:m[0],lat:m[1]};ic=`<span class="em">🏞️</span>`;ti=o.r[0];tx=o.r[2];say(ti+". "+tx)}
     else if(o.t==="bateau"){sel=null;ic=`<span class="em">${o.s[0]}</span>`;ti="Un bateau en voyage";tx=o.s[2];say(tx)}
     else{const p=o.p,isZ=p.length===7;sel={lon:isZ?p[3]:p[3],lat:p[4]};ic=`<span class="em">${p[0]}</span>`;ti=p[1];tx=isZ?p[6]:p[5];say(ti+". "+tx)}
-    k.innerHTML=`<button class="glx" aria-label="Fermer">✕</button><div class="glkh">${ic}<b>${esc(ti)}</b></div><p>${esc(tx)}</p><div class="row"><button class="btn alt" id="glsay">🔊 Écouter</button>${extra}</div>`;
+    const zz=o.t==="pays"?Math.max(4,Math.min(9,5.5-Math.log10((o.f.ar||.001)*1e4))):o.t==="mer"?4:o.t==="lieu"?(o.p.length===7?5:13):6;
+    k.innerHTML=`<button class="glx" aria-label="Fermer">✕</button><div class="glkh">${ic}<b>${esc(ti)}</b></div><p>${esc(tx)}</p><div class="row"><button class="btn alt" id="glsay">🔊 Écouter</button>${extra}${sel&&sel.lon!=null?`<button class="btn alt" id="glnear">🔍 Voir de près</button>`:""}</div>`;
+    if($("#glnear")){const s2=sel;$("#glnear").onclick=()=>go(explorer,{lon:s2.lon,lat:s2.lat,z:zz})}
     k.querySelector(".glx").onclick=()=>{k.hidden=true;sel=null};$("#glsay").onclick=()=>say(ti+". "+tx);
     if($("#glgo"))$("#glgo").onclick=()=>goPays(o.f.k);
   }
@@ -595,11 +608,140 @@ function glRun(){
       say("Bravo ! C’est bien "+f.fr+" !",()=>{if(game)gameNext()});$("#glk").querySelector("p").textContent="Bravo ! 🎉 Score : "+game.score+" ⭐"}
     else{game.tries++;say(f?"Non, ça c’est "+f.fr+". Essaie encore !":"Ça c’est la mer ! Essaie encore.");if(game.tries>=3){flyTo(tgt.c[0],tgt.c[1],Math.max(1.5,Math.min(5,.06/Math.sqrt(tgt.ar))));sel={lon:tgt.c[0],lat:tgt.c[1]}}}}
   $("#glgame").onclick=()=>{game=null;gameNext()};
+  $("#glexp").onclick=()=>go(explorer,{lon:-rot[0],lat:-rot[1],z:Math.min(6,1.2+zoom*.75)});
+  $("#zin").addEventListener("click",()=>{if(zoom>=6.9){say("Pour voir encore plus près, jusqu’aux maisons, touche le bouton loupe en dessous !");$("#glexp").classList.add("pulse")}});
   if(GL_GOTO){const x=GL_GOTO[0]==="#"?D.idx.find(x=>x.f&&mk(x.f.k)===GL_GOTO.slice(1)):D.idx.find(x=>x.n===GL_GOTO);GL_GOTO=null;if(x)setTimeout(()=>flyTo(x.lon,x.lat,x.f?2:2.2,()=>show(x.f?{t:"pays",f:x.f}:x.o?{t:"mer",o:x.o}:x.r?{t:"fleuve",r:x.r}:{t:"lieu",p:x.p})),400)}
   requestAnimationFrame(loop);
 }
 
 /*GLOBE-END*/
+/*EXPLORER-START*/
+/* ===================== EXPLORATEUR (comme Google Earth) — carte du monde jusqu'aux rues ===================== */
+/* Données : OpenFreeMap / OpenMapTiles / OpenStreetMap (routes, bâtiments, noms), Esri World Imagery (satellite),
+   relief AWS Terrain Tiles, Wikipédia (histoires des lieux), Nominatim (recherche d'adresses). Tout est gratuit et sans publicité. */
+let EXP_CSS=false;
+const EXP_SAT={type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:"Images satellite © Esri, Maxar, Earthstar Geographics"};
+const EXP_DEM={type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],encoding:"terrarium",tileSize:256,maxzoom:13,attribution:"Relief : AWS Terrain Tiles"};
+const TYPE_FR={museum:"Musée",place_of_worship:"Lieu de prière",monument:"Monument",castle:"Château",attraction:"À visiter",park:"Parc",zoo:"Zoo",aquarium:"Aquarium",theatre:"Théâtre",cinema:"Cinéma",library:"Bibliothèque",school:"École",college:"École",university:"Université",hospital:"Hôpital",stadium:"Stade",railway:"Gare",bus:"Arrêt de bus",airport:"Aéroport",harbor:"Port",town_hall:"Mairie",city:"Ville",town:"Ville",village:"Village",suburb:"Quartier",quarter:"Quartier",neighbourhood:"Quartier",country:"Pays",state:"Région",island:"Île",playground:"Aire de jeux",art_gallery:"Galerie d’art",monastery:"Monastère",fountain:"Fontaine",viewpoint:"Point de vue",mountain_peak:"Sommet",peak:"Sommet",water:"Eau",bakery:"Boulangerie",restaurant:"Restaurant"};
+function cssOnce(href){if(document.querySelector(`link[href="${href}"]`))return;const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.appendChild(l)}
+async function wikiNear(lat,lon,r=10000,n=40){const u=`https://fr.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${lat}%7C${lon}&gsradius=${r}&gslimit=${n}&format=json&origin=*`;const j=await (await fetch(u)).json();return (j.query&&j.query.geosearch)||[]}
+async function wikiSum(title){const j=await (await fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")))).json();return j&&j.extract?j:null}
+const firstSent=(t,n=3)=>{const s=(t||"").replace(/\s*\([^)]*\)/g,"").match(/[^.!?]+[.!?]+/g)||[t];return s.slice(0,n).join(" ").trim()};
+function explorer(arg){
+  title("Explorer la Terre");cssOnce("carte/maplibre-gl.css");
+  const start=arg||{lon:2.35,lat:30,z:1.6};
+  view.innerHTML=`<div class="glwrap exwrap" id="exw"><div id="exmap"></div>
+   <div class="glsearch"><span class="em">🔍</span><input id="exs" type="search" placeholder="Une ville, une rue, un monument…" autocomplete="off"><div id="exr" class="glres"></div></div>
+   <div class="glzoom"><button id="ezin" aria-label="Zoomer">＋</button><button id="ezout" aria-label="Dézoomer">－</button><button id="enord" aria-label="Remettre le nord en haut">🧭</button></div>
+   <div class="glcard" id="exk" hidden></div><div class="exmsg" id="exm">🌍 La Terre arrive…</div></div>
+   <div class="glbar"><button class="glchip on" id="emode"><span class="em">🛰️</span>Satellite</button><button class="glchip" id="e3d"><span class="em">🏙️</span>Vue 3D</button><button class="glchip" id="erel"><span class="em">⛰️</span>Relief</button><button class="glchip on" id="emon"><span class="em">🏛️</span>Merveilles</button><button class="glchip on" id="ewik"><span class="em">📖</span>Histoires autour</button></div>
+   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="etour">🎒 Visite des merveilles</button><button class="btn alt" id="esur">🎲 Merveille surprise</button><button class="btn alt" id="eglobe">🌐 Le globe sans internet</button></div>
+   <p class="excred">Cartes © OpenStreetMap · OpenFreeMap · Esri · Wikipédia — gratuit et sans publicité</p>`;
+  $("#eglobe").onclick=()=>go(globe);
+  if(!navigator.onLine){$("#exm").innerHTML="📶 Pour zoomer jusqu’aux maisons et aux rues, la tablette doit être connectée à internet.<br><br>Sans internet, tu peux utiliser le globe 3D.";say("Pour explorer de près, il faut internet. Tu peux utiliser le globe 3D en attendant.");return}
+  say("Bienvenue dans l’explorateur ! Zoome avec deux doigts pour voir les villes, les rues et même les maisons. Touche un monument pour écouter son histoire.");
+  loadScript("carte/maplibre-gl.js").then(()=>fetch("https://tiles.openfreemap.org/styles/liberty").then(r=>r.json())).then(st=>expRun(st,start)).catch(e=>{console.error(e);$("#exm").innerHTML="😕 La carte n’a pas pu se charger. Vérifie internet et réessaie."});
+}
+function expRun(st,start){
+  const ML=maplibregl,el=$("#exmap");if(!el)return;
+  // noms en français partout
+  for(const l of st.layers){if(l.layout&&l.layout["text-field"])l.layout["text-field"]=["coalesce",["get","name:fr"],["get","name:latin"],["get","name"]]}
+  st.sources.sat=EXP_SAT;st.sources.dem=EXP_DEM;
+  const bgIdx=st.layers.findIndex(l=>l.type!=="background");
+  st.layers.splice(bgIdx,0,{id:"sat",type:"raster",source:"sat",paint:{"raster-fade-duration":200}});
+  st.projection={type:"globe"};
+  st.sky={"sky-color":"#0b1d4a","horizon-color":"#7cc4ff","fog-color":"#cfe8ff","sky-horizon-blend":.6,"horizon-fog-blend":.6,"fog-ground-blend":.3,"atmosphere-blend":["interpolate",["linear"],["zoom"],0,1,5,1,8,0]};
+  const map=new ML.Map({container:el,style:st,center:[start.lon,start.lat],zoom:start.z,maxPitch:75,attributionControl:{compact:true},renderWorldCopies:false,dragRotate:true,touchPitch:true});
+  let sat=true,wik=true,mon=true,tour=null,wmk=[],wseq=0,mmk=[];
+  const fills=()=>map.getStyle().layers.filter(l=>l.type==="fill"&&l.id!=="sat").map(l=>l.id);
+  const applyMode=()=>{map.setLayoutProperty("sat","visibility",sat?"visible":"none");for(const id of fills())map.setLayoutProperty(id,"visibility",sat?"none":"visible");
+    const b=map.getStyle().layers.find(l=>l.type==="fill-extrusion");if(b)map.setLayoutProperty(b.id,"visibility",(!sat||map.getPitch()>20)?"visible":"none")};
+  map.on("load",()=>{$("#exm").hidden=true;applyMode();addMonu();if(start.z>=12)wikiLoad()});
+  map.on("error",e=>console.warn("carte",e&&e.error&&e.error.message));
+  // ---- Merveilles (monuments racontés) ----
+  function addMonu(){mmk.forEach(m=>m.remove());mmk=[];if(!mon)return;
+    MONU.forEach((m,i)=>{const d=document.createElement("button");d.className="exmk";d.innerHTML=`<span class="em">${m[0]}</span><b>${esc(m[1])}</b>`;d.onclick=e=>{e.stopPropagation();showMonu(i)};
+      mmk.push(new ML.Marker({element:d,anchor:"bottom"}).setLngLat([m[2],m[3]]).addTo(map))});lbl()}
+  const lbl=()=>el.classList.toggle("exlab",map.getZoom()>=5);map.on("zoom",lbl);
+  function card(html,txt){const k=$("#exk");k.hidden=false;k.innerHTML=`<button class="glx" aria-label="Fermer">✕</button>`+html;k.querySelector(".glx").onclick=()=>{k.hidden=true;tour=null};if(txt){const b=k.querySelector("#esay");if(b)b.onclick=()=>say(txt)}}
+  function showMonu(i,fly=true){const m=MONU[i];if(fly)map.flyTo({center:[m[2],m[3]],zoom:16.2,pitch:55,bearing:-20,duration:4500,essential:true});
+    const nx=tour?`<button class="btn" id="enx">Merveille suivante ➡️</button>`:"";
+    card(`<div class="glkh"><span class="em">${m[0]}</span><b>${esc(m[1])}</b></div><p><small style="color:#5a6690;font-weight:800">${esc(m[5])} · ${esc((MONDE&&Object.values(MONDE).length)?CONTN[m[4]]||"":"")}</small><br>${esc(m[6])}</p><div id="ewk"></div><div class="row"><button class="btn alt" id="esay">🔊 Écouter</button>${nx}</div>`,m[1]+". "+m[6]);
+    say(m[1]+". "+m[6]);if($("#enx"))$("#enx").onclick=()=>{tour.i=(tour.i+1)%tour.l.length;showMonu(tour.l[tour.i])};
+    if(!pass2.has(m[1])){pass2.add(m[1]);addStar()}
+    wikiSum(m[1].replace(/^(Le |La |Les |L’)/,"")).then(w=>{if(w&&w.thumbnail&&$("#ewk")&&w.type!=="disambiguation")$("#ewk").innerHTML=`<img class="exthumb" src="${w.thumbnail.source}" alt="">`}).catch(()=>{})}
+  const pass2=new Set();
+  // ---- Histoires autour (Wikipédia) ----
+  async function wikiLoad(){wmk.forEach(m=>m.remove());wmk=[];if(!wik||map.getZoom()<11.5)return;const seq=++wseq,c=map.getCenter();
+    try{const L=await wikiNear(c.lat,c.lng,10000,40);if(seq!==wseq)return;
+      L.forEach(a=>{if(MONU.some(m=>Math.abs(m[3]-a.lat)<.002&&Math.abs(m[2]-a.lon)<.002))return;const d=document.createElement("button");d.className="exwk";d.innerHTML=`<span class="em">📖</span><b>${esc(a.title)}</b>`;
+        d.onclick=e=>{e.stopPropagation();showWiki(a.title,a.lat,a.lon)};wmk.push(new ML.Marker({element:d,anchor:"bottom"}).setLngLat([a.lon,a.lat]).addTo(map))})}catch(e){}}
+  let wt=0;map.on("moveend",()=>{clearTimeout(wt);wt=setTimeout(wikiLoad,600)});
+  async function showWiki(t,lat,lon,label){card(`<div class="glkh"><span class="em">📖</span><b>${esc(label||t)}</b></div><p>Je cherche son histoire…</p>`);
+    try{const w=await wikiSum(t);if(!w)throw 0;const ex=firstSent(w.extract,3);
+      card(`<div class="glkh"><span class="em">📖</span><b>${esc(label||w.title)}</b></div>${w.thumbnail?`<img class="exthumb" src="${w.thumbnail.source}" alt="">`:""}<p>${esc(ex)}</p><div class="row"><button class="btn alt" id="esay">🔊 Écouter</button></div><small class="excred">Texte : Wikipédia</small>`,(label||w.title)+". "+ex);say((label||w.title)+". "+ex)}
+    catch(e){card(`<div class="glkh"><span class="em">📍</span><b>${esc(label||t)}</b></div><p>Je n’ai pas trouvé d’histoire pour cet endroit.</p>`)}}
+  // ---- Toucher la carte : nom du lieu, quartier, ville ----
+  map.on("click",async e=>{if(tour)tour=null;const fs=map.queryRenderedFeatures(e.point).filter(f=>f.properties&&(f.properties["name:fr"]||f.properties.name));
+    const f=fs.find(f=>f.layer.type==="symbol")||fs[0];
+    if(f){const nm=f.properties["name:fr"]||f.properties.name,cl=TYPE_FR[f.properties.subclass]||TYPE_FR[f.properties.class]||"";
+      const isPlace=f.sourceLayer==="place";card(`<div class="glkh"><span class="em">📍</span><b>${esc(nm)}</b></div><p>${cl?`<small style="color:#5a6690;font-weight:800">${cl}</small><br>`:""}Je cherche son histoire…</p>`);say(nm+(cl?". "+cl:""));
+      try{const L=await wikiNear(e.lngLat.lat,e.lngLat.lng,isPlace?10000:500,8),n=gnorm(nm);const a=L.find(x=>gnorm(x.title).includes(n)||n.includes(gnorm(x.title)))||(!isPlace&&L[0]&&L[0].dist<120?L[0]:null);
+        if(a)return showWiki(a.title,a.lat,a.lon,nm);card(`<div class="glkh"><span class="em">📍</span><b>${esc(nm)}</b></div><p>${cl?cl+". ":""}</p>`)}catch(err){}
+      return}
+    // pas de nom : on dit où l'on est
+    card(`<div class="glkh"><span class="em">📍</span><b>Où suis-je ?</b></div><p>Je regarde…</p>`);
+    try{const r=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${e.lngLat.lat}&lon=${e.lngLat.lng}&zoom=17&accept-language=fr`)).json(),a=r.address||{};
+      const parts=[[a.road,"La rue"],[a.suburb||a.city_district||a.quarter||a.neighbourhood,"Le quartier"],[a.city||a.town||a.village||a.municipality,"La ville"],[a.state,"La région"],[a.country,"Le pays"]].filter(p=>p[0]);
+      if(!parts.length){card(`<div class="glkh"><span class="em">🌊</span><b>Ici, c’est l’eau !</b></div><p>Il n’y a pas de ville ici : c’est la mer ou un lac.</p>`);say("Ici, c’est l’eau ! Il n’y a pas de ville.");return}
+      const t=parts.map(p=>p[1]+" : "+p[0]).join(". ");card(`<div class="glkh"><span class="em">📍</span><b>Tu es ici</b></div><div class="facts" style="margin:6px 0 10px">${parts.map(p=>`<div class="fact"><div><b>${p[1]}</b><span>${esc(p[0])}</span></div></div>`).join("")}</div><div class="row"><button class="btn alt" id="esay">🔊 Écouter</button></div>`,t);say(t)}
+    catch(err){card(`<div class="glkh"><span class="em">📍</span><b>Où suis-je ?</b></div><p>Je n’ai pas réussi à trouver le nom de cet endroit.</p>`)}});
+  // ---- Recherche ----
+  const inp=$("#exs"),res=$("#exr");let st2=0;
+  inp.oninput=()=>{clearTimeout(st2);const q=inp.value.trim();if(q.length<2){res.innerHTML="";return}
+    const qn=gnorm(q),loc=MONU.map((m,i)=>({m,i})).filter(x=>gnorm(x.m[1]).includes(qn)).slice(0,3);
+    const draw=(ext)=>{res.innerHTML=loc.map(x=>`<button data-m="${x.i}"><span class="em">${x.m[0]}</span><b>${esc(x.m[1])}</b><small>merveille</small></button>`).join("")+ext.map((r,i)=>`<button data-r="${i}"><span class="em">📍</span><b>${esc(r.name||r.display_name.split(",")[0])}</b><small>${esc(r.display_name.split(",").slice(1,3).join(","))}</small></button>`).join("")||"<p>Je cherche…</p>";
+      res.querySelectorAll("button").forEach(b=>b.onclick=()=>{res.innerHTML="";inp.value="";inp.blur();if(b.dataset.m)return showMonu(+b.dataset.m);const r=ext[+b.dataset.r],bb=r.boundingbox.map(Number);
+        map.fitBounds([[bb[2],bb[0]],[bb[3],bb[1]]],{padding:40,maxZoom:17,duration:4000});const nm=r.name||r.display_name.split(",")[0];say("On part à "+nm+" !");setTimeout(()=>showWiki(nm,+r.lat,+r.lon,nm),4200)})};
+    draw([]);st2=setTimeout(async()=>{try{const L=await (await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=6&accept-language=fr`)).json();if(inp.value.trim()===q)draw(L)}catch(e){}},700)};
+  // ---- Boutons ----
+  $("#ezin").onclick=()=>map.zoomIn();$("#ezout").onclick=()=>map.zoomOut();$("#enord").onclick=()=>map.easeTo({bearing:0,pitch:0});
+  $("#emode").onclick=e=>{sat=!sat;e.currentTarget.innerHTML=sat?'<span class="em">🛰️</span>Satellite':'<span class="em">🗺️</span>Plan';applyMode();say(sat?"Vue satellite : les vraies photos de la Terre.":"Vue plan : les rues et les bâtiments dessinés.")};
+  $("#e3d").onclick=e=>{const on=map.getPitch()<20;map.easeTo({pitch:on?60:0,duration:1200});e.currentTarget.classList.toggle("on",on);setTimeout(applyMode,1300);if(on)say("Vue en 3D : penche la tête et regarde les bâtiments !")};
+  $("#erel").onclick=e=>{const on=!map.getTerrain();try{map.setTerrain(on?{source:"dem",exaggeration:1.4}:null)}catch(x){}e.currentTarget.classList.toggle("on",on);if(on){map.easeTo({pitch:60,duration:1200});say("Le relief est allumé : regarde les montagnes en 3D !")}};
+  $("#emon").onclick=e=>{mon=!mon;e.currentTarget.classList.toggle("on",mon);addMonu()};
+  $("#ewik").onclick=e=>{wik=!wik;e.currentTarget.classList.toggle("on",wik);wikiLoad();if(wik&&map.getZoom()<11.5)say("Zoome sur une ville pour voir les histoires autour de toi.")};
+  $("#esur").onclick=()=>{const i=Math.floor(Math.random()*MONU.length);map.flyTo({center:[MONU[i][2],MONU[i][3]],zoom:3,duration:1500});setTimeout(()=>showMonu(i),1600)};
+  $("#etour").onclick=()=>{const k=$("#exk");k.hidden=false;
+    k.innerHTML=`<button class="glx">✕</button><div class="glkh"><span class="em">🎒</span><b>Visite des merveilles</b></div><p>Choisis où partir :</p><div class="row">${Object.entries({af:"🌍 Afrique",eu:"🏰 Europe",as:"🕌 Asie",na:"🗽 Amérique du Nord",sa:"🏔️ Amérique du Sud",oc:"🐨 Océanie",fr:"🗼 Paris"}).map(([c,n])=>`<button class="btn alt" data-c="${c}">${n}</button>`).join("")}</div>`;
+    k.querySelector(".glx").onclick=()=>{k.hidden=true};
+    k.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=b.dataset.c,l=MONU.map((m,i)=>({m,i})).filter(x=>c==="fr"?Math.abs(x.m[2]-2.33)<.25&&Math.abs(x.m[3]-48.86)<.15:x.m[4]===c).map(x=>x.i);tour={l,i:0};say("C’est parti pour la visite !");showMonu(l[0])})};
+  map.addControl(new ML.ScaleControl({unit:"metric"}),"bottom-left");
+}
+/* ===================== PLANÈTES EN 3D ===================== */
+const PLA_TEX={"Le Soleil":"soleil","Mercure":"mercure","Vénus":"venus","La Terre":null,"Mars":"mars","Jupiter":"jupiter","Saturne":"saturne","Uranus":"uranus","Neptune":"neptune","La Lune":"lune"};
+function planet3D(box,tex,opt={}){
+  return loadScript("three-lite.js").then(()=>{const T=T3;if(!box.isConnected)return;
+    const W=box.clientWidth,H=box.clientHeight,ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.setSize(W,H);box.appendChild(ren.domElement);
+    const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,W/H,.1,100);cam.position.z=opt.rings?6.2:4.2;
+    const tl=new T.TextureLoader(),map=tl.load(tex);map.colorSpace=T.SRGBColorSpace;
+    const sun=opt.sun,mat=sun?new T.MeshBasicMaterial({map}):new T.MeshPhongMaterial({map,shininess:6});
+    const g=new T.Group(),ball=new T.Mesh(new T.SphereGeometry(1,96,64),mat);g.add(ball);
+    if(opt.rings){const rg=new T.RingGeometry(1.25,2.3,128,1),pos=rg.attributes.position,uv=rg.attributes.uv,v=new T.Vector3();
+      for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i);uv.setXY(i,(v.length()-1.25)/1.05,.5)}
+      const rt=tl.load("planetes/anneaux.png"),ring=new T.Mesh(rg,new T.MeshBasicMaterial({map:rt,side:T.DoubleSide,transparent:true}));ring.rotation.x=-Math.PI/2+.0;g.add(ring)}
+    if(sun){const glow=new T.Mesh(new T.SphereGeometry(1.18,64,48),new T.MeshBasicMaterial({color:0xffa53a,transparent:true,opacity:.25,side:T.BackSide,blending:T.AdditiveBlending}));g.add(glow)}
+    g.rotation.x=opt.tilt||.35;sc.add(g);sc.add(new T.AmbientLight(0xffffff,sun?1:.35));const L=new T.DirectionalLight(0xffffff,2.6);L.position.set(-4,2,4);sc.add(L);
+    let rx=0,ry=0,drag=null,spin=.004,alive=true,z0=cam.position.z;
+    const c=ren.domElement;c.style.touchAction="none";
+    c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];spin=0};
+    c.onpointermove=e=>{if(!drag)return;ball.rotation.y+=(e.clientX-drag[0])*.01;g.rotation.x=Math.max(-1.2,Math.min(1.2,g.rotation.x+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY]};
+    c.onpointerup=c.onpointercancel=()=>{drag=null;spin=.004};
+    c.onwheel=e=>{e.preventDefault();cam.position.z=Math.max(z0*.55,Math.min(z0*1.6,cam.position.z*Math.pow(1.001,e.deltaY)))};
+    const loop=()=>{if(!box.isConnected){ren.dispose();return}ball.rotation.y+=spin;ren.render(sc,cam);requestAnimationFrame(loop)};loop()}).catch(()=>{});
+}
+
+/*EXPLORER-END*/
 /* ---------- mémoire (étoiles) ---------- */
 let stars=0,sound=true,locked=false;
 try{stars=+localStorage.getItem("uy_stars")||0;sound=localStorage.getItem("uy_snd")!=="0"}catch(e){}
@@ -672,6 +814,7 @@ function bindTiles(list,fn){view.querySelectorAll(".tile").forEach(b=>b.onclick=
 /* ================= ACCUEIL ================= */
 const SECTIONS=[
  {e:"🌐",n:"Le globe 3D",s:"Voyage sur la vraie Terre !",c:"c6",go:()=>go(globe)},
+ {e:"🛰️",n:"Explorer jusqu’aux rues",s:"Villes, maisons, monuments",c:"c3",go:()=>go(explorer)},
  {e:"🌍",n:"Le tour du monde",s:"Tous les pays, drapeaux, monuments",c:"c5",go:()=>go(monde)},
  {e:"🇫🇷",n:"La France",s:"Symboles, régions, villes",c:"c4",go:()=>go(france)},
  {e:"🇪🇺",n:"L’Europe",s:"Pays, capitales, l’Union",c:"c6",go:()=>go(europe)},
@@ -716,8 +859,8 @@ function home(){
   const hour=new Date().getHours(),hi=hour<12?"Bonjour":hour<18?"Bon après-midi":"Bonsoir";
   view.innerHTML=`<div class="homehero">${homeScene()}<div class="txt"><h1>${hi} Youssouf ! 👋</h1><p>Où veux-tu partir à l’aventure aujourd’hui ?</p></div></div>
   <button class="svt" id="svt"><span class="em">${sv[0]}</span><div><b>✨ Le savais-tu ?</b><span class="t">${sv[1]}</span></div></button>
-  <div class="sect">🧭 Découvrir le monde</div>${tiles(L.slice(0,8),"grid big")}
-  <div class="sect" style="margin-top:22px">🔭 Explorer et s’amuser</div>${tiles(L.slice(8),"grid big")}`;
+  <div class="sect">🧭 Découvrir le monde</div>${tiles(L.slice(0,9),"grid big")}
+  <div class="sect" style="margin-top:22px">🔭 Explorer et s’amuser</div>${tiles(L.slice(9),"grid big")}`;
   $("#svt").onclick=()=>say("Le savais-tu ? "+sv[1]);
   view.querySelectorAll(".tile").forEach((b,i)=>{b.dataset.i=i;b.onclick=()=>L[i].go()});
 }
@@ -879,22 +1022,26 @@ function planete(i){
   const p=PLA[i],d=PLA_FI[p.n];title(p.n);
   const F=[["📏","Sa taille",d[0]],["☀️","Sa place",d[1]],["🌗","Un jour dure",d[2]],["🔄","Un tour du Soleil",d[3]],["🌙","Ses lunes",d[4]],["🌡️","La température",d[5]]].filter(f=>f[2]!=="—");
   const txt=`${p.n}. ${p.t} ${F.map(f=>f[1]+" : "+f[2]).join(". ")}. ${d[6].join(" ")}`;
-  view.innerHTML=`<div class="panel" style="background:linear-gradient(160deg,#0b1230,#1b2a6b);color:#fff"><div class="anihero"><svg width="150" height="150" viewBox="0 0 150 150"><defs><radialGradient id="pg" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".3" stop-color="${p.col}"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient></defs>${p.n==="Saturne"?'<ellipse cx="75" cy="75" rx="72" ry="18" fill="none" stroke="#f3e2b0" stroke-width="7"/>':""}<circle cx="75" cy="75" r="52" fill="${p.col}"/><circle cx="75" cy="75" r="52" fill="url(#pg)"/></svg>
+  const tex=p.n==="La Terre"?"globe/terre.jpg":PLA_TEX[p.n]?`planetes/${PLA_TEX[p.n]}.jpg`:null;
+  view.innerHTML=`<div class="panel" style="background:linear-gradient(160deg,#0b1230,#1b2a6b);color:#fff">${tex?`<div class="pl3d" id="pl3d"></div><p class="pl3hint">👆 Fais tourner ${p.n==="Le Soleil"?"le Soleil":p.n.startsWith("La ")?p.n.toLowerCase():p.n} avec ton doigt !</p>`:""}<div class="anihero">${tex?"":`<svg width="150" height="150" viewBox="0 0 150 150"><defs><radialGradient id="pg" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".3" stop-color="${p.col}"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient></defs>${p.n==="Saturne"?'<ellipse cx="75" cy="75" rx="72" ry="18" fill="none" stroke="#f3e2b0" stroke-width="7"/>':""}<circle cx="75" cy="75" r="52" fill="${p.col}"/><circle cx="75" cy="75" r="52" fill="url(#pg)"/></svg>`}
    <div><h1 style="margin:0">${p.n}</h1><p style="font-size:clamp(19px,2.4vw,23px);font-weight:600;margin:6px 0 0">${p.t}</p></div></div>
    <div class="row" style="margin:12px 0"><button class="btn" id="lis">🔊 Écouter tout</button></div></div>
    <div class="panel" style="margin-top:14px"><div class="facts">${F.map(f=>`<div class="fact" data-t="${esc(f[1]+" : "+f[2])}"><span class="em">${f[0]}</span><div><b>${f[1]}</b><span>${esc(f[2])}</span></div></div>`).join("")}</div>
    <h2 style="color:var(--ink)">✨ Le savais-tu ?</h2><div class="facts">${d[6].map(s=>`<div class="fact" data-t="${esc(s)}"><span class="em">💡</span><div><span>${esc(s)}</span></div></div>`).join("")}</div>
    <div class="row" style="justify-content:center;margin-top:16px">${i>0?`<button class="btn alt" id="pv">⬅️ ${PLA[i-1].n}</button>`:""}${i<PLA.length-1?`<button class="btn alt" id="nx">${PLA[i+1].n} ➡️</button>`:""}</div></div>`;
   say(txt);$("#lis").onclick=()=>say(txt);bindFacts();
+  if(tex)planet3D($("#pl3d"),tex,{rings:p.n==="Saturne",sun:p.n==="Le Soleil",tilt:p.n==="Uranus"?1.3:.35});
+  if(p.n==="La Terre")$("#lis").insertAdjacentHTML("afterend",`<button class="btn alt" id="toglb">🌐 Explorer la Terre</button>`),$("#toglb").onclick=()=>go(globe);
   const mv=n=>{cur.arg=n;clearT();hush();planete(n);heroize();window.scrollTo(0,0)};
   if($("#pv"))$("#pv").onclick=()=>mv(i-1);if($("#nx"))$("#nx").onclick=()=>mv(i+1);
 }
 function espaceSujet(i){
   const s=SPX[i],P=SPX_PLUS[s[1]]||[];title(s[1]);const txt=s[1]+". "+s[2]+" "+P.join(" ");
   view.innerHTML=`<div class="panel"><div class="anihero"><span class="em anibig">${s[0]}</span><div><h1 style="color:var(--ink);margin:0">${s[1]}</h1><p style="font-size:clamp(19px,2.4vw,23px);font-weight:600;margin:6px 0 0">${s[2]}</p></div></div>
+   ${s[1]==="La Lune"?`<div class="pl3d" id="pl3d" style="background:#0b1230;border-radius:24px;margin-top:12px"></div>`:""}
    <div class="row" style="margin:12px 0"><button class="btn" id="lis">🔊 Écouter tout</button>${s[1]==="La Lune"?`<button class="btn alt" id="lun">🌕 Tout sur la Lune</button>`:""}</div>
    <div class="facts">${P.map(x=>`<div class="fact" data-t="${esc(x)}"><span class="em">💡</span><div><span>${esc(x)}</span></div></div>`).join("")}</div></div>`;
-  say(txt);$("#lis").onclick=()=>say(txt);bindFacts();if($("#lun"))$("#lun").onclick=()=>go(lune);
+  say(txt);$("#lis").onclick=()=>say(txt);bindFacts();if($("#pl3d"))planet3D($("#pl3d"),"planetes/lune.jpg",{tilt:.1});if($("#lun"))$("#lun").onclick=()=>go(lune);
 }
 
 /* ================= DÉCOUVERTES ================= */
@@ -1845,6 +1992,7 @@ function buildIndex(){
   const I=[];
   PAYS.forEach(p=>{I.push({e:"",f:p.k,t:p.n,x:`Pays · capitale ${p.cap}. ${p.sv}`,o:()=>go(pays,p.k)});I.push({e:p.mo[0],t:p.mo[1],x:`À visiter (${p.n}). ${DETAILS[p.k].mo}`,o:()=>go(detail,[p.k,"mo"])});I.push({e:p.an[0],t:p.an[1],x:`Animal (${p.n}). ${DETAILS[p.k].an}`,o:()=>go(detail,[p.k,"an"])});I.push({e:"🏙️",t:p.cap,x:`Capitale du pays ${p.n}.`,o:()=>go(pays,p.k)})});
   Object.keys(MONDE).forEach(x=>{if(!PAYS.some(p=>mk(p.k)===x))I.push({e:"",f:x,t:MONDE[x].n,x:`Pays · capitale ${MONDE[x].cap}. ${MONDE[x].f}`,o:()=>go(fiche,x)})});
+  MONU.forEach((m,i)=>I.push({e:m[0],t:m[1],x:m[5]+" · "+m[6],o:()=>go(explorer,{lon:m[2],lat:m[3],z:15.5})}));
   PLA.forEach((p,i)=>I.push({e:"🪐",t:p.n,x:"Espace · "+p.t,o:()=>go(planete,i)}));
   HAB.forEach((hb,hi)=>hb.a.forEach((a,ai)=>I.push({e:a[0],t:a[1],x:`Animal · ${a[2]}`,o:()=>go(animal,[hi,ai])})));
   GL_OCEANS.forEach(o=>{if(!I.some(x=>x.t===o[0]))I.push({e:"🌊",t:o[0],x:"Sur le globe · "+o[3],o:()=>{GL_GOTO=o[0];go(globe)}})});
