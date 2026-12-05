@@ -297,6 +297,13 @@ h1,h2{text-shadow:0 2px 14px rgba(0,0,0,.25)}
 .bigx{display:block;margin:14px auto 0;font-size:20px}.pulse{animation:pls 1s infinite}@keyframes pls{50%{transform:scale(1.06)}}
 .pl3d{width:100%;height:min(46vh,380px);margin-bottom:6px}.pl3d canvas{display:block;width:100%!important;height:100%!important;cursor:grab}.pl3hint{text-align:center;margin:0 0 10px;font-weight:700;opacity:.85}
 .maplibregl-ctrl-attrib{font-size:11px}
+.warnb{display:inline-block;background:#fff1d6;color:#8a5200;padding:6px 14px;border-radius:999px;font-weight:800;margin:4px 0}.okb{display:inline-block;background:#e3f9e5;color:#1e7a2e;padding:6px 14px;border-radius:999px;font-weight:800;margin:4px 0}
+.assiette{display:block;width:min(300px,80%);margin:10px auto}
+.objs.small{font-size:26px;line-height:1.3}.grp{display:inline-block;border:3px dashed #9ec5ff;border-radius:16px;padding:2px 8px;margin:4px}.pairs{display:inline-block;border:2px solid #ffd166;border-radius:12px;padding:0 4px;margin:3px}
+.tensv{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;justify-content:center;margin:10px 0}.tbar{width:16px;height:120px;border-radius:4px;background:repeating-linear-gradient(#4c6ef5 0 10px,#3b5bdb 10px 12px);box-shadow:0 3px 0 #2c46b5}.tcube{width:16px;height:16px;border-radius:3px;background:#fab005;box-shadow:0 2px 0 #c98800}
+.cent{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}.cn{aspect-ratio:1;border-radius:12px;background:#f1f5ff;font-weight:800;font-size:clamp(14px,2.4vw,22px);color:var(--ink)}.cn.c10{background:#dbe7ff}.cn.on{background:#ffd84d;transform:scale(1.12)}
+.cview{display:flex;align-items:center;gap:20px;min-height:150px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}.cbig{font-size:84px;font-weight:800;color:#2a7de1}
+.clock{display:block;width:min(240px,70%);margin:8px auto}
 /* modal */
 #mod{position:fixed;inset:0;background:rgba(10,20,50,.7);display:none;place-items:center;z-index:60;padding:16px}
 #mod.on{display:grid}
@@ -311,6 +318,7 @@ body.locked #bLock{opacity:.35}
 <script src="animaux.js"></script>
 <script src="savoirs.js"></script>
 <script src="monuments.js"></script>
+<script src="aliments.js"></script>
 <script src="illus.js"></script>
 <script src="emo.js"></script>
 <script>
@@ -833,10 +841,11 @@ const SECTIONS=[
  {e:"🌙",n:"Petite Lune",s:"Histoires du soir",c:"c3",go:()=>go(contes)},
  {e:"🦁",n:"Les animaux",s:"Savane, océan, forêt…",c:"c2",go:()=>go(animaux)},
  {e:"🚀",n:"L’espace",s:"Le Soleil et les planètes",c:"c7",go:()=>go(espace)},
- {e:"🔬",n:"Les découvertes",s:"Sciences et inventions",c:"c6",go:()=>go(sciences)},
+ {e:"🔬",n:"Les sciences",s:"Physique, biologie, géographie",c:"c6",go:()=>go(sciences)},
+ {e:"🍎",n:"Les aliments",s:"Fruits, légumes, bien manger",c:"c2",go:()=>go(aliments)},
  {e:"🎬",n:"Dessins animés",s:"Histoires qui bougent",c:"c4",go:()=>go(cartoons)},
  {e:"❓",n:"Les quiz",s:"Culture, drapeaux, capitales",c:"c1",go:()=>go(quizMenu)},
- {e:"🔢",n:"Les calculs",s:"Compter, ajouter, enlever",c:"c8",go:()=>go(calcul)},
+ {e:"🔢",n:"Les maths",s:"Nombres jusqu’à 100, calculs, l’heure",c:"c8",go:()=>go(calcul)},
  {e:"🎨",n:"Atelier dessin",s:"Dessine ce que tu veux",c:"c7",go:()=>go(dessin)},
  {e:"🔎",n:"Chercher",s:"Le grand dictionnaire",c:"c2",go:()=>go(recherche)}
 ];
@@ -1062,12 +1071,59 @@ const SCI=[
  {e:"🌱",n:"Les plantes",c:"c2",f:[["🌱","La graine","Avec de l’eau et du soleil, elle devient une plante."],["🌳","L’arbre","Il fabrique l’oxygène que nous respirons."],["🌸","La fleur","Les abeilles y viennent chercher le nectar pour faire du miel."],["🍎","Le fruit","Il contient des graines pour faire pousser de nouvelles plantes."]]},
  {e:"🧲",n:"Petites expériences",c:"c3",f:[["🧲","L’aimant","Il attire le fer, comme par magie."],["🧊","Glace et eau","La glace fond et devient de l’eau quand il fait chaud."],["🎈","Le ballon","Frotte un ballon sur tes cheveux : ils se dressent !"],["🪨","Ça flotte ?","Un bouchon flotte, un caillou coule. Essaie dans une bassine !"]]}
 ];
-SCI.forEach(s=>{if(SCI_PLUS[s.n])s.f.push(...SCI_PLUS[s.n])});SCI.push(...SCI_NEW);
+SCI.forEach(s=>{if(SCI_PLUS[s.n])s.f.push(...SCI_PLUS[s.n])});SCI.push(...SCI_NEW,...SCI_NEW2);
+{const CATOF={"Le corps humain":2,"Les plantes":2,"Les cinq sens":2,"Les volcans":3,"La météo":3,"Les saisons":3,"Les océans":3,"Le cycle de l’eau":1,"Petites expériences":1,"Les couleurs":1};SCI.forEach(s=>{if(s.cat==null)s.cat=CATOF[s.n]||0})}
+/* ===================== LES ALIMENTS ===================== */
+function aliments(){
+  title("Les aliments");
+  const L=ALIM_CAT.map(c=>({e:c.e,n:c.n,s:ALIM.filter(a=>a[2]===c.k).length+" aliments",c:c.c,go:()=>go(alimCat,c.k)}));
+  L.unshift({e:"🍽️",n:"Bien manger",s:"Protéines, glucides, sucre, sel…",c:"c3",go:()=>go(nutrition)});
+  L.push({e:"🎯",n:"Jeu : fruit ou légume ?",s:"Range les aliments",c:"c8",go:()=>go(jeuAlim,"fl")},{e:"🚦",n:"Jeu : tous les jours ou de temps en temps ?",s:"Ce qui est bon pour la santé",c:"c5",go:()=>go(jeuAlim,"sante")});
+  view.innerHTML=`<h1>🍎 Les aliments</h1><p class="lead">D’où viennent-ils ? Comment les cultiver, les garder et les cuisiner ? Qu’est-ce qui est bon pour grandir ?</p>`+tiles(L,"grid big");
+  say("Les aliments ! Découvre les fruits, les légumes, et ce qui est bon pour grandir en bonne santé.");bindTiles(L,t=>t.go());
+}
+function alimCat(k){
+  const c=ALIM_CAT.find(x=>x.k===k),L=ALIM.map((a,i)=>({a,i})).filter(x=>x.a[2]===k);title(c.n);
+  view.innerHTML=`<h1>${c.e} ${c.n}</h1><p class="lead">${c.t}</p><div class="grid">${L.map(x=>`<button class="tile ${c.c}" data-i="${x.i}"><span class="em">${x.a[0]}</span><b>${x.a[1]}</b></button>`).join("")}</div>`;
+  say(c.n+". "+c.t);view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>go(aliment,+b.dataset.i));
+}
+function aliment(i){
+  const a=ALIM[i],c=ALIM_CAT.find(x=>x.k===a[2]);title(a[1]);
+  const F=[["💪","C’est bon pour",a[3]],["🌱","Comment ça pousse",a[4]],["🧺","Comment le garder",a[5]],["🍳","Comment le cuisiner",a[6]],["📅","Saison et pays",a[7]]].filter(f=>f[2]&&f[2]!=="—");
+  const txt=`${a[1]}. ${F.map(f=>f[1]+" : "+f[2]).join(". ")}. Le savais-tu ? ${a[8]}`;
+  const same=ALIM.map((x,j)=>({x,j})).filter(o=>o.x[2]===a[2]),pos=same.findIndex(o=>o.j===i);
+  view.innerHTML=`<div class="panel"><div class="anihero"><span class="em anibig">${a[0]}</span><div><p style="margin:0;color:#5a6690;font-weight:800">${c.e} ${c.n}</p><h1 style="color:var(--ink);margin:4px 0">${a[1]}</h1>${a[2]==="limiter"?`<p class="warnb">🚦 À manger de temps en temps seulement</p>`:`<p class="okb">✅ Bon pour la santé</p>`}</div></div>
+   <div class="row" style="margin:12px 0"><button class="btn" id="lis">🔊 Écouter tout</button></div>
+   <div class="facts">${F.map(f=>`<div class="fact" data-t="${esc(f[1]+" : "+f[2])}"><span class="em">${f[0]}</span><div><b>${f[1]}</b><span>${esc(f[2])}</span></div></div>`).join("")}</div>
+   <div class="fact" data-t="${esc(a[8])}" style="margin-top:12px"><span class="em">💡</span><div><b>Le savais-tu ?</b><span>${esc(a[8])}</span></div></div>
+   <div class="row" style="justify-content:center;margin-top:16px">${pos>0?`<button class="btn alt" id="pv">⬅️ ${same[pos-1].x[0]} ${same[pos-1].x[1]}</button>`:""}${pos<same.length-1?`<button class="btn alt" id="nx">${same[pos+1].x[0]} ${same[pos+1].x[1]} ➡️</button>`:""}</div></div>`;
+  say(txt);$("#lis").onclick=()=>say(txt);bindFacts();
+  view.querySelector(".anibig").animate([{transform:"scale(.6)"},{transform:"scale(1.15) rotate(-6deg)"},{transform:"scale(1)"}],{duration:700});
+  const mv=j=>{cur.arg=j;clearT();hush();aliment(j);heroize();window.scrollTo(0,0)};
+  if($("#pv"))$("#pv").onclick=()=>mv(same[pos-1].j);if($("#nx"))$("#nx").onclick=()=>mv(same[pos+1].j);
+}
+function nutrition(){
+  title("Bien manger");
+  view.innerHTML=`<div class="panel"><h1 style="color:var(--ink)">🍽️ Bien manger pour bien grandir</h1>
+   <svg viewBox="0 0 300 300" class="assiette" role="img" aria-label="L’assiette équilibrée"><circle cx="150" cy="150" r="140" fill="#fff" stroke="#dfe6f3" stroke-width="10"/><path d="M150,150 L150,18 A132,132 0 0 1 150,282Z" fill="#7ed957"/><path d="M150,150 L150,282 A132,132 0 0 1 18,150Z" fill="#ffd166"/><path d="M150,150 L18,150 A132,132 0 0 1 150,18Z" fill="#ff8fa3"/>
+   <text x="215" y="150" text-anchor="middle" font-size="40">🥦</text><text x="215" y="190" text-anchor="middle" font-size="15" font-weight="800" fill="#1d4d10">Légumes</text><text x="85" y="215" text-anchor="middle" font-size="34">🍚</text><text x="85" y="245" text-anchor="middle" font-size="14" font-weight="800" fill="#6b4d00">Féculents</text><text x="85" y="100" text-anchor="middle" font-size="34">🐟</text><text x="85" y="128" text-anchor="middle" font-size="14" font-weight="800" fill="#7a1530">Protéines</text></svg>
+   <p class="q" style="text-align:center">La moitié de légumes, un quart de féculents, un quart de protéines, et de l’eau !</p>
+   <div class="facts">${NUTRI.map(n=>`<div class="fact" data-t="${esc(n[1]+". "+n[2])}"><span class="em">${n[0]}</span><div><b>${n[1]}</b><span>${esc(n[2])}</span></div></div>`).join("")}</div></div>`;
+  say("Bien manger pour bien grandir ! Dans ton assiette : la moitié de légumes, un quart de riz, de pain ou de mil, et un quart de poisson, d’œuf ou de viande. Et pour boire, de l’eau ! Touche une image pour en savoir plus.");bindFacts();
+}
+function jeuAlim(mode){
+  title(mode==="fl"?"Fruit ou légume ?":"Tous les jours ou de temps en temps ?");let score=0;
+  const pool=ALIM.filter(a=>mode==="fl"?(a[2]==="fruit"||a[2]==="legume"):true);
+  const q=()=>{const a=pool[rnd(0,pool.length-1)],ok=mode==="fl"?(a[2]==="fruit"?0:1):(a[2]==="limiter"?1:0),lab=mode==="fl"?[["🍎","Un fruit"],["🥕","Un légume"]]:[["✅","Tous les jours"],["🚦","De temps en temps"]];
+    view.innerHTML=`<div class="panel" style="text-align:center"><div style="font-size:120px;line-height:1.1" class="em">${a[0]}</div><p class="q">${a[1]}</p><div class="opts">${lab.map((l,i)=>`<button class="opt" data-i="${i}"><span class="em" style="font-size:54px">${l[0]}</span><b style="display:block;font-size:22px">${l[1]}</b></button>`).join("")}</div><div class="fb" id="fb"></div><p style="color:#5a6690">Score : ${score} ⭐</p></div>`;
+    say(a[1]+". "+(mode==="fl"?"C’est un fruit ou un légume ?":"On en mange tous les jours, ou de temps en temps ?"));
+    view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(+b.dataset.i===ok){b.classList.add("ok");score++;addStar();view.querySelectorAll(".opt").forEach(x=>x.onclick=null);$("#fb").textContent="Bravo ! 🎉";say("Bravo ! "+(mode==="fl"?a[1]+" est "+(ok?"un légume":"un fruit"):a[3])+".",()=>{if(cur&&cur.fn===jeuAlim)q()})}else{b.classList.add("no");say("Non, essaie encore !")}})};q();
+}
 function sciences(){
-  title("Les découvertes");
-  view.innerHTML=`<h1>Les découvertes 🔬</h1><p class="lead">Qu’est-ce que tu veux apprendre ?</p>`+tiles(SCI);
-  say("Qu’est-ce que tu veux apprendre aujourd’hui ?");
-  bindTiles(SCI,s=>go(sujet,SCI.indexOf(s)));
+  title("Les sciences");
+  view.innerHTML=`<h1>Les sciences 🔬</h1><p class="lead">Physique-chimie, la vie, la Terre… Qu’est-ce que tu veux apprendre ?</p>`+SCI_CAT.map((c,ci)=>`<div class="sect" style="margin-top:20px">${c[0]} ${c[1]}</div><div class="grid">${SCI.map((s,i)=>s.cat===ci?`<button class="tile ${s.c||""}" data-i="${i}"><span class="em">${s.e}</span><b>${s.n}</b></button>`:"").join("")}</div>`).join("");
+  say("Qu’est-ce que tu veux apprendre aujourd’hui ? De la physique, de la biologie ou de la géographie ?");
+  view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>go(sujet,+b.dataset.i));
 }
 function sujet(i){
   const s=SCI[i];title(s.n);
@@ -1195,16 +1251,44 @@ const CM=[
  {e:"➖",n:"Soustractions",s:"Enlever",c:"c4",m:"sub"},
  {e:"⚖️",n:"Le plus grand",s:"Où y en a-t-il le plus ?",c:"c5",m:"cmp"},
  {e:"🔢",n:"Les chiffres",s:"Reconnaître les nombres",c:"c3",m:"num"},
- {e:"🔺",n:"Les formes",s:"Rond, carré, triangle",c:"c6",m:"shape"}
+ {e:"🔺",n:"Les formes",s:"Rond, carré, triangle",c:"c6",m:"shape"},
+ {e:"💯",n:"Le tableau jusqu’à 100",s:"Touche un nombre pour l’entendre",c:"c1",m:"cent"},
+ {e:"🧱",n:"Dizaines et unités",s:"Les paquets de 10",c:"c5",m:"tens"},
+ {e:"🔟",n:"Additions jusqu’à 20",s:"Niveau 2",c:"c2",m:"add20"},
+ {e:"🎯",n:"Soustractions jusqu’à 20",s:"Niveau 2",c:"c4",m:"sub20"},
+ {e:"🚀",n:"Additions de dizaines",s:"20 + 30, 45 + 3…",c:"c3",m:"add100"},
+ {e:"✌️",n:"Les doubles",s:"3 + 3, 5 + 5…",c:"c6",m:"dbl"},
+ {e:"✖️",n:"Les groupes (multiplier)",s:"3 groupes de 2…",c:"c8",m:"mul"},
+ {e:"🍬",n:"Partager (diviser)",s:"Partager en parts égales",c:"c1",m:"div"},
+ {e:"🔁",n:"Les suites de nombres",s:"2, 4, 6, … ?",c:"c5",m:"seq"},
+ {e:"⚖️",n:"Le plus grand nombre",s:"Jusqu’à 100",c:"c2",m:"big"},
+ {e:"🎲",n:"Pair ou impair ?",s:"Les nombres jumeaux",c:"c3",m:"even"},
+ {e:"⏰",n:"Lire l’heure",s:"Les heures et les demi-heures",c:"c4",m:"clock"}
 ];
-const NUMW=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix"];
+function nomFr(n){const U=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"],D=["","","vingt","trente","quarante","cinquante","soixante","soixante","quatre-vingt","quatre-vingt"];
+  if(n<20)return U[n];if(n<100){const d=Math.floor(n/10),u=n%10;if(d===7||d===9)return D[d]+(d===7&&u===1?"-et-":"-")+U[10+u];if(u===0)return D[d]+(d===8?"s":"");if(u===1&&d!==8)return D[d]+"-et-un";return D[d]+"-"+U[u]}
+  if(n<1000){const c=Math.floor(n/100),r=n%100;return (c>1?U[c]+"-cent":"cent")+(r?"-"+nomFr(r):(c>1?"s":""))}return n===1000?"mille":String(n)}
+const NUMW=new Proxy([],{get:(t,k)=>/^\d+$/.test(k)?nomFr(+k):t[k]});
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function choices(ans,max=10){const s=new Set([ans]);while(s.size<3)s.add(Math.max(0,Math.min(max,ans+rnd(-3,3))));return [...s].sort(()=>Math.random()-.5)}
 function calcul(){
   title("Les calculs");
   view.innerHTML=`<h1>Les calculs 🔢</h1><p class="lead">Choisis un jeu. Chaque bonne réponse gagne une étoile !</p>`+tiles(CM);
   say("Choisis un jeu de calcul !");
-  bindTiles(CM,c=>go(calcMode,c.m));
+  bindTiles(CM,c=>c.m==="cent"?go(cent):go(calcMode,c.m));
+}
+let clockAns="";
+function tensVis(n){const d=Math.floor(n/10),u=n%10;return `<div class="tensv">${'<span class="tbar"></span>'.repeat(d)}${'<span class="tcube"></span>'.repeat(u)}</div>`}
+function cent(){
+  title("Le tableau jusqu’à 100");
+  view.innerHTML=`<h1>💯 Les nombres jusqu’à 100</h1><p class="lead">Touche un nombre pour l’entendre et voir ses dizaines et ses unités.</p>
+   <div class="panel"><div id="cview" class="cview"><span class="cbig">?</span></div><div class="cent">${Array.from({length:100},(_,i)=>`<button class="cn${(i+1)%10===0?" c10":""}" data-n="${i+1}">${i+1}</button>`).join("")}</div>
+   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="c10s">🔟 Compter de 10 en 10</button><button class="btn alt" id="c1s">🔢 Compter de 1 à 20</button></div></div>`;
+  say("Voici tous les nombres jusqu’à cent ! Touche un nombre.");
+  const show=n=>{const d=Math.floor(n/10),u=n%10;$("#cview").innerHTML=`<span class="cbig">${n}</span><div><b style="font-size:24px">${nomFr(n)}</b><p style="margin:4px 0">${d} dizaine${d>1?"s":""} et ${u} unité${u>1?"s":""}</p>${tensVis(n)}</div>`;view.querySelectorAll(".cn").forEach(b=>b.classList.toggle("on",+b.dataset.n===n))};
+  view.querySelectorAll(".cn").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;show(n);say(nomFr(n),null,"fr-FR",.8)});
+  const run=(list)=>{let k=0;const step=()=>{if(k>=list.length||!$("#cview"))return;show(list[k]);say(nomFr(list[k]),()=>{k++;step()},"fr-FR",.85)};step()};
+  $("#c10s").onclick=()=>run([10,20,30,40,50,60,70,80,90,100]);$("#c1s").onclick=()=>run(Array.from({length:20},(_,i)=>i+1));
 }
 function calcMode(m){
   const meta=CM.find(c=>c.m===m);title(meta.n);let streak=0;
@@ -1215,14 +1299,28 @@ function calcMode(m){
     if(m==="sub"){const a=rnd(3,10),b=rnd(1,a-1);ans=a-b;q=`${a} − ${b} = ?`;vis=`<div class="objs">${Array.from({length:a},(_,i)=>`<span class="${i>=a-b?"x":""}">${o}</span>`).join("")}</div><div class="op">${a} − ${b} = ?</div>`;opts=choices(ans);speak=`J’ai ${NUMW[a]}, j’en enlève ${NUMW[b]}. Combien il en reste ?`}
     if(m==="cmp"){let a=rnd(1,9),b=rnd(1,9);while(a===b)b=rnd(1,9);ans=a>b?0:1;vis=`<div class="opts"><button class="opt" data-i="0"><span class="objs" style="margin:0;font-size:34px">${o.repeat(a)}</span></button><button class="opt" data-i="1"><span class="objs" style="margin:0;font-size:34px">${o.repeat(b)}</span></button></div>`;opts=null;speak="De quel côté y en a-t-il le plus ?"}
     if(m==="num"){ans=rnd(0,10);vis=`<div class="op" style="font-size:40px">Trouve le nombre</div><div class="objs" style="font-size:48px">« ${NUMW[ans]} »</div>`;opts=choices(ans);speak="Trouve le nombre "+NUMW[ans]}
+    const groups=(n,o2)=>{let s="";for(let i=0;i<n;i++)s+=`<span class="grp">${o2}</span>`;return s};
+    if(m==="add20"){const a=rnd(3,12),b=rnd(2,20-a);ans=a+b;vis=`<div class="op">${a} + ${b} = ?</div><div class="objs small">${o.repeat(a)} <b style="color:var(--leaf)">+</b> ${o.repeat(b)}</div>`;opts=choices(ans,20);speak=`${nomFr(a)} plus ${nomFr(b)}, ça fait combien ?`}
+    if(m==="sub20"){const a=rnd(10,20),b=rnd(1,a-2);ans=a-b;vis=`<div class="op">${a} − ${b} = ?</div><div class="objs small">${Array.from({length:a},(_,i)=>`<span class="${i>=a-b?"x":""}">${o}</span>`).join("")}</div>`;opts=choices(ans,20);speak=`${nomFr(a)} moins ${nomFr(b)}, ça fait combien ?`}
+    if(m==="add100"){const t=rnd(0,1);let a,b;if(t){a=rnd(1,5)*10;b=rnd(1,4)*10}else{a=rnd(2,8)*10+rnd(1,5);b=rnd(1,4)}ans=a+b;vis=`<div class="op">${a} + ${b} = ?</div>${tensVis(a)}<b style="font-size:40px;color:var(--leaf)">+</b>${tensVis(b)}`;opts=[...new Set([ans,ans+(t?10:1),ans-(t?10:1)])].sort(()=>Math.random()-.5);speak=`${nomFr(a)} plus ${nomFr(b)}, ça fait combien ?`}
+    if(m==="dbl"){const a=rnd(1,10);ans=a*2;vis=`<div class="op">${a} + ${a} = ?</div><div class="objs small">${o.repeat(a)} <b style="color:var(--leaf)">+</b> ${o.repeat(a)}</div>`;opts=choices(ans,20);speak=`Le double de ${nomFr(a)}, c’est ${nomFr(a)} plus ${nomFr(a)}. Ça fait combien ?`}
+    if(m==="mul"){const a=rnd(2,5),b=rnd(2,5);ans=a*b;vis=`<div class="op">${a} groupes de ${b} = ?</div><div class="objs small">${groups(a,o.repeat(b))}</div><div class="op" style="font-size:30px">${a} × ${b}</div>`;opts=choices(ans,30);speak=`Il y a ${nomFr(a)} groupes de ${nomFr(b)}. Combien en tout ?`}
+    if(m==="div"){const p=rnd(2,4),e=rnd(2,5);ans=e;const tot=p*e;vis=`<div class="op">${tot} bonbons pour ${p} enfants</div><div class="objs small">${"🍬".repeat(tot)}</div><div class="objs">${"🧒".repeat(p)}</div>`;opts=choices(ans,10);speak=`On partage ${nomFr(tot)} bonbons entre ${nomFr(p)} enfants. Combien de bonbons pour chacun ?`}
+    if(m==="seq"){const st=[1,2,5,10][rnd(0,3)],a=rnd(0,st===10?5:10)*(st===1?1:st===2?1:st);const s=[a,a+st,a+2*st,a+3*st];ans=a+4*st;vis=`<div class="op">${s.join(", ")}, … ?</div><p class="q" style="text-align:center">On ajoute ${st} à chaque fois</p>`;opts=[...new Set([ans,ans+st,ans-1])].sort(()=>Math.random()-.5);speak=`${s.map(nomFr).join(", ")}. Quel est le nombre suivant ?`}
+    if(m==="big"){let a=rnd(10,99),b=rnd(10,99);while(a===b)b=rnd(10,99);ans=Math.max(a,b);opts=[a,b];vis=`<div class="op" style="font-size:36px">Quel est le plus grand nombre ?</div>`;speak=`Quel est le plus grand : ${nomFr(a)} ou ${nomFr(b)} ?`}
+    if(m==="tens"){const d=rnd(1,9),u=rnd(0,9);ans=d*10+u;vis=`<div class="op" style="font-size:34px">Quel nombre est-ce ?</div>${tensVis(ans)}<p class="q" style="text-align:center">${d} dizaine${d>1?"s":""} et ${u} unité${u>1?"s":""}</p>`;opts=[...new Set([ans,u*10+d||ans+10,ans+10>99?ans-10:ans+10])].sort(()=>Math.random()-.5);speak=`${nomFr(d)} paquets de dix, et ${nomFr(u)} cube${u>1?"s":""} tout seul${u>1?"s":""}. Quel nombre est-ce ?`}
+    if(m==="even"){const n=rnd(1,20);ans=n%2;opts=[0,1];labels=[["✌️","Pair"],["🦄","Impair"]];vis=`<div class="op">${n}</div><div class="objs small">${Array.from({length:Math.ceil(n/2)},(_,i)=>`<span class="pairs">${o}${(i*2+1<n)?o:""}</span>`).join("")}</div>`;speak=`${nomFr(n)}, c’est pair ou impair ? Regarde si tous ont un copain !`}
+    if(m==="clock"){const hh=rnd(1,12),half=rnd(0,1);const pick=[[hh,half]];while(pick.length<3){const c=[rnd(1,12),rnd(0,1)];if(!pick.some(p=>p[0]===c[0]&&p[1]===c[1]))pick.push(c)}const sh=pick.slice().sort(()=>Math.random()-.5);ans=sh.indexOf(pick[0]);opts=[0,1,2];labels=sh.map(p=>["",p[0]+" h"+(p[1]?" 30":"")]);
+      const ha=((hh%12)+half*.5)*30,ma=half*180;vis=`<svg viewBox="0 0 200 200" class="clock"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#2a7de1" stroke-width="8"/>${Array.from({length:12},(_,i)=>`<text x="${100+72*Math.sin((i+1)*Math.PI/6)}" y="${108-72*Math.cos((i+1)*Math.PI/6)}" text-anchor="middle" font-size="20" font-weight="800" fill="#24304f">${i+1}</text>`).join("")}<line x1="100" y1="100" x2="${100+45*Math.sin(ha*Math.PI/180)}" y2="${100-45*Math.cos(ha*Math.PI/180)}" stroke="#e03131" stroke-width="9" stroke-linecap="round"/><line x1="100" y1="100" x2="${100+68*Math.sin(ma*Math.PI/180)}" y2="${100-68*Math.cos(ma*Math.PI/180)}" stroke="#24304f" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#24304f"/></svg><p class="q" style="text-align:center">La petite aiguille rouge montre l’heure</p>`;speak="Quelle heure est-il ? Regarde la petite aiguille rouge.";
+      clockAns=`Il est ${nomFr(hh)} heure${hh>1?"s":""}${half?" et demie":""}.`}
     if(m==="shape"){const S=[["⚪","le rond"],["🟥","le carré"],["🔺","le triangle"],["⭐","l’étoile"],["💛","le cœur"],["🔷","le losange"]];const pick=S.slice().sort(()=>Math.random()-.5).slice(0,3);ans=rnd(0,2);labels=pick;vis=`<div class="op" style="font-size:40px">Où est ${pick[ans][1]} ?</div>`;opts=[0,1,2];speak="Où est "+pick[ans][1]+" ?"}
     view.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><small style="font-size:18px;color:#5a6690">${meta.e} ${meta.n} · série : ${"⭐".repeat(Math.min(streak,10))||"—"}</small><button class="btn alt" id="rq">🔊</button></div>${vis}
-     ${opts?`<div class="opts">${opts.map(v=>`<button class="opt" data-v="${v}">${labels?`<span class="em" style="font-size:64px">${labels[v][0]}</span>`:`<span style="font-size:54px">${v}</span>`}</button>`).join("")}</div>`:""}<div class="fb" id="fb"></div></div>`;
+     ${opts?`<div class="opts">${opts.map(v=>`<button class="opt" data-v="${v}">${labels?(labels[v][0]?`<span class="em" style="font-size:64px">${labels[v][0]}</span>${labels[v][1]&&(m==="even")?`<b style="display:block;font-size:22px">${labels[v][1]}</b>`:""}`:`<span style="font-size:40px;font-weight:800">${labels[v][1]}</span>`):`<span style="font-size:54px">${v}</span>`}</button>`).join("")}</div>`:""}<div class="fb" id="fb"></div></div>`;
     say(speak);$("#rq").onclick=()=>say(speak);
     view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const v=opts?+b.dataset.v:+b.dataset.i;
       if(v===ans){b.classList.add("ok");streak++;addStar();const msg=["Bravo !","Super !","Génial !","Champion !","Excellent !"][rnd(0,4)];$("#fb").textContent=msg+" 🎉";
         view.querySelectorAll(".opt").forEach(x=>x.onclick=null);
-        say(m==="count"||m==="num"?msg+" C’est "+NUMW[ans]+" !":msg,()=>{if(cur&&cur.fn===calcMode)next()})}
+        say(m==="clock"?msg+" "+clockAns:m==="even"?msg+" C’est "+(ans?"impair":"pair")+" !":m==="shape"?msg:msg+" C’est "+nomFr(ans)+" !",()=>{if(cur&&cur.fn===calcMode)next()})}
       else{streak=0;b.classList.add("no");$("#fb").textContent="Essaie encore, tu vas y arriver !";say("Essaie encore !")}});
   };
   next();
@@ -1710,7 +1808,7 @@ function ecrire(){
   const L=[
    {e:"🔤",n:"Les lettres",s:`${Object.keys(PRG.t).length}/26 écrites`,c:"c5",go:()=>go(tracerMenu)},
    {e:"〰️",n:"Les formes",s:"Vagues, ponts, boucles…",c:"c3",go:()=>go(ecrMenu,"f")},
-   {e:"🔢",n:"Les chiffres",s:"De 0 à 9",c:"c2",go:()=>go(ecrMenu,"c")},
+   {e:"🔢",n:"Les nombres",s:"De 0 à 100",c:"c2",go:()=>go(ecrMenu,"c")},
    {e:"⭐",n:"Mon prénom",s:"Youssouf",c:"c1",go:()=>go(ecrTrace,["p",0])},
    {e:"🔠",n:"Les petits mots",s:ECR_MOTS.length+" mots",c:"c8",go:()=>go(ecrMenu,"m")},
    {e:"🌙",n:"Les lettres arabes",s:"ا ب ت…",c:"c6",go:()=>go(ecrMenu,"a")}
@@ -1718,7 +1816,7 @@ function ecrire(){
   view.innerHTML=`<h1>✍️ J’écris avec mon doigt</h1><p class="lead">Le modèle est transparent : suis-le avec ton doigt, en partant du point vert ! Commence par les formes, puis les lettres.</p>`+tiles(L,"grid big");
   say("Écris avec ton doigt ! Commence par les formes, puis les lettres, les chiffres et ton prénom.");bindTiles(L,t=>t.go());
 }
-function ecrItems(k){return k==="f"?ECR_FORMES.map((f,i)=>({lab:f[1],sub:f[0]})):k==="c"?"0123456789".split("").map(c=>({lab:c,sub:""})):k==="m"?ECR_MOTS.map(m=>({lab:m,sub:""})):k==="a"?ECR_AR.map(a=>({lab:a,sub:ARABE&&ARABE.find?((ARABE.find(x=>x[0]===a)||[])[2]||""):""})):[{lab:"Youssouf",sub:""}]}
+function ecrItems(k){return k==="f"?ECR_FORMES.map((f,i)=>({lab:f[1],sub:f[0]})):k==="c"?["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","30","40","50","60","70","80","90","100"].map(c=>({lab:c,sub:nomFr(+c)})):k==="m"?ECR_MOTS.map(m=>({lab:m,sub:""})):k==="a"?ECR_AR.map(a=>({lab:a,sub:ARABE&&ARABE.find?((ARABE.find(x=>x[0]===a)||[])[2]||""):""})):[{lab:"Youssouf",sub:""}]}
 function ecrMenu(k){
   const nm={f:"Les formes",c:"Les chiffres",m:"Les petits mots",a:"Les lettres arabes"}[k];title(nm);const it=ecrItems(k);
   view.innerHTML=`<h1>✍️ ${nm}</h1><p class="lead">Choisis un modèle à suivre avec ton doigt.</p><div class="grid lgrid">${it.map((x,i)=>`<button class="tile lcard${PRG.w[k+i]?" done":""}" data-i="${i}"><span class="lbig" style="color:${LCOL[i%8]};${k==="a"?"font-family:'Noto Naskh Arabic',serif":""}${k==="m"?";font-size:38px":""}">${esc(x.lab)}</span><b>${esc(x.sub||(PRG.w[k+i]?"⭐ Bravo":"À écrire"))}</b></button>`).join("")}</div>`;
@@ -1727,7 +1825,7 @@ function ecrMenu(k){
 function ecrTrace([k,i]){
   const items=ecrItems(k),it=items[i],col=LCOL[(i+3)%8],isF=k==="f",F=isF?ECR_FORMES[i]:null,txt=isF?F[0]:it.lab;
   let cursive=false;title(isF?F[0]:"J’écris "+txt);
-  const nom=isF?F[4]:k==="c"?`Écris le chiffre ${txt}.`:k==="p"?"Écris ton prénom : Youssouf !":k==="a"?"Écris la lettre arabe. Attention, en arabe on écrit de droite à gauche !":`Écris le mot ${txt}.`;
+  const nom=isF?F[4]:k==="c"?`Écris le nombre ${nomFr(+txt)}.`:k==="p"?"Écris ton prénom : Youssouf !":k==="a"?"Écris la lettre arabe. Attention, en arabe on écrit de droite à gauche !":`Écris le mot ${txt}.`;
   view.innerHTML=`<div class="panel" style="text-align:center"><p class="q" style="margin:0 0 8px">${isF?F[1]+" ":""}${esc(isF?F[0]:"Suis le modèle : "+txt)} ✍️</p>
    <div class="row" style="justify-content:center;margin-bottom:10px">${k==="m"||k==="p"?`<button class="btn alt" id="cv1">Script</button><button class="btn alt" id="cv2">Attaché</button>`:""}<button class="btn alt" id="ef">🧽 Effacer</button><button class="btn alt" id="ec">🔊</button></div>
    <canvas id="tc" class="tracecv"></canvas><div class="fb" id="fb"></div>
@@ -2000,6 +2098,7 @@ function buildIndex(){
   PAYS.forEach(p=>{I.push({e:"",f:p.k,t:p.n,x:`Pays · capitale ${p.cap}. ${p.sv}`,o:()=>go(pays,p.k)});I.push({e:p.mo[0],t:p.mo[1],x:`À visiter (${p.n}). ${DETAILS[p.k].mo}`,o:()=>go(detail,[p.k,"mo"])});I.push({e:p.an[0],t:p.an[1],x:`Animal (${p.n}). ${DETAILS[p.k].an}`,o:()=>go(detail,[p.k,"an"])});I.push({e:"🏙️",t:p.cap,x:`Capitale du pays ${p.n}.`,o:()=>go(pays,p.k)})});
   Object.keys(MONDE).forEach(x=>{if(!PAYS.some(p=>mk(p.k)===x))I.push({e:"",f:x,t:MONDE[x].n,x:`Pays · capitale ${MONDE[x].cap}. ${MONDE[x].f}`,o:()=>go(fiche,x)})});
   MONU.forEach((m,i)=>I.push({e:m[0],t:m[1],x:m[5]+" · "+m[6],o:()=>go(explorer,{lon:m[2],lat:m[3],z:15.5})}));
+  ALIM.forEach((a,i)=>I.push({e:a[0],t:a[1],x:"Aliment · "+a[3]+". "+a[8],o:()=>go(aliment,i)}));
   PLA.forEach((p,i)=>I.push({e:"🪐",t:p.n,x:"Espace · "+p.t,o:()=>go(planete,i)}));
   HAB.forEach((hb,hi)=>hb.a.forEach((a,ai)=>I.push({e:a[0],t:a[1],x:`Animal · ${a[2]}`,o:()=>go(animal,[hi,ai])})));
   GL_OCEANS.forEach(o=>{if(!I.some(x=>x.t===o[0]))I.push({e:"🌊",t:o[0],x:"Sur le globe · "+o[3],o:()=>{GL_GOTO=o[0];go(globe)}})});
