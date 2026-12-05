@@ -304,6 +304,9 @@ h1,h2{text-shadow:0 2px 14px rgba(0,0,0,.25)}
 .cent{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}.cn{aspect-ratio:1;border-radius:12px;background:#f1f5ff;font-weight:800;font-size:clamp(14px,2.4vw,22px);color:var(--ink)}.cn.c10{background:#dbe7ff}.cn.on{background:#ffd84d;transform:scale(1.12)}
 .cview{display:flex;align-items:center;gap:20px;min-height:150px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}.cbig{font-size:84px;font-weight:800;color:#2a7de1}
 .clock{display:block;width:min(240px,70%);margin:8px auto}
+.fmline{min-height:96px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;background:#f5f8ff;border-radius:22px;padding:12px;box-shadow:inset 0 0 0 3px #d5def0}
+.fml{min-width:56px;height:76px;display:grid;place-items:center;border-radius:14px;background:#fff;font-size:54px;font-weight:800;box-shadow:0 4px 0 #c3d2ee;padding:0 6px}.fml.v{color:#e03131}.fml.c{color:#1c7ed6}.fml.sp{background:none;box-shadow:none;min-width:24px}.fml.ghost{color:#c9d3e8;background:none;box-shadow:inset 0 0 0 3px #e3eaf7}.fml.bad{background:#ffd0d0}
+.fmph{color:#9aa8c7;font-size:22px;font-weight:700}.fmlab{font-weight:800;margin:12px 0 6px}.fmkeys .ltile{min-width:60px;min-height:62px;font-size:32px}#fmmaj.on{background:#ffd84d}
 /* modal */
 #mod{position:fixed;inset:0;background:rgba(10,20,50,.7);display:none;place-items:center;z-index:60;padding:16px}
 #mod.on{display:grid}
@@ -1713,6 +1716,7 @@ function lire(){
    {e:"✍️",n:"2. J’écris avec mon doigt",s:`Lettres, chiffres, prénom, formes`,c:"c7",go:()=>go(ecrire)},
    {e:"🧩",n:"3. Les syllabes",s:"M + A = MA",c:"c2",go:()=>go(syllabes)},
    {e:"🏗️",n:"4. Je fabrique des syllabes",s:"Assemble les lettres",c:"c8",go:()=>go(fabrique)},
+   {e:"✏️",n:"4 bis. Je fabrique des mots",s:"Papa, maman, ton prénom…",c:"c4",go:()=>go(fabriqueMots)},
    {e:"🎵",n:"5. Les sons ou, on, an, ch…",s:`${ns}/${SONS.length} sons appris`,c:"c3",go:()=>go(sonsLire)},
    {e:"👂",n:"6. Jeu : le premier son",s:"Quelle image commence par… ?",c:"c6",go:()=>go(jeuPremierSon)},
    {e:"🔠",n:"7. Les mots",s:LIRE_MOTS.length+" mots illustrés",c:"c1",go:()=>go(lireMots)},
@@ -1862,14 +1866,48 @@ function ecrTrace([k,i]){
   if($("#pv"))$("#pv").onclick=()=>mv(i-1);if($("#nx"))$("#nx").onclick=()=>mv(i+1);
   setTimeout(()=>{setup();rd()},60);
 }
+/* ===== Je fabrique des mots : clavier de toutes les lettres ===== */
+const FM_MODELES=[["👨","papa"],["👩","maman"],["⭐","Youssouf"],["👴","papi"],["👵","mamie"],["👶","bébé"],["🧒","ami"],["🏫","école"],["❤️","amour"],["🇸🇳","Sénégal"],["🇫🇷","France"]];
+let MESMOTS=[];try{MESMOTS=JSON.parse(localStorage.getItem("uy_mots")||"[]")}catch(e){}
+function fabriqueMots(){
+  title("Je fabrique des mots");let mot=[],defi=null,maj=false;
+  const VOY="aeiouy",CONS="bcdfghjklmnpqrstvwxz",ACC=["é","è","ê","à","ç","ô","î","ï","ë","ù"];
+  const models=FM_MODELES.concat(LIRE_MOTS.map(m=>[m[0],m[1]])).filter((m,i,A)=>A.findIndex(x=>x[1]===m[1])===i);
+  view.innerHTML=`<h1>✏️ Je fabrique des mots</h1><p class="lead">Touche les lettres pour écrire un mot. Les consonnes sont bleues, les voyelles sont rouges. Puis touche 🔊 pour l’entendre !</p>
+   <div class="panel"><div id="fmdefi"></div><div class="fmline" id="fmline"><span class="fmph">Ton mot apparaît ici…</span></div>
+   <div class="row" style="justify-content:center;margin:12px 0"><button class="btn" id="fmlire">🔊 Lire mon mot</button><button class="btn alt" id="fmepel">🔤 Épeler</button><button class="btn alt" id="fmdel">⌫ Effacer</button><button class="btn alt" id="fmclr">🗑️ Tout effacer</button><button class="btn alt" id="fmmaj">A / a</button><button class="btn alt" id="fmsave">💾 Garder</button></div>
+   <p class="fmlab">Les voyelles</p><div class="row fmkeys">${VOY.split("").map(l=>`<button class="ltile voy fmk" data-l="${l}">${l}</button>`).join("")}</div>
+   <p class="fmlab">Les consonnes</p><div class="row fmkeys">${CONS.split("").map(l=>`<button class="ltile cons fmk" data-l="${l}">${l}</button>`).join("")}</div>
+   <p class="fmlab">Les accents</p><div class="row fmkeys">${ACC.map(l=>`<button class="ltile voy fmk" data-l="${l}">${l}</button>`).join("")}<button class="ltile fmk" data-l=" " style="min-width:140px">espace</button><button class="ltile fmk" data-l="-">-</button></div></div>
+   <div class="panel" style="margin-top:16px"><h2 style="color:var(--ink);margin-top:0">🎯 Défis : écris ces mots</h2><div class="row">${models.map((m,i)=>`<button class="vchip fmmod" data-i="${i}"><span class="em">${m[0]}</span><b>${esc(m[1])}</b></button>`).join("")}</div>
+   <h2 style="color:var(--ink)">💾 Mes mots</h2><div class="row" id="fmmes"></div></div>`;
+  const line=$("#fmline");
+  const isV=c=>"aeiouyéèêàôîïëù".includes(c.toLowerCase());
+  const draw=()=>{line.innerHTML=mot.length?mot.map((c,i)=>`<span class="fml ${c===" "?"sp":isV(c)?"v":"c"}${defi&&i<defi.length&&c.toLowerCase()!==defi[i].toLowerCase()?" bad":""}">${c===" "?"&nbsp;":esc(c)}</span>`).join(""):(defi?"":`<span class="fmph">Ton mot apparaît ici…</span>`);
+    if(defi){line.insertAdjacentHTML("beforeend",defi.slice(mot.length).split("").map(c=>`<span class="fml ghost">${esc(c)}</span>`).join(""))}};
+  const word=()=>mot.join("");
+  const mes=()=>{$("#fmmes").innerHTML=MESMOTS.length?MESMOTS.map((w,i)=>`<button class="vchip fmmy" data-i="${i}">⭐ <b>${esc(w)}</b></button>`).join(""):`<p style="margin:0;color:#5a6690">Écris un mot puis touche 💾 Garder.</p>`;
+    view.querySelectorAll(".fmmy").forEach(b=>b.onclick=()=>{mot=MESMOTS[+b.dataset.i].split("");defi=null;$("#fmdefi").innerHTML="";draw();say(word())})};mes();
+  const check=()=>{if(!defi)return;if(word().toLowerCase()===defi.toLowerCase()){addStar();PRG.g++;prgSave();$("#fmdefi").innerHTML=`<p class="q" style="text-align:center;color:#2b8a3e">🎉 Bravo ! Tu as écrit « ${esc(defi)} » !</p>`;say("Bravo ! Tu as écrit "+defi+" ! "+defi.split("").join(", ")+". "+defi+" !",null,"fr-FR",.8);defi=null;draw()}};
+  view.querySelectorAll(".fmk").forEach(b=>b.onclick=()=>{let l=b.dataset.l;if(maj&&l!==" "&&l!=="-")l=l.toUpperCase();
+    if(defi){const want=defi[mot.length];if(want===undefined)return;if(l.toLowerCase()!==want.toLowerCase()){b.classList.add("no");setTimeout(()=>b.classList.remove("no"),450);say("Pas celle-là ! Cherche la lettre "+want.toLowerCase()+".",null,"fr-FR",.85);return}l=want}
+    mot.push(l);draw();if(l!==" ")say(l.toLowerCase()==="y"?"i grec":l.toLowerCase(),null,"fr-FR",.8);check()});
+  $("#fmlire").onclick=()=>{if(!mot.length)return say("Écris d’abord un mot avec les lettres !");say(word(),null,"fr-FR",.75)};
+  $("#fmepel").onclick=()=>{if(!mot.length)return;say(mot.filter(c=>c!==" ").map(c=>c.toLowerCase()).join(", ")+"… "+word(),null,"fr-FR",.8)};
+  $("#fmdel").onclick=()=>{mot.pop();draw()};$("#fmclr").onclick=()=>{mot=[];draw()};
+  $("#fmmaj").onclick=e=>{maj=!maj;e.currentTarget.classList.toggle("on",maj);view.querySelectorAll(".fmk").forEach(b=>{if(b.dataset.l.length===1&&b.dataset.l!==" ")b.textContent=maj?b.dataset.l.toUpperCase():b.dataset.l});say(maj?"Les majuscules : les grandes lettres.":"Les minuscules : les petites lettres.")};
+  $("#fmsave").onclick=()=>{const w=word().trim();if(!w)return;if(!MESMOTS.includes(w)){MESMOTS.unshift(w);MESMOTS=MESMOTS.slice(0,40);try{localStorage.setItem("uy_mots",JSON.stringify(MESMOTS))}catch(e){}addStar()}mes();say("J’ai gardé ton mot : "+w)};
+  view.querySelectorAll(".fmmod").forEach(b=>b.onclick=()=>{const m=models[+b.dataset.i];defi=m[1];mot=[];$("#fmdefi").innerHTML=`<p class="q" style="text-align:center"><span class="em" style="font-size:48px">${m[0]}</span> Écris : <b>${esc(m[1])}</b></p>`;draw();window.scrollTo({top:0,behavior:"smooth"});say("Écris le mot "+m[1]+". "+m[1].split("").join(", "),null,"fr-FR",.8)});
+  say("Fabrique des mots ! Touche les lettres pour écrire papa, maman, ou ton prénom. Puis touche le bouton pour lire ton mot.");
+}
 function fabrique(){
   title("Je fabrique des syllabes");let c=null,v=null;
   const CS=["b","c","d","f","l","m","n","p","r","s","t","v"],VS=["a","e","i","o","u","é"];
-  view.innerHTML=`<h1>🏗️ Je fabrique des syllabes</h1><p class="lead">Choisis une consonne (bleue) puis une voyelle (rouge) : la syllabe apparaît et se lit !</p>
+  view.innerHTML=`<h1>🏗️ Je fabrique des syllabes</h1><button class="btn" id="tomots" style="margin:0 0 12px">✏️ Maintenant, je fabrique des mots !</button><p class="lead">Choisis une consonne (bleue) puis une voyelle (rouge) : la syllabe apparaît et se lit !</p>
   <div class="panel"><div class="fabres"><span id="fc" class="fbox" style="color:#1c7ed6">?</span><span class="fplus">+</span><span id="fv" class="fbox" style="color:#e03131">?</span><span class="fplus">=</span><span id="fs" class="fbox big2">?</span></div>
   <p style="font-weight:800;margin:14px 0 6px">Les consonnes</p><div class="row">${CS.map(x=>`<button class="ltile cons" data-c="${x}">${x}</button>`).join("")}</div>
   <p style="font-weight:800;margin:14px 0 6px">Les voyelles</p><div class="row">${VS.map(x=>`<button class="ltile voy" data-v="${x}">${x}</button>`).join("")}</div></div>`;
-  say("Choisis une consonne bleue, puis une voyelle rouge.");
+  say("Choisis une consonne bleue, puis une voyelle rouge.");$("#tomots").onclick=()=>go(fabriqueMots);
   const upd=()=>{$("#fc").textContent=c||"?";$("#fv").textContent=v||"?";if(c&&v){const s=(c==="c"&&"eéi".includes(v)?"k":c)+v;const show=c+v;$("#fs").textContent=show;say(c+", "+(v==="é"?"é":v)+"… "+(c==="c"&&"eéi".includes(v)?"ké":show),null,"fr-FR",.7);addStar()}else $("#fs").textContent="?"};
   view.querySelectorAll(".cons").forEach(b=>b.onclick=()=>{c=b.dataset.c;v=null;say(c,null,"fr-FR",.7);upd()});
   view.querySelectorAll(".voy").forEach(b=>b.onclick=()=>{v=b.dataset.v;if(!c)say(v,null,"fr-FR",.7);upd()});
