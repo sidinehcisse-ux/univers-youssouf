@@ -1,0 +1,12 @@
+/* Garde l'appli sur la tablette pour qu'elle marche sans internet */
+const CACHE="univers-v8";
+const FILES=["./","./index.html","./data.js","./illus.js","./emo.js","./fonts/baloo-2-latin-500-normal.woff2","./fonts/baloo-2-latin-700-normal.woff2","./fonts/baloo-2-latin-800-normal.woff2","./fonts/noto-naskh-arabic-arabic-600-normal.woff2","./manifest.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener("fetch",e=>{
+  if(e.request.method!=="GET")return;
+  e.respondWith(caches.match(e.request).then(hit=>{
+    const net=fetch(e.request).then(r=>{if(r&&(r.ok||r.type==="opaque")){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp))}return r}).catch(()=>hit);
+    return hit||net;
+  }));
+});
