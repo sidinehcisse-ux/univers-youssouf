@@ -312,6 +312,7 @@ h1,h2{text-shadow:0 2px 14px rgba(0,0,0,.25)}
 @media(max-width:560px){.hero{grid-template-columns:1fr;text-align:center}.hero .hicon{order:-1;margin:0 auto}}
 .P0{background:linear-gradient(135deg,#ff7a59,#ff3d77)}.P1{background:linear-gradient(135deg,#3f8cff,#6a3dff)}.P2{background:linear-gradient(135deg,#00b37e,#00869e)}.P3{background:linear-gradient(135deg,#ffa62b,#ff6b2b)}.P4{background:linear-gradient(135deg,#a05cff,#ff5cc8)}.P5{background:linear-gradient(135deg,#1fb5ff,#2d6bff)}.P6{background:linear-gradient(135deg,#f9c80e,#f86624)}.P7{background:linear-gradient(135deg,#7b5cff,#2d2a8c)}
 /* accueil */
+body.noglobe #glb,body.noglobe #toglobe,body.noglobe #toglb,body.noglobe #eglobe{display:none!important}
 .homehero{position:relative;border-radius:40px;overflow:hidden;margin-bottom:22px;box-shadow:0 30px 70px rgba(5,15,50,.5);background:linear-gradient(180deg,#1b2d7a,#4b3cc4 55%,#ff8fb1)}
 .homehero svg.scene{display:block;width:100%;height:auto}
 .homehero .txt{position:absolute;left:clamp(18px,4vw,44px);top:clamp(16px,4vw,40px);color:#fff;max-width:58%}
@@ -608,6 +609,7 @@ function getPass(){try{return new Set(JSON.parse(localStorage.getItem("uy_pass")
 function savePass(s){try{localStorage.setItem("uy_pass",JSON.stringify([...s]))}catch(e){}}
 
 function globe(){
+  if(window.AndroidApp||window.AndroidTTS){GL_GOTO=null;monde();return}
   title("Le globe terrestre");
   view.innerHTML=`<div class="glwrap" id="glw"><canvas id="glg"></canvas><canvas id="glc" aria-label="Globe terrestre en 3D"></canvas>
    <div class="glsearch"><span class="em">🔍</span><input id="gls" type="search" placeholder="Cherche un pays, une mer, un fleuve…" autocomplete="off"><div id="glr" class="glres"></div></div>
@@ -1797,6 +1799,7 @@ function bestVoice(lang){const p=lang.slice(0,2).toLowerCase();const list=voices
   const chosen=vpref[p]&&list.find(v=>v.name===vpref[p]);if(chosen)return chosen;
   return list.sort((a,b)=>vscore(b)-vscore(a)+((b.lang||"").toLowerCase().startsWith(lang.toLowerCase())?1:0)-((a.lang||"").toLowerCase().startsWith(lang.toLowerCase())?1:0))[0]}
 const NATIVE=!!window.AndroidTTS;
+if(window.AndroidApp||NATIVE){try{document.body.classList.add("noglobe")}catch(e){}}
 /* ===== Voix Azure (très humaines) : la clé est gardée seulement sur cet appareil (localStorage uy_azure) ===== */
 const AZ=(()=>{let cfg={};try{cfg=JSON.parse(localStorage.getItem("uy_azure")||"{}")}catch(e){}
   const VO={fr:cfg.voice||"fr-FR-EloiseNeural",en:"en-US-AnaNeural",ar:"ar-SA-ZariyahNeural",es:"es-ES-ElviraNeural",de:"de-DE-GiselaNeural",it:"it-IT-PierinaNeural",pt:"pt-PT-RaquelNeural",zh:"zh-CN-XiaoyouNeural",ja:"ja-JP-AoiNeural",ru:"ru-RU-SvetlanaNeural"};
@@ -1922,7 +1925,7 @@ const SECTIONS=[
  {e:"👩‍🍳",n:"L’atelier de cuisine",k:"creer",s:"Crêpes, pizza, bissap…",c:"c4",go:()=>go(cuisine)},
  {e:"🎮",n:"Les jeux",k:"jouer",s:"19 jeux : labyrinthe, morpion, pêche…",c:"c1",go:()=>go(jeux)},
  {e:"🎥",n:"Le cinéma des découvertes",k:"regarder",s:"40 vraies vidéos pour apprendre",c:"c7",go:()=>go(videos)},
- {e:"🌐",n:"Le globe 3D",k:"decouvrir",s:"Voyage sur la vraie Terre !",c:"c6",go:()=>go(globe)},
+ ...((window.AndroidApp||window.AndroidTTS)?[]:[{e:"🌐",n:"Le globe 3D",k:"decouvrir",s:"Voyage sur la vraie Terre !",c:"c6",go:()=>go(globe)}]),
  {e:"🛰️",n:"Explorer jusqu’aux rues",k:"decouvrir",s:"Villes, maisons, monuments",c:"c3",go:()=>go(explorer)},
  {e:"🌍",n:"Le tour du monde",k:"decouvrir",s:"Tous les pays, drapeaux, monuments",c:"c5",go:()=>go(monde)},
  {e:"🇫🇷",n:"La France",k:"decouvrir",s:"Symboles, régions, villes",c:"c4",go:()=>go(france)},
