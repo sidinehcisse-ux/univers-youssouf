@@ -3341,7 +3341,7 @@ function reglages(){
   <ol style="font-size:17px;line-height:1.5"><li>Touche le bouton ci-dessous, puis choisis <b>L’univers de Youssouf</b> comme « Appli d’écran d’accueil ».</li><li>Active aussi le mode enfant (🔓 → Activer) : l’appli est épinglée et on ne peut plus changer d’appli.</li><li>Pour retrouver l’ancien écran d’accueil : déverrouille avec la multiplication, reviens ici et rechoisis l’ancien accueil (par exemple « Pixel Launcher » ou « Lenovo »).</li></ol>
   <button class="btn" id="hs">📱 Choisir l’écran d’accueil</button>`:""}
   <h2 style="color:var(--ink)">✨ Les voix Azure (très humaines)</h2><p>Colle ici la clé de ton service « Speech » Azure (formule gratuite F0). Elle reste seulement sur cet appareil. Les phrases déjà dites sont gardées : elles marchent ensuite sans internet.</p>
-  <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Clé</b><input id="azk" type="password" autocomplete="off" placeholder="Clé 1 du service Speech" value="${esc(AZ.cfg().key||"")}" style="flex:1;min-width:220px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"></div>
+  <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Clé</b><input id="azk" type="password" autocomplete="off" placeholder="Clé 1 du service Speech" value="${esc(AZ.cfg().key||"")}" style="flex:1;min-width:220px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"><button class="btn alt" id="azp" style="font-size:16px;padding:8px 14px">📋 Coller</button></div>
   <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Région</b><input id="azr" placeholder="ex. francecentral" value="${esc(AZ.cfg().region||"francecentral")}" style="width:200px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2">
    <b style="width:60px">Voix</b><select id="azv" class="vsel">${Object.entries(AZ.voices).map(([k,n])=>`<option value="${k}" ${(AZ.cfg().voice||"fr-FR-EloiseNeural")===k?"selected":""}>${n}</option>`).join("")}</select></div>
   <div class="row" style="margin:6px 0 16px;flex-wrap:wrap;gap:8px"><button class="btn" id="azs">💾 Enregistrer et tester</button><button class="btn alt" id="azx">🗑️ Retirer la clé</button><span id="azm" style="font-weight:800"></span></div>
@@ -3357,6 +3357,7 @@ function reglages(){
   $("#azs").onclick=async()=>{const c={key:$("#azk").value.trim(),region:$("#azr").value.trim().toLowerCase().replace(/\s+/g,""),voice:$("#azv").value};AZ.set(c);$("#azm").textContent="⏳ Test…";
     const b=c.key?await AZ.test("Bonjour Youssouf ! C’est ta nouvelle voix. Tu m’entends bien ?","fr-FR",.9,1.05):null;
     if(b){$("#azm").textContent="✅ La voix Azure marche !";say("Bonjour Youssouf ! C’est ta nouvelle voix. Tu m’entends bien ?")}else $("#azm").textContent="❌ Ça ne marche pas : vérifie la clé et la région."};
+  $("#azp").onclick=async()=>{try{const t=(await navigator.clipboard.readText()||"").trim();if(t){$("#azk").value=t;$("#azm").textContent="✅ Clé collée. Clique sur « Enregistrer et tester »."}else $("#azm").textContent="Le presse-papiers est vide : recopie la CLÉ 1 dans Azure."}catch(e){$("#azm").textContent="Collage refusé : fais un clic droit dans la case puis « Coller »."}};
   $("#azx").onclick=()=>{AZ.set({});$("#azk").value="";$("#azm").textContent="Clé retirée : la voix de l’appareil reprend."};
   $("#mv").oninput=()=>{try{localStorage.setItem("uy_musvol",$("#mv").value)}catch(e){}};
   if($("#hs"))$("#hs").onclick=()=>{try{AndroidApp.homeSettings()}catch(e){}};
@@ -3383,7 +3384,7 @@ $("#bLock").onclick=()=>{if(!locked){
  } else askParent()};
 document.addEventListener("fullscreenchange",()=>{if(locked&&!document.fullscreenElement){say("Oups ! Je reviens.");}});
 document.addEventListener("keydown",e=>{if(locked&&(e.key==="Escape"||e.key==="F11")){e.preventDefault()}});
-document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("contextmenu",e=>{const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;e.preventDefault()});
 window.__androidBack=()=>{if(mod.classList.contains("on")){if(!locked)mod.classList.remove("on");return}if(document.querySelector(".diapo")){document.querySelector(".diapo .dclose").click();return}$("#bBack").click()};
 /* ---------- appli installable (hors ligne) ---------- */
 try{if(!NATIVE&&"serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
