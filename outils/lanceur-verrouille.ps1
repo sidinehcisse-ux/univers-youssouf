@@ -215,7 +215,8 @@ function Show-Parent([bool]$standalone) {
 
 if ($Parent) { if (Ask-Code) { Show-Parent $true | Out-Null }; exit }
 
-# ---------- Mise à jour automatique depuis GitHub (si internet) ----------
+# ---------- Mise à jour automatique depuis GitHub (au lancement, puis à chaque pause) ----------
+function Update-App {
 try {
   Write-Log "Recherche de mise à jour"
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -238,6 +239,18 @@ try {
     Write-Log ("Mise à jour version " + $remote.v + " : " + $(if ($ok) { "terminée" } else { "incomplète" }))
   }
 } catch { Write-Log ("Mise à jour impossible : " + $_) }
+  # Le gardien se met aussi à jour lui-même (pris en compte au prochain lancement)
+  try {
+    $ng = Invoke-WebRequest -Uri ("https://raw.githubusercontent.com/sidinehcisse-ux/univers-youssouf/main/outils/lanceur-verrouille.ps1?t=" + [DateTime]::Now.Ticks) -UseBasicParsing -TimeoutSec 30
+    $txt = [Text.Encoding]::UTF8.GetString($ng.RawContentStream.ToArray())
+    if ($txt.Length -gt 20000 -and $txt.Contains("ReleaseMutex") -and $me -and (Test-Path $me)) {
+      $old = [IO.File]::ReadAllText($me)
+      if ($old.TrimStart([char]0xFEFF) -ne $txt.TrimStart([char]0xFEFF)) { [IO.File]::WriteAllText($me, $txt.TrimStart([char]0xFEFF), (New-Object Text.UTF8Encoding($true))); Write-Log "Gardien mis à jour (prochain lancement)" }
+    }
+  } catch {}
+}
+Update-App
+
 
 # ---------- Blocage du clavier ----------
 Add-Type -ReferencedAssemblies System.Windows.Forms -TypeDefinition @"
@@ -385,6 +398,7 @@ $timer.Add_Tick({
       if ($old -eq "pause") { Speak "C'est reparti ! Bon retour dans ton univers." }
     } else {
       Stop-Edge; $badge.Hide(); Show-Lock $want
+      if ($want -eq "pause") { Update-App }
       switch ($want) { "fini" { Speak "C'est fini pour aujourd'hui. Bravo Youssouf, à demain !" } "pause" { Speak "C'est la pause ! Lève-toi, bouge et bois un verre d'eau." } "horaire" { Speak "Ce n'est pas l'heure de l'écran." } }
     }
   }
