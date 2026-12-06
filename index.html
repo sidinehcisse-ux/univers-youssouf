@@ -1796,10 +1796,40 @@ function vscore(v){const n=v.name||"";return (/natural|neural|online|premium|enh
 function bestVoice(lang){const p=lang.slice(0,2).toLowerCase();const list=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(p));
   const chosen=vpref[p]&&list.find(v=>v.name===vpref[p]);if(chosen)return chosen;
   return list.sort((a,b)=>vscore(b)-vscore(a)+((b.lang||"").toLowerCase().startsWith(lang.toLowerCase())?1:0)-((a.lang||"").toLowerCase().startsWith(lang.toLowerCase())?1:0))[0]}
-const NATIVE=!!window.AndroidTTS;const ncb={};let nid=0;
+const NATIVE=!!window.AndroidTTS;
+/* ===== Voix Azure (très humaines) : la clé est gardée seulement sur cet appareil (localStorage uy_azure) ===== */
+const AZ=(()=>{let cfg={};try{cfg=JSON.parse(localStorage.getItem("uy_azure")||"{}")}catch(e){}
+  const VO={fr:cfg.voice||"fr-FR-EloiseNeural",en:"en-US-AnaNeural",ar:"ar-SA-ZariyahNeural",es:"es-ES-ElviraNeural",de:"de-DE-GiselaNeural",it:"it-IT-PierinaNeural",pt:"pt-PT-RaquelNeural",zh:"zh-CN-XiaoyouNeural",ja:"ja-JP-AoiNeural",ru:"ru-RU-SvetlanaNeural"};
+  let db=null,tok=0,fails=0;
+  const odb=()=>db?Promise.resolve(db):new Promise(r=>{try{const q=indexedDB.open("univers_tts",1);q.onupgradeneeded=()=>q.result.createObjectStore("a");q.onsuccess=()=>r(db=q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+  const get=k=>odb().then(d=>d?new Promise(r=>{try{const g=d.transaction("a").objectStore("a").get(k);g.onsuccess=()=>r(g.result||null);g.onerror=()=>r(null)}catch(e){r(null)}}):null);
+  const put=(k,b)=>odb().then(d=>{try{d&&d.transaction("a","readwrite").objectStore("a").put(b,k)}catch(e){}});
+  const xml=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  async function fetchAudio(t,lang,rate,pitch){const p=lang.slice(0,2).toLowerCase(),v=VO[p];if(!v)return null;
+    const r=Math.round((rate-1)*100),pi=Math.round((pitch-1)*50),k=v+"|"+r+"|"+pi+"|"+t;let b=await get(k);if(b)return b;
+    if(!navigator.onLine)return null;
+    const ssml=`<speak version="1.0" xml:lang="${v.slice(0,5)}"><voice name="${v}"><prosody rate="${r>=0?"+":""}${r}%" pitch="${pi>=0?"+":""}${pi}%">${xml(t)}</prosody></voice></speak>`;
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
+    try{const res=await fetch(`https://${cfg.region}.tts.speech.microsoft.com/cognitiveservices/v1`,{method:"POST",signal:ctl.signal,headers:{"Ocp-Apim-Subscription-Key":cfg.key,"Content-Type":"application/ssml+xml","X-Microsoft-OutputFormat":"audio-24khz-48kbitrate-mono-mp3"},body:ssml});
+      clearTimeout(to);if(!res.ok){fails++;return null}b=await res.blob();if(b.size>200)put(k,b);fails=0;return b}catch(e){clearTimeout(to);fails++;return null}}
+  return{
+    on:()=>!!(cfg.key&&cfg.region&&cfg.off!==true&&fails<5),
+    cfg:()=>cfg,set(c){cfg=c;fails=0;try{localStorage.setItem("uy_azure",JSON.stringify(c))}catch(e){}},
+    cancel(){tok++},
+    voices:{"fr-FR-EloiseNeural":"Éloïse (voix d’enfant)","fr-FR-DeniseNeural":"Denise (douce)","fr-FR-VivienneMultilingualNeural":"Vivienne (conteuse)","fr-FR-HenriNeural":"Henri (homme)","fr-FR-RemyMultilingualNeural":"Rémy (homme)","fr-FR-CoralieNeural":"Coralie","fr-FR-JosephineNeural":"Joséphine"},
+    test:fetchAudio,
+    async speak(t,cb,lang,rate,pitch,fallback){const my=++tok;const b=await fetchAudio(String(t),lang,rate,pitch);
+      if(my!==tok)return;if(!b){fallback();return}
+      stopAudio();try{const a=new Audio(URL.createObjectURL(b));curAudio=a;let done=false;const f=()=>{if(!done){done=true;URL.revokeObjectURL(a.src);if(cb)cb()}};
+        a.onended=f;a.onerror=()=>{if(!done){done=true;fallback()}};const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{if(!done){done=true;fallback()}})}catch(e){fallback()}}
+  }})();
+const ncb={};let nid=0;
 window.__ttsDone=id=>{try{MUS.free()}catch(e){};const f=ncb[id];delete ncb[id];if(f)f()};
 function say(t,cb,lang="fr-FR",rate=.88,pitch){
   try{MUS.duck(String(t).length)}catch(e){}
+  if(sound&&AZ.on()&&String(t).trim()){try{if(NATIVE)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){};AZ.speak(t,cb,lang,rate*(vpref.rate||1),pitch||vpref.pitch||1.05,()=>sayLocal(t,cb,lang,rate,pitch));return}
+  sayLocal(t,cb,lang,rate,pitch)}
+function sayLocal(t,cb,lang="fr-FR",rate=.88,pitch){
   if(NATIVE&&sound){try{stopAudio();const id="u"+(++nid);if(cb){let done=false;const f=()=>{if(!done){done=true;cb()}};ncb[id]=f;setTimeout(f,t.length*110+5000)}
     AndroidTTS.speak(id,String(t),lang,rate*(vpref.rate||1),pitch||vpref.pitch||1.05,vpref[lang.slice(0,2)]||"");}catch(e){if(cb)setTimeout(cb,3000)}return}
   if(!sound||!("speechSynthesis" in window)){if(cb)setTimeout(cb,Math.max(3500,t.length*70));return}
@@ -1844,7 +1874,7 @@ const MUS=(()=>{
 })();
 $("#bMus").onclick=e=>{e.stopPropagation();MUS.toggle()};
 
-function hush(){try{if(NATIVE)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){};stopAudio();document.querySelectorAll("iframe.plf").forEach(f=>{try{const w=f.contentWindow;w.hush&&w.hush();if(!NATIVE)w.speechSynthesis.cancel()}catch(e){}})}
+function hush(){try{AZ.cancel()}catch(e){};try{if(NATIVE)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){};stopAudio();document.querySelectorAll("iframe.plf").forEach(f=>{try{const w=f.contentWindow;w.hush&&w.hush();if(!NATIVE)w.speechSynthesis.cancel()}catch(e){}})}
 $("#bSnd").textContent=sound?"🔊":"🔇";
 $("#bSnd").onclick=()=>{sound=!sound;$("#bSnd").textContent=sound?"🔊":"🔇";try{localStorage.setItem("uy_snd",sound?"1":"0")}catch(e){};if(!sound)hush();else say("J’ai retrouvé ma voix !")};
 /* ---------- fête ---------- */
@@ -2735,7 +2765,7 @@ function lune(){
 }
 
 /* ================= PETITE LUNE : HISTOIRES DU SOIR ================= */
-window.__plSay=(t,cb,r,pi)=>say(t,cb,"fr-FR",r||.85,pi||1.05);window.__plHush=()=>hush();
+window.__plAz=()=>AZ.on();window.__plSay=(t,cb,r,pi)=>say(t,cb,"fr-FR",r||.85,pi||1.05);window.__plHush=()=>hush();
 function contes(){
   title("Petite Lune");document.body.classList.add("plmode");
   view.innerHTML=`<div class="plwrap"><iframe class="plf" src="petitelune/index.html" title="Les 1000 histoires de Petite Lune" allow="autoplay"></iframe></div>
@@ -3310,6 +3340,11 @@ function reglages(){
   <p>${(()=>{try{return AndroidApp.isHome()}catch(e){return false}})()?"✅ L’univers de Youssouf est l’écran d’accueil de la tablette : le bouton Accueil (le rond) ramène toujours ici.":"Fais de L’univers de Youssouf l’écran d’accueil : le bouton Accueil (le rond) ramènera toujours ici, et Youssouf ne verra plus les autres applis."}</p>
   <ol style="font-size:17px;line-height:1.5"><li>Touche le bouton ci-dessous, puis choisis <b>L’univers de Youssouf</b> comme « Appli d’écran d’accueil ».</li><li>Active aussi le mode enfant (🔓 → Activer) : l’appli est épinglée et on ne peut plus changer d’appli.</li><li>Pour retrouver l’ancien écran d’accueil : déverrouille avec la multiplication, reviens ici et rechoisis l’ancien accueil (par exemple « Pixel Launcher » ou « Lenovo »).</li></ol>
   <button class="btn" id="hs">📱 Choisir l’écran d’accueil</button>`:""}
+  <h2 style="color:var(--ink)">✨ Les voix Azure (très humaines)</h2><p>Colle ici la clé de ton service « Speech » Azure (formule gratuite F0). Elle reste seulement sur cet appareil. Les phrases déjà dites sont gardées : elles marchent ensuite sans internet.</p>
+  <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Clé</b><input id="azk" type="password" autocomplete="off" placeholder="Clé 1 du service Speech" value="${esc(AZ.cfg().key||"")}" style="flex:1;min-width:220px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"></div>
+  <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Région</b><input id="azr" placeholder="ex. francecentral" value="${esc(AZ.cfg().region||"francecentral")}" style="width:200px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2">
+   <b style="width:60px">Voix</b><select id="azv" class="vsel">${Object.entries(AZ.voices).map(([k,n])=>`<option value="${k}" ${(AZ.cfg().voice||"fr-FR-EloiseNeural")===k?"selected":""}>${n}</option>`).join("")}</select></div>
+  <div class="row" style="margin:6px 0 16px;flex-wrap:wrap;gap:8px"><button class="btn" id="azs">💾 Enregistrer et tester</button><button class="btn alt" id="azx">🗑️ Retirer la clé</button><span id="azm" style="font-weight:800"></span></div>
   <h2 style="color:var(--ink)">🎵 La musique d’ambiance</h2><p>Les chansons de Youssouf jouent tout doucement. Elles baissent toutes seules quand le narrateur parle, et s’arrêtent pendant les vidéos. Le bouton 🎵 en haut les coupe ou les remet.</p>
   <div class="row" style="margin:8px 0"><b style="width:90px">Volume</b><input type="range" id="mv" min="0" max="0.5" step="0.02" value="${(()=>{const x=parseFloat(localStorage.getItem("uy_musvol"));return x>=0?x:.16})()}" style="width:220px;accent-color:#2a6fd6"></div>
   <h2 style="color:var(--ink)">🎙️ Ta propre voix</h2><p>Aucun appareil ne sait bien prononcer le wolof et le soninké, et l’arabe n’est pas toujours juste. Active le mode enregistrement, puis va dans une leçon et <b>touche un mot</b> pour enregistrer ta prononciation. L’appli jouera ta voix à la place de la voix de l’appareil.</p>
@@ -3319,6 +3354,10 @@ function reglages(){
   view.querySelectorAll(".vt").forEach(b=>b.onclick=()=>say(T[b.dataset.p],null,b.dataset.p==="fr"?"fr-FR":b.dataset.p==="ar"?"ar-SA":"en-GB"));
   const sv=()=>{vpref.rate=+$("#vr").value;vpref.pitch=+$("#vp").value;try{localStorage.setItem("uy_voice",JSON.stringify(vpref))}catch(e){}};
   $("#vr").onchange=()=>{sv();say("Voici ma nouvelle vitesse.")};$("#vp").onchange=()=>{sv();say("Voici ma nouvelle voix.")};
+  $("#azs").onclick=async()=>{const c={key:$("#azk").value.trim(),region:$("#azr").value.trim().toLowerCase().replace(/\s+/g,""),voice:$("#azv").value};AZ.set(c);$("#azm").textContent="⏳ Test…";
+    const b=c.key?await AZ.test("Bonjour Youssouf ! C’est ta nouvelle voix. Tu m’entends bien ?","fr-FR",.9,1.05):null;
+    if(b){$("#azm").textContent="✅ La voix Azure marche !";say("Bonjour Youssouf ! C’est ta nouvelle voix. Tu m’entends bien ?")}else $("#azm").textContent="❌ Ça ne marche pas : vérifie la clé et la région."};
+  $("#azx").onclick=()=>{AZ.set({});$("#azk").value="";$("#azm").textContent="Clé retirée : la voix de l’appareil reprend."};
   $("#mv").oninput=()=>{try{localStorage.setItem("uy_musvol",$("#mv").value)}catch(e){}};
   if($("#hs"))$("#hs").onclick=()=>{try{AndroidApp.homeSettings()}catch(e){}};
   $("#rm").onclick=()=>{recMode=!recMode;document.body.classList.toggle("recm",recMode);reglages();if(recMode)say("Mode enregistrement activé. Va dans une leçon et touche un mot.")};

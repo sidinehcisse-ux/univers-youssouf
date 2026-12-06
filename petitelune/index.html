@@ -3,7 +3,7 @@
 <head>
 <script>
 /* Dans L'univers de Youssouf (tablette Android) : la voix passe par le narrateur de l'appli */
-(function(){var P;try{P=window.parent}catch(e){return}if(!P||P===window||!P.__plSay||!P.AndroidTTS)return;
+(function(){var P;try{P=window.parent}catch(e){return}if(!P||P===window||!P.__plSay||!(P.AndroidTTS||(P.__plAz&&P.__plAz())))return;
  function U(t){this.text=t;this.rate=1;this.pitch=1;this.lang="fr-FR";this.voice=null;this.onend=null;this.onstart=null;this.onerror=null;this.onboundary=null}
  U.prototype.addEventListener=function(n,f){this["on"+n]=f};
  window.SpeechSynthesisUtterance=U;var q=[],sp=false;

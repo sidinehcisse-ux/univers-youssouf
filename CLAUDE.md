@@ -29,6 +29,7 @@ Changer aussi `CACHE` dans sw.js (univers-vNN) pour la version web.
 - Ousmane est le 4e copain de classe (PERSOS.ousmane), aussi au parc.
 - Soninké : SONINKE / SONINKE_THEMES dans data.js, d’après le LLACAN-CNRS, l’ASAWAN et Soninkara. Ne pas changer l’orthographe d’un mot existant sans raison : les voix enregistrées par la famille sont rangées par mot.
 - La maison de Youssouf en 3D (deux étages, jardin potager, balcon ; chaque pièce mène à une partie de l’appli) est entre /*MAISON-START*/ et /*MAISON-END*/ (copie outils/maison-source.js). three-lite.js (three 0.187) exporte aussi BoxGeometry, PlaneGeometry, CylinderGeometry, CanvasTexture, Raycaster, Vector2, HemisphereLight, Fog.
+- Voix Azure : AZ (clé, région et voix dans localStorage uy_azure, réglées dans Réglages parents ; jamais de clé dans le dépôt). say() passe par AZ si une clé est là, sinon sayLocal() (voix de l’appareil). Les audios sont gardés dans IndexedDB univers_tts.
 - planetes/*.jpg : textures Solar System Scope (CC BY 4.0), affichées en 3D par planet3D().
 - geolib.js (d3-geo + topojson), globe-data.js (frontières, noms FR), three-lite.js (three.js), globe/*.jpg (images NASA Blue Marble).
 - La navigation se fait avec go(fonction, argument). La voix se fait avec say(texte, callback, "fr-FR", vitesse). Les étoiles se donnent avec addStar().
