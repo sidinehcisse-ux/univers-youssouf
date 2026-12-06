@@ -40,3 +40,5 @@ Changer aussi `CACHE` dans sw.js (univers-vNN) pour la version web.
 - Garder les données des enfants (localStorage uy_*, IndexedDB univers_photos) : ne jamais changer leur format sans migration.
 - Tester avec Playwright (node --check sur le script, puis capture d'écran) avant de pousser.
 - Ne rien casser du verrouillage (lockOn, AndroidApp) ni des voix enregistrées par le parent.
+- Wolof : WOLOF / WOLOF_THEMES dans data.js (29 thèmes ; les nouveaux thèmes s’ajoutent À LA FIN, car les corrections des parents sont rangées par numéro de thème uy_lang_wo_tN). Alphabet et lecture d’après le manuel CI « Njàng » (CC BY 4.0 IGO).
+- Sur Android (AndroidApp/AndroidTTS) le globe 3D est retiré (trop lent) : globe() renvoie vers monde().
