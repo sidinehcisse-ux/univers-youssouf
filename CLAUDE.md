@@ -42,3 +42,4 @@ Changer aussi `CACHE` dans sw.js (univers-vNN) pour la version web.
 - Ne rien casser du verrouillage (lockOn, AndroidApp) ni des voix enregistrées par le parent.
 - Wolof : WOLOF / WOLOF_THEMES dans data.js (29 thèmes ; les nouveaux thèmes s’ajoutent À LA FIN, car les corrections des parents sont rangées par numéro de thème uy_lang_wo_tN). Alphabet et lecture d’après le manuel CI « Njàng » (CC BY 4.0 IGO).
 - Sur Android (AndroidApp/AndroidTTS) le globe 3D est retiré (trop lent) : globe() renvoie vers monde().
+- Langue de l’appli : UIL (uy_uilang fr/wo/sk, traductions des parents uy_uitr_wo / uy_uitr_sk « français = traduction »), remplace les textes affichés via un MutationObserver ; .noTr pour exclure.

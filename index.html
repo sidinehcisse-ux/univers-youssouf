@@ -3343,6 +3343,11 @@ function reglages(){
   <p>${(()=>{try{return AndroidApp.isHome()}catch(e){return false}})()?"✅ L’univers de Youssouf est l’écran d’accueil de la tablette : le bouton Accueil (le rond) ramène toujours ici.":"Fais de L’univers de Youssouf l’écran d’accueil : le bouton Accueil (le rond) ramènera toujours ici, et Youssouf ne verra plus les autres applis."}</p>
   <ol style="font-size:17px;line-height:1.5"><li>Touche le bouton ci-dessous, puis choisis <b>L’univers de Youssouf</b> comme « Appli d’écran d’accueil ».</li><li>Active aussi le mode enfant (🔓 → Activer) : l’appli est épinglée et on ne peut plus changer d’appli.</li><li>Pour retrouver l’ancien écran d’accueil : déverrouille avec la multiplication, reviens ici et rechoisis l’ancien accueil (par exemple « Pixel Launcher » ou « Lenovo »).</li></ol>
   <button class="btn" id="hs">📱 Choisir l’écran d’accueil</button>`:""}
+  <h2 style="color:var(--ink)">🌐 La langue de l’appli</h2><p>Les boutons et les titres principaux s’affichent dans cette langue. La voix lit toujours avec l’accent de l’appareil : tes enregistrements la remplaceront.</p>
+  <div class="row noTr" style="margin:6px 0;flex-wrap:wrap;gap:8px"><select id="uil" style="font-size:17px;padding:8px;border-radius:10px"><option value="fr">Français</option><option value="wo">Wolof</option><option value="sk">Soninké</option></select></div>
+  <p class="noTr" style="margin:8px 0 4px">Tes traductions (une par ligne : <b>texte français = traduction</b>), pour corriger ou compléter :</p>
+  <textarea id="uitr" class="noTr" rows="5" style="width:100%;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2" placeholder="Jouer = Fo"></textarea>
+  <div class="row noTr" style="margin:6px 0 16px;gap:8px"><button class="btn" id="uis">💾 Enregistrer la langue</button><span id="uim" style="font-weight:800"></span></div>
   <h2 style="color:var(--ink)">✨ Les voix Azure (très humaines)</h2><p>Colle ici la clé de ton service « Speech » Azure (formule gratuite F0). Elle reste seulement sur cet appareil. Les phrases déjà dites sont gardées : elles marchent ensuite sans internet.</p>
   <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Clé</b><input id="azk" type="password" autocomplete="off" placeholder="Clé 1 du service Speech" value="${esc(AZ.cfg().key||"")}" style="flex:1;min-width:220px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"><button class="btn alt" id="azp" style="font-size:16px;padding:8px 14px">📋 Coller</button></div>
   <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Région</b><input id="azr" placeholder="ex. francecentral" value="${esc(AZ.cfg().region||"francecentral")}" style="width:200px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2">
@@ -3365,6 +3370,8 @@ function reglages(){
   azFile().then(k=>{if(k&&k!==(AZ.cfg().key||""))azUse(k)});
   $("#azp").onclick=async()=>{const f=await azFile();if(f){azUse(f);return}
     try{const t=(await navigator.clipboard.readText()||"").trim();if(t){azUse(t)}else $("#azm").textContent="Le presse-papiers est vide : recopie la CLÉ 1 dans Azure."}catch(e){$("#azm").textContent="Collage refusé : copie la CLÉ 1 dans Azure puis double-clique « Coller la clé Azure » sur le bureau."}};
+  {const L0=UIL.lang();$("#uil").value=L0;const ld=()=>{const l=$("#uil").value;let v="";try{v=localStorage.getItem("uy_uitr_"+l)||""}catch(e){}if(!v&&UIL.D[l])v=Object.entries(UIL.D[l]).map(([a,b])=>a+" = "+b).join("\n");$("#uitr").value=l==="fr"?"":v};ld();$("#uil").onchange=ld;
+   $("#uis").onclick=()=>{const l=$("#uil").value;try{if(l!=="fr")localStorage.setItem("uy_uitr_"+l,$("#uitr").value)}catch(e){}UIL.set(l);$("#uim").textContent="✅ C’est enregistré. Retour à l’accueil pour voir.";if(l==="fr")setTimeout(()=>location.reload(),800);else UIL.run()}}
   $("#azx").onclick=()=>{AZ.set({});$("#azk").value="";$("#azm").textContent="Clé retirée : la voix de l’appareil reprend."};
   $("#mv").oninput=()=>{try{localStorage.setItem("uy_musvol",$("#mv").value)}catch(e){}};
   if($("#hs"))$("#hs").onclick=()=>{try{AndroidApp.homeSettings()}catch(e){}};
@@ -3393,6 +3400,27 @@ document.addEventListener("fullscreenchange",()=>{if(locked&&!document.fullscree
 document.addEventListener("keydown",e=>{if(locked&&(e.key==="Escape"||e.key==="F11")){e.preventDefault()}});
 document.addEventListener("contextmenu",e=>{const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;e.preventDefault()});
 window.__androidBack=()=>{if(mod.classList.contains("on")){if(!locked)mod.classList.remove("on");return}if(document.querySelector(".diapo")){document.querySelector(".diapo .dclose").click();return}$("#bBack").click()};
+
+/* ---------- langue de l'appli (français, wolof, soninké) : remplace les textes affichés ; les parents peuvent compléter ---------- */
+const UIL=(()=>{
+ const D={wo:{"Accueil":"Kër gi","Jouer":"Fo","Apprendre":"Jàng","Vidéos":"Widewo","Créer":"Sos","Tout":"Lépp","Découvrir":"Gis lu bees","Regarder et écouter":"Xool ak déglu",
+  "Où veux-tu partir à l’aventure aujourd’hui ?":"Fan nga bëgg dem tey ?","Continuer":"Wéyal","⭐ À la une":"⭐ Tànneef yi","✨ Le savais-tu ?":"✨ Ndax xam nga ?","À la une":"Tànneef yi","Le savais-tu ?":"Ndax xam nga ?",
+  "La maison de Youssouf":"Kër Youssouf","Mon école":"Sama ekool","Le parc des copains":"Pàrku xarit yi","L’atelier de cuisine":"Waañ wi","Les jeux":"Po yi","Le cinéma des découvertes":"Sinemaa xam-xam",
+  "Le tour du monde":"Wëndéelu àddina","Les langues":"Làkk yi","Apprendre à lire":"Njàng","Les animaux":"Mala yi","L’espace":"Asamaan","Mon corps":"Sama yaram","Les aliments":"Ñam yi","Les maths":"Lim yi",
+  "Atelier dessin":"Nataal","Chercher":"Seet","Les quiz":"Laaj yi","Les sciences":"Xam-xam yi","Dessins animés":"Nataal yuy yëngu","La Lune":"Weer wi","L’histoire du monde":"Taariixu àddina","La France":"Faraas","L’Europe":"Erop",
+  "Bonjour":"Naka suba si","Bon après-midi":"Naka bëccëg bi","Bonsoir":"Naka ngoon si"},
+  sk:{"Bonjour":"Salaamu aleykum","Bon après-midi":"Salaamu aleykum","Bonsoir":"Salaamu aleykum"}};
+ const lang=()=>{try{return localStorage.getItem("uy_uilang")||"fr"}catch(e){return "fr"}};
+ const custom=l=>{const o={};try{(localStorage.getItem("uy_uitr_"+l)||"").split("\n").forEach(x=>{const i=x.indexOf("=");if(i>0){const a=x.slice(0,i).trim(),b=x.slice(i+1).trim();if(a&&b)o[a]=b}})}catch(e){}return o};
+ let dict=null;const load=()=>{const l=lang();dict=l==="fr"?null:Object.assign({},D[l]||{},custom(l))};load();
+ const GR=["Bonjour","Bon après-midi","Bonsoir"];
+ const tr=t=>{const k=t.trim();if(!k)return null;if(dict[k])return t.replace(k,dict[k]);for(const g of GR)if(k.startsWith(g+" ")&&dict[g])return t.replace(g,dict[g]);return null};
+ const walk=root=>{if(!dict||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;return p&&/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.nodeName)||p.closest&&p.closest(".noTr")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});const L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(n=>{const r=tr(n.nodeValue);if(r!=null&&r!==n.nodeValue)n.nodeValue=r})};
+ let pend=false;const run=()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;walk(document.body)})};
+ try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ setTimeout(run,50);
+ return {lang,load,run,D,set(l){try{localStorage.setItem("uy_uilang",l)}catch(e){}load()}};
+})();
 /* ---------- appli installable (hors ligne) ---------- */
 try{if(!NATIVE&&"serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 /* ---------- départ ---------- */
