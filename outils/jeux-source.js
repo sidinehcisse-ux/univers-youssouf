@@ -11,8 +11,15 @@ const JEUX=[
  {e:"🗺️",n:"La chasse au trésor",s:"Une grande aventure autour du monde",c:"c6",go:()=>go(tresor)},
  {e:"🌑",n:"Le jeu des ombres",s:"À qui est cette ombre ?",c:"c2",go:()=>go(ombres)},
  {e:"🔍",n:"Trouve l’intrus",s:"Lequel n’est pas pareil ?",c:"c4",go:()=>go(intrus)},
- {e:"🐭",n:"Le labyrinthe",s:"Aide la souris",c:"c7",go:()=>go(labyrinthe,0)},
- {e:"🎵",n:"Le jeu de Simon",s:"Répète les couleurs",c:"c5",go:()=>go(simon)}
+ {e:"🐭",n:"Le labyrinthe",s:"10 niveaux à réfléchir",c:"c7",go:()=>go(labyrinthe,0)},
+ {e:"🎵",n:"Le jeu de Simon",s:"Répète les couleurs",c:"c5",go:()=>go(simon)},
+ {e:"♻️",n:"Le tri des déchets",s:"Chaque déchet dans la bonne poubelle",c:"c2",go:()=>go(triDechets)},
+ {e:"🛒",n:"La marchande",s:"Paie avec les bonnes pièces",c:"c6",go:()=>go(marchande)},
+ {e:"🔊",n:"Qui fait ce bruit ?",s:"Meuh, cocorico, coin coin…",c:"c1",go:()=>go(crisAnimaux)},
+ {e:"📏",n:"Du plus petit au plus grand",s:"Range dans l’ordre",c:"c8",go:()=>go(petitGrand)},
+ {e:"🎣",n:"La pêche aux nombres",s:"Attrape le bon numéro",c:"c3",go:()=>go(pecheNombres)},
+ {e:"👕",n:"Habille-toi selon la météo",s:"Soleil, pluie ou neige ?",c:"c4",go:()=>go(habille)},
+ {e:"❌",n:"Le morpion",s:"Aligne trois croix",c:"c7",go:()=>go(morpion)}
 ];
 function jeux(){
   title("Les jeux");

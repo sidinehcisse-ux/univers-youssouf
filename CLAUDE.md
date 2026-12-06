@@ -22,6 +22,12 @@ Changer aussi `CACHE` dans sw.js (univers-vNN) pour la version web.
 - Emojis : svgOf() renvoie une <img> (URL blob mise en cache) au lieu d'un gros SVG en ligne : c'est ce qui rend l'appli fluide. Ne pas revenir aux SVG en ligne.
 - Accueil : catégories (champ k de SECTIONS : jouer, apprendre, decouvrir, creer, regarder), cartes « À la une », bouton « Continuer » (uy_last), barre de navigation #dock (cachée sur les écrans plein écran via body.nodock dans heroize()).
 - Version PC : pc/ n'est pas dans ce dépôt. Le lanceur PC « Gardien de Youssouf » (contrôle parental : temps par jour, horaires, pauses, historique, code parent) est dans outils/lanceur-verrouille.ps1.
+- Mon corps (anatomie : dehors, dedans, jeu « montre-moi ») est entre /*CORPS-START*/ et /*CORPS-END*/ (copie dans outils/corps-source.js).
+- Jeux en plus (tri des déchets, marchande, cris d’animaux, petit→grand, pêche aux nombres, météo, morpion) entre /*JEUX2-START*/ et /*JEUX2-END*/ (copie outils/jeux2-source.js). Le labyrinthe a 10 niveaux (LABLV, progression uy_labniv).
+- L’atelier de cuisine : 50 recettes dans recettes.js (RECETTES) avec des gestes animés (wash, add, cut, mix, whisk, pour, knead, spread, shape, oven, pan, boil, mixer, cold, wait) ; PLATS = vraies photos de plats (France, Sénégal, Mauritanie), Wikimedia Commons. Recettes faites : uy_cuisine.
+- Petite Lune : l’appli complète « Les 1000 histoires de Petite Lune » est dans petitelune/ (index.html + audio/*.mp3 en voix humaine), ouverte dans une iframe par contes(). Sur Android, sa voix passe par window.__plSay (le narrateur de l’appli). Les anciennes histoires de l’univers sont dans contesUnivers().
+- Ousmane est le 4e copain de classe (PERSOS.ousmane), aussi au parc.
+- Soninké : SONINKE / SONINKE_THEMES dans data.js, d’après le LLACAN-CNRS, l’ASAWAN et Soninkara. Ne pas changer l’orthographe d’un mot existant sans raison : les voix enregistrées par la famille sont rangées par mot.
 - planetes/*.jpg : textures Solar System Scope (CC BY 4.0), affichées en 3D par planet3D().
 - geolib.js (d3-geo + topojson), globe-data.js (frontières, noms FR), three-lite.js (three.js), globe/*.jpg (images NASA Blue Marble).
 - La navigation se fait avec go(fonction, argument). La voix se fait avec say(texte, callback, "fr-FR", vitesse). Les étoiles se donnent avec addStar().

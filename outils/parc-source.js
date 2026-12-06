@@ -1,6 +1,6 @@
 /*PARC-START*/
-/* ===== Le parc des copains : Youssouf, Tibile Sara et Kassim jouent au parc ===== */
-const PARC={who:"youssouf",busy:false,home:{youssouf:[500,505],sara:[568,505],kassim:[636,505]},pos:{},raf:0};
+/* ===== Le parc des copains : Youssouf, Tibile Sara, Kassim et Ousmane jouent au parc ===== */
+const PARC={who:"youssouf",busy:false,home:{youssouf:[470,505],sara:[530,505],kassim:[590,505],ousmane:[650,505]},pos:{},raf:0};
 function parcSay(k,t,cb){const p=PERSOS[k]||{};say(t,cb,"fr-FR",.95,p.pitch||1.3)}
 function parc(){
   title("Le parc des copains");
@@ -8,7 +8,7 @@ function parc(){
   const duck=(i,x,y,s)=>`<g class="pduck" data-i="${i}" transform="translate(${x},${y}) scale(${s})"><g class="pdb"><ellipse cx="0" cy="0" rx="26" ry="15" fill="${i===2?"#8b5a2b":"#ffd23f"}"/><path d="M-26,-4 Q-36,-14 -30,4Z" fill="${i===2?"#6b4220":"#f2b705"}"/><circle cx="18" cy="-16" r="12" fill="${i===2?"#2f7d3a":"#ffd23f"}"/><circle cx="22" cy="-19" r="2.6" fill="#222"/><path d="M28,-16 L40,-13 L28,-10Z" fill="#ff8c1a"/><path d="M-10,-4 Q4,-14 12,-2" fill="none" stroke="${i===2?"#6b4220":"#f2b705"}" stroke-width="3"/></g></g>`;
   const bird=(i,y,d,c)=>`<g class="pbird" data-i="${i}" style="--d:${d}s;--y:${y}px"><g class="pbw"><ellipse cx="0" cy="0" rx="13" ry="9" fill="${c}"/><circle cx="11" cy="-6" r="7" fill="${c}"/><circle cx="13" cy="-7" r="1.6" fill="#222"/><path d="M17,-6 L24,-4 L17,-2Z" fill="#ff9f1a"/><path class="pwing" d="M-4,-2 Q-10,-20 6,-8Z" fill="#fff" opacity=".85"/></g></g>`;
   const kid=k=>`<g class="pkid" id="pk_${k}" transform="translate(${P.home[k][0]},${P.home[k][1]})">${persoSVG(k).replace("<svg ",`<svg x="-35" y="-99" width="70" height="99" `)}</g>`;
-  view.innerHTML=`<div class="pchoose">${["youssouf","sara","kassim"].map(k=>`<button class="pch ${k===P.who?"on":""}" data-k="${k}">${persoSVG(k)}<b>${PERSOS[k].court}</b></button>`).join("")}</div>
+  view.innerHTML=`<div class="pchoose">${["youssouf","sara","kassim","ousmane"].map(k=>`<button class="pch ${k===P.who?"on":""}" data-k="${k}">${persoSVG(k)}<b>${PERSOS[k].court}</b></button>`).join("")}</div>
   <p class="lead" style="text-align:center">Choisis un enfant, puis touche un jeu du parc !</p>
   <div class="pwrap"><svg id="parc" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet">
    <defs><linearGradient id="psky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec6ff"/><stop offset="1" stop-color="#d4f1ff"/></linearGradient>
@@ -45,12 +45,12 @@ function parc(){
    <g id="pducks">${duck(0,760,535,1)}${duck(1,840,555,.8)}${duck(2,900,530,1)}${duck(3,720,560,.6)}${duck(4,950,555,.6)}</g>
    <g id="pbread"></g>
    <g id="pbirds">${bird(0,120,16,"#ff6f61")}${bird(1,170,22,"#ffd23f")}${bird(2,95,28,"#5b8def")}</g>
-   ${["youssouf","sara","kassim"].map(kid).join("")}
+   ${["youssouf","sara","kassim","ousmane"].map(kid).join("")}
   </svg></div>
   <div class="vbar"><button class="btn" id="pq1">🦆 Compte les canards</button><button class="btn" id="pq2">🎨 Les couleurs du parc</button><button class="btn" id="pq3">🍞 Nourris les canards</button></div>
   <div id="pquiz"></div>`;
   const svg=$("#parc");
-  view.querySelectorAll(".pch").forEach(b=>b.onclick=()=>{P.who=b.dataset.k;view.querySelectorAll(".pch").forEach(x=>x.classList.toggle("on",x===b));parcSay(P.who,{youssouf:"C’est moi, Youssouf ! On va jouer !",sara:"Coucou, c’est Sara ! Viens jouer avec moi !",kassim:"Salut, c’est Kassim ! Allez, au parc !"}[P.who])});
+  view.querySelectorAll(".pch").forEach(b=>b.onclick=()=>{P.who=b.dataset.k;view.querySelectorAll(".pch").forEach(x=>x.classList.toggle("on",x===b));parcSay(P.who,{youssouf:"C’est moi, Youssouf ! On va jouer !",sara:"Coucou, c’est Sara ! Viens jouer avec moi !",kassim:"Salut, c’est Kassim ! Allez, au parc !",ousmane:"C’est Ousmane ! On fait la course jusqu’au toboggan ?"}[P.who])});
   svg.querySelectorAll(".pk").forEach(g=>g.onclick=e=>{e.stopPropagation();parcAct(g.dataset.a,e)});
   svg.querySelectorAll(".pduck").forEach(g=>g.onclick=e=>{e.stopPropagation();const b=g.querySelector(".pdb");b.classList.remove("pjump");void b.getBBox();b.classList.add("pjump");say(g.dataset.i==="2"?"Coin coin ! Je suis le canard colvert, j’ai la tête verte !":["Coin coin !","Coin coin, bonjour !","Coin ! Tu as du pain ?","Coin coin coin !"][rnd(0,3)])});
   svg.querySelectorAll(".pbird").forEach(g=>g.onclick=e=>{e.stopPropagation();g.classList.add("pfast");setTimeout(()=>g.classList.remove("pfast"),2500);say(["Cui cui ! Les oiseaux chantent le matin.","Cui cui ! Les oiseaux construisent leur nid dans les arbres.","Cui cui ! Les oiseaux ont des plumes et un bec."][g.dataset.i])});

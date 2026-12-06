@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>
+/* Dans L'univers de Youssouf (tablette Android) : la voix passe par le narrateur de l'appli */
+(function(){var P;try{P=window.parent}catch(e){return}if(!P||P===window||!P.__plSay||!P.AndroidTTS)return;
+ function U(t){this.text=t;this.rate=1;this.pitch=1;this.lang="fr-FR";this.voice=null;this.onend=null;this.onstart=null;this.onerror=null;this.onboundary=null}
+ U.prototype.addEventListener=function(n,f){this["on"+n]=f};
+ window.SpeechSynthesisUtterance=U;var q=[],sp=false;
+ function nx(){if(!q.length){sp=false;return}var u=q.shift();sp=true;try{u.onstart&&u.onstart({})}catch(e){}P.__plSay(u.text,function(){try{u.onend&&u.onend({})}catch(e){}nx()},u.rate||1,u.pitch||1)}
+ window.speechSynthesis={speak:function(u){q.push(u);if(!sp)nx()},cancel:function(){q=[];sp=false;try{P.__plHush()}catch(e){}},getVoices:function(){return[]},pause:function(){},resume:function(){},get speaking(){return sp},get pending(){return q.length>0},onvoiceschanged:null,addEventListener:function(){}};
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120f2e">
+<title>Les 1000 histoires de Petite Lune</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,500..800,100;1,9..144,500..700,100&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap">
+<style>
+/* Mise en page : une colonne téléphone — ciel étoilé animé, en-tête, « Histoire du soir », thèmes, grille de couvertures ; fiche livre en plein écran. */
+:root{
+  --bg:#120f2e; --bg2:#1c1745; --card:rgba(255,255,255,.07); --line:rgba(255,255,255,.12);
+  --fg:#fff8ec; --mut:#c9c2e8; --dim:#8f87bf; --gold:#ffd27a; --pink:#ff9ec7; --mint:#8ff0d2;
+  --t:"Fredoka",ui-rounded,"Nunito",system-ui,sans-serif; --s:"Fraunces",Georgia,serif; --b:"Nunito",ui-rounded,system-ui,sans-serif;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(130% 80% at 50% -10%,#3a2f86 0%,#1c1745 40%,#120f2e 75%) fixed;color:var(--fg);font-family:var(--b);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body.warm{filter:sepia(.35) saturate(.9) brightness(.92)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:14px}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25;transform:scale(.6)}}
+.sky .shoot{width:120px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,transparent);transform:rotate(-20deg);animation:shoot 9s linear infinite;opacity:0}
+@keyframes shoot{0%,88%{opacity:0;transform:translate(0,0) rotate(-20deg)}90%{opacity:1}100%{opacity:0;transform:translate(-320px,120px) rotate(-20deg)}}
+.app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 40px)}
+.top{display:flex;align-items:center;gap:12px}
+.moon{width:52px;height:52px;flex:0 0 auto;filter:drop-shadow(0 0 18px rgba(255,210,122,.55));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px) rotate(-4deg)}}
+.top h1{margin:0;font-family:var(--s);font-variation-settings:'SOFT' 100;font-weight:700;font-size:30px;line-height:1.05;letter-spacing:-.01em}
+.top p{margin:2px 0 0;color:var(--mut);font-size:14px;font-weight:600}
+.top .sp{flex:1}
+.rb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);flex:0 0 auto;font-size:20px}
+.rb svg{width:22px;height:22px}
+.rb.on{background:rgba(255,210,122,.2);border-color:rgba(255,210,122,.55);color:var(--gold)}
+/* Hero */
+.hero{margin-top:20px;border-radius:30px;padding:16px;background:linear-gradient(150deg,rgba(255,158,199,.18),rgba(143,240,210,.1) 60%,rgba(255,255,255,.04));border:1px solid var(--line);display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.hero .cov{border-radius:20px;overflow:hidden;aspect-ratio:3/4;box-shadow:0 12px 30px rgba(0,0,0,.4);transition:transform .4s}
+.hero .eb{font-family:var(--t);font-weight:600;font-size:13px;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}
+.hero h2{margin:4px 0 6px;font-family:var(--s);font-variation-settings:'SOFT' 100;font-size:23px;line-height:1.12;font-weight:700;letter-spacing:-.01em}
+.hero p{margin:0 0 12px;color:var(--mut);font-size:14px;line-height:1.4}
+.hero .row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;border-radius:999px;font-family:var(--t);font-weight:600;font-size:16px;background:var(--gold);color:#2a1d00;box-shadow:0 8px 22px rgba(255,210,122,.3)}
+.btn.soft{background:rgba(255,255,255,.1);color:var(--fg);border:1px solid var(--line);box-shadow:none}
+.btn svg{width:20px;height:20px}
+.press{transition:transform .15s}
+.press:active{transform:scale(.95)}
+.spin .cov{animation:wob .6s ease}
+@keyframes wob{30%{transform:rotate(-6deg) scale(.95)}60%{transform:rotate(5deg) scale(1.03)}}
+/* Themes */
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 12px}
+.sh h3{margin:0;font-family:var(--s);font-variation-settings:'SOFT' 100;font-size:22px;font-weight:700}
+.sh small{color:var(--dim);font-weight:700}
+.themes{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:2px 18px 8px;scrollbar-width:none}
+.themes::-webkit-scrollbar{display:none}
+.th{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;width:82px;padding:12px 6px;border-radius:22px;background:var(--card);border:1.5px solid var(--line);font-weight:800;font-size:12.5px;line-height:1.15;text-align:center}
+.th .e{font-size:30px;line-height:1}
+.th.act{background:var(--fg);color:#241c55;border-color:var(--fg)}
+.seg{display:flex;gap:6px;margin:14px 0 4px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.seg button{flex:1;height:38px;border-radius:999px;font-weight:800;font-size:13.5px;color:var(--mut)}
+.seg button.act{background:rgba(255,255,255,.16);color:var(--fg)}
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.book{text-align:left;display:flex;flex-direction:column;gap:8px;animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.book .cov{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:3/4;box-shadow:0 14px 30px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12)}
+.book .cov .badge{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(18,15,46,.6);backdrop-filter:blur(6px);font-size:15px}
+.book .cov .read{position:absolute;top:8px;left:8px;padding:3px 9px;border-radius:999px;background:rgba(143,240,210,.9);color:#063b2c;font-weight:800;font-size:11.5px}
+.book b{font-family:var(--t);font-weight:600;font-size:16.5px;line-height:1.15;padding:0 4px}
+.book small{color:var(--dim);font-weight:700;font-size:12.5px;padding:0 4px;margin-top:-4px}
+.cov svg{display:block;width:100%;height:100%}
+.empty{text-align:center;color:var(--mut);padding:30px 10px;font-weight:700}
+.empty .e{font-size:44px;display:block;margin-bottom:6px}
+.foot{margin-top:28px;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:13px;line-height:1.5}
+.foot b{color:var(--fg)}
+/* Detail */
+.ov{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;animation:up .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.ov-in{max-width:560px;margin:0 auto;padding-bottom:calc(var(--sb) + 110px)}
+.dhead{position:relative}
+.dhead .cov{aspect-ratio:4/3.4;overflow:hidden;border-radius:0 0 36px 36px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.dhead .cov svg{width:100%;height:100%}
+.dhead .bar{position:absolute;top:calc(var(--st) + 12px);left:14px;right:14px;display:flex;gap:10px}
+.dhead .bar .sp{flex:1}
+.dhead .rb{background:rgba(18,15,46,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(255,255,255,.2)}
+.dbody{padding:20px 22px 0}
+.dbody .eb{font-family:var(--t);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.dbody h2{margin:4px 0 10px;font-family:var(--t);font-size:32px;line-height:1.08;font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tag{padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:12.5px}
+.blk{margin-top:14px;padding:16px 18px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+.blk h4{margin:0 0 6px;font-family:var(--t);font-weight:600;font-size:17px;display:flex;align-items:center;gap:8px}
+.blk p{margin:0;font-size:17px;line-height:1.6}
+.blk ol{margin:4px 0 0;padding-left:22px;font-size:16.5px;line-height:1.55}
+.blk ol li{margin:4px 0}
+.blk.msg{background:linear-gradient(140deg,rgba(255,210,122,.16),rgba(255,158,199,.1));border-color:rgba(255,210,122,.35)}
+.spk{margin-left:auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.spk svg{width:18px;height:18px}
+.speaking{background:var(--gold)!important;color:#2a1d00!important;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.meta{display:flex;gap:10px;margin-top:14px}
+.meta div{flex:1;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center}
+.meta b{display:block;font-family:var(--t);font-size:20px}
+.meta small{color:var(--dim);font-weight:700;font-size:12px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:14px 16px calc(var(--sb) + 14px);background:linear-gradient(transparent,rgba(18,15,46,.95) 35%)}
+.dock-in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.dock .btn{flex:1;height:56px;font-size:17px}
+.dock .rb{width:56px;height:56px}
+.lab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;color:var(--mut);margin-top:10px}.lab b{color:var(--gold)}
+.rg{width:100%;margin:8px 0 2px;accent-color:#ffd27a;height:28px}
+.vlist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.vrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1.5px solid var(--line)}
+.vrow span:first-child{flex:1;min-width:0}.vrow b{display:block;font-size:15px}.vrow small{color:var(--dim);font-weight:700;font-size:12.5px}
+.vrow .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto}
+.vrow.act{border-color:var(--gold);background:rgba(255,210,122,.12)}.vrow.act .dot{background:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 0 4px #2a2366}
+.blk.papa{background:linear-gradient(140deg,rgba(143,240,210,.13),rgba(255,255,255,.04));border-color:rgba(143,240,210,.35)}
+.rd{position:fixed;inset:0;z-index:20;background:#120f2e;display:flex;flex-direction:column}
+.rd-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 12px) 14px 10px;max-width:560px;margin:0 auto}
+.rd-top .dots{flex:1;display:flex;justify-content:center;gap:6px}
+.rd-top .dots i{width:8px;height:8px;border-radius:8px;background:rgba(255,255,255,.35);transition:.35s}
+.rd-top .dots i.on{width:26px;background:var(--gold)}
+.rd .rb{background:rgba(18,15,46,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-color:rgba(255,255,255,.2)}
+.pages{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pages::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;height:100%;overflow-y:auto;position:relative}
+.pg-in{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.art{position:relative;overflow:hidden}
+.art svg{display:block;width:100%;height:100%}
+.pg.cv .art{position:absolute;inset:0}
+.pg.cv .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,15,46,.15) 0%,transparent 35%,rgba(18,15,46,.2) 55%,rgba(18,15,46,.95) 100%)}
+.pg.cv .ttl{position:relative;z-index:2;margin-top:auto;padding:0 26px calc(var(--sb) + 110px)}
+.coll{font-family:var(--t);font-weight:600;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.ttl h2{font-family:var(--s);font-variation-settings:'SOFT' 100,'WONK' 1;font-weight:800;font-size:clamp(38px,11vw,54px);line-height:1;letter-spacing:-.02em;margin:8px 0 14px;text-shadow:0 6px 30px rgba(0,0,0,.4);text-wrap:balance}
+.ttl .tags{margin:0}
+.hint{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-weight:800;color:var(--mut);font-size:14px;animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+.band{height:40vh;max-height:340px;border-radius:0 0 40px 40px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.txt{padding:26px 26px calc(var(--sb) + 120px)}
+.kick{font-family:var(--t);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.story{font-family:var(--s);font-variation-settings:'SOFT' 100;font-weight:500;font-size:clamp(21px,5.6vw,25px);line-height:1.55;margin:0;color:#fff8ec;text-wrap:pretty}
+.story::first-letter{float:left;font-size:3.3em;line-height:.82;margin:.06em .1em 0 0;font-weight:800;color:var(--gold)}
+.quote{margin:auto 0;padding:40px 30px calc(var(--sb) + 120px);text-align:center}
+.quote .big{font-size:76px;line-height:1;display:block;margin-bottom:10px}
+.quote p{font-family:var(--s);font-style:italic;font-variation-settings:'SOFT' 100;font-weight:600;font-size:clamp(26px,7vw,34px);line-height:1.3;margin:0;text-wrap:balance}
+.qs{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.qcard{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:24px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.qcard .n{width:38px;height:38px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-family:var(--s);font-weight:800;font-size:20px;color:#2a1d00}
+.qcard p{margin:4px 0 0;font-size:18.5px;line-height:1.45;font-weight:700}
+.end{margin:auto 0;text-align:center;padding:30px 26px calc(var(--sb) + 120px)}
+.end .moonb{width:120px;height:120px;margin:0 auto 18px;filter:drop-shadow(0 0 30px rgba(255,210,122,.6));animation:float 6s ease-in-out infinite}
+.end h3{font-family:var(--s);font-variation-settings:'SOFT' 100;font-weight:800;font-size:40px;margin:0 0 6px}
+.end p{color:var(--mut);margin:0 0 22px;font-size:16px}
+.end .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.end .full{display:block;margin-top:22px;color:var(--mut);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.rd-bot{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(var(--sb) + 16px);background:linear-gradient(transparent,rgba(18,15,46,.92) 40%)}
+.rd-bot-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.rd-bot .nav{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid var(--line)}
+.rd-bot .nav svg{width:24px;height:24px}
+.rd-bot .nav[disabled]{opacity:.3}
+.rd-bot .play{flex:1;height:58px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:#2a1d00;font-family:var(--t);font-weight:600;font-size:17px;box-shadow:0 10px 26px rgba(255,210,122,.35)}
+.rd-bot .play svg{width:22px;height:22px}
+.rd-bot .play.speaking{animation:none;background:#fff}
+.book .cov .full{position:absolute;bottom:56px;right:8px;padding:3px 9px;border-radius:999px;background:rgba(255,210,122,.95);color:#2a1d00;font-weight:800;font-size:11px}
+.prop{animation:bob 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 96px);transform:translate(-50%,20px);z-index:40;background:var(--fg);color:#241c55;font-weight:800;padding:11px 18px;border-radius:999px;opacity:0;transition:.35s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4);white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hum{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hum .tag{cursor:pointer;background:rgba(255,255,255,.16);font-size:13.5px;padding:8px 13px}
+.hum .tag.on{background:rgba(143,240,210,.9);color:#063b2c;border-color:transparent}
+.cpm{position:fixed;inset:0;z-index:50;background:rgba(10,8,30,.85);display:flex;align-items:center;justify-content:center;padding:20px}
+.cpm>div{width:100%;max-width:520px;background:#1c1745;border:1px solid var(--line);border-radius:22px;padding:16px}
+.cpm textarea{width:100%;height:50vh;border-radius:14px;background:#120f2e;color:var(--fg);border:1px solid var(--line);padding:12px;font:15px/1.5 var(--b)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+<main class="app" id="app"></main>
+<div id="ov" class="ov" hidden></div>
+<div class="toast" id="toast"></div>
+<script>
+/* Collection « Les Enfants de la Génétique » — Fondation Ipsen. Résumés et questions rédigés pour cette appli ; les livres complets s’ouvrent sur le site officiel. */
+const THEMES=[
+ ['tous','Tous','🌙'],['amitie','Amitié','🤝'],['famille','Famille','🏡'],['fratrie','Frères et sœurs','👫'],
+ ['ecole','École','🎒'],['difference','Être différent','🌈'],['courage','Courage','🦸'],['corps','Mon corps','💪'],['emotions','Émotions','💛']
+];
+const BOOKS=[
+ {id:'noah',t:'Noah, le petit panda',a:'🐼',scene:'bambou',c:['#3fbf8a','#1d6b52'],th:['difference','courage','corps','emotions'],
+  r:'Noah adore peindre tout ce qu’il voit. Mais peu à peu, ses yeux voient de moins en moins bien. Avec ses proches, il va découvrir d’autres façons de regarder le monde.',
+  m:'On peut continuer à créer et à aimer la vie, même quand notre corps change.',
+  q:['Si tu fermais les yeux, comment saurais-tu ce qu’il y a autour de toi ?','Qu’est-ce que tu aimes dessiner ?','Comment pourrais-tu aider un ami qui voit mal ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/noah-le-petit-panda-fr/'},
+ {id:'oliver',t:'Oliver, le petit raton laveur',a:'🦝',scene:'foret',c:['#8a7bff','#3b2f8f'],th:['famille','ecole','emotions','courage'],
+  r:'Le papa d’Oliver a une maladie qui rend ses gestes maladroits. À l’école, d’autres enfants se moquent. Oliver va apprendre à être fier de son papa.',
+  m:'On aime sa famille comme elle est, et se moquer fait du mal.',
+  q:['Que ressent Oliver quand on se moque de son papa ?','Qu’est-ce que tu aimes faire avec ton papa ?','Que peut-on dire à quelqu’un qui se moque ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/oliver-le-petit-raton-laveur-fr/'},
+ {id:'pauline',t:'La Super Famille de Pauline, la lapine',a:'🐰',scene:'prairie',c:['#ff9ec7','#c2477f'],th:['famille','fratrie','courage'],
+  r:'Pauline est malade depuis sa naissance. Dans la forêt, on raconte que sa famille est une famille de super-héros. Et c’est peut-être vrai : ensemble, ils sont plus forts que tout.',
+  m:'Quand on s’aime et qu’on reste unis, on est invincibles.',
+  q:['Quel super-pouvoir a ta famille ?','Comment la grande sœur aide-t-elle Pauline ?','Qu’est-ce qui te rend fort ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/la-super-famille-de-pauline-la-lapine-fr/'},
+ {id:'charlotte',t:'Charlotte, la petite marmotte',a:'🐹',scene:'nuit',c:['#5b7cff','#22307a'],th:['emotions','famille','corps'],
+  r:'La nuit, quand tout le terrier dort, Charlotte, elle, n’arrive pas à se calmer. Même les berceuses de Maman Marmotte n’y font rien, et les journées deviennent difficiles.',
+  m:'Chacun a son rythme, et avec de l’aide on trouve des solutions.',
+  q:['Qu’est-ce qui t’aide à t’endormir ?','Comment te sens-tu quand tu as trop d’énergie ?','Qui peut aider Charlotte ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/charlotte-la-petite-marmotte-fr/'},
+ {id:'hercule',t:'Hercule, le petit poisson bulle',a:'🐡',scene:'mer',c:['#3fc4ff','#1a5aa8'],th:['difference','amitie','emotions'],
+  r:'Hercule vit dans une bulle, loin des autres poissons qui gardent leurs distances. Il se sent bien seul… jusqu’à ce que l’amitié vienne frapper à sa bulle.',
+  m:'Aller vers celui qui est seul, c’est un très beau cadeau.',
+  q:['As-tu déjà été tout seul à l’école ?','Comment pourrais-tu inviter quelqu’un à jouer ?','Pourquoi les autres poissons ont-ils peur ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/hercule-le-petit-poisson-bulle-fr/'},
+ {id:'willi',t:'Willi, le petit grizzly',a:'🐻',scene:'montagne',c:['#ffb35c','#a34f1a'],th:['ecole','difference','courage','amitie'],
+  r:'Willi se prépare pour son premier jour d’école. Mais à cause de sa différence, des portes se ferment devant lui. Il va devoir être courageux pour trouver sa place.',
+  m:'L’école est faite pour tous les enfants, avec leurs différences.',
+  q:['Comment était ton premier jour d’école ?','Que ferais-tu si un nouveau arrivait dans ta classe ?','Qu’est-ce qui rend Willi courageux ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/willi-le-petit-grizzly-fr/'},
+ {id:'hugo',t:'Hugo et Chloé, les aînés sangliers',a:'🐗',scene:'foret',c:['#7fd36b','#2f6b2a'],th:['fratrie','famille','courage'],
+  r:'Hugo et Chloé ont deux petits frère et sœur qui voient et sentent moins bien que les autres. Un jour, ils doivent veiller sur eux… et rien ne se passe comme prévu !',
+  m:'Être grand frère ou grande sœur, c’est une belle aventure pleine d’amour.',
+  q:['Qu’est-ce qu’un grand frère ou une grande sœur fait pour les petits ?','Comment les aînés retrouvent-ils leur courage ?','Toi, comment aides-tu les plus petits ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/hugo-et-chloe-les-aines-sangliers-fr/'},
+ {id:'arnaud',t:'Arnaud, le petit moineau',a:'🐦',scene:'ciel',c:['#7ad7ff','#2c78b8'],th:['corps','courage','emotions','famille'],
+  r:'Arnaud est plein d’énergie. Un jour, il apprend qu’une maladie va lui faire perdre peu à peu ce qu’il a appris. Entouré de ceux qui l’aiment, il profite de chaque moment.',
+  m:'Chaque jour avec ceux qu’on aime est précieux.',
+  q:['Quel est ton moment préféré de la journée ?','Comment la famille d’Arnaud l’entoure-t-elle ?','Qu’est-ce qui te rend joyeux ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/arnaud-le-petit-moineau-fr/'},
+ {id:'milou',t:'Milou, le petit loup',a:'🐺',scene:'nuit',c:['#a78bff','#3c2a8a'],th:['difference','famille','amitie'],
+  r:'Grand-Mère Loup raconte à ses petits l’histoire de Milou, un louveteau qui avait du mal à parler et à comprendre certaines choses. Mais Milou avait un cœur immense.',
+  m:'On a tous des talents, même si on apprend autrement.',
+  q:['Qu’est-ce que Milou sait très bien faire ?','Comment comprendre quelqu’un qui parle peu ?','Quel est ton talent à toi ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/milou-le-petit-loup-fr/'},
+ {id:'sacha',t:'Sacha, le petit chat',a:'🐱',scene:'jardin',c:['#ffd27a','#c27a14'],th:['corps','amitie','ecole','courage'],
+  r:'Les jambes de Sacha deviennent de plus en plus faibles. Maintenant, il roule en fauteuil. Mais ça ne l’empêche pas de jouer et de rire avec ses copains !',
+  m:'Un fauteuil roulant n’empêche pas d’être un super copain de jeu.',
+  q:['À quels jeux pourrais-tu jouer avec Sacha ?','Qu’est-ce qu’un fauteuil roulant ?','Comment ses amis l’aident-ils ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/sacha-le-petit-chat-fr/'},
+ {id:'merlin',t:'Merlin, le petit félin',a:'🦁',scene:'savane',c:['#ffa94d','#b8461a'],th:['famille','difference','courage'],
+  r:'La maman de Merlin traverse la savane africaine pour comprendre pourquoi son petit est différent. Un long voyage, plein d’amour, pour trouver enfin des réponses.',
+  m:'Une maman et un papa ne lâchent jamais rien pour leur enfant.',
+  q:['Pourquoi la maman de Merlin fait-elle ce grand voyage ?','Quels animaux rencontre-t-elle ?','Que ferait ta famille pour toi ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/merlin-le-petit-felin-fr/'},
+ {id:'marie',t:'Marie, la toute petite souris',a:'🐭',scene:'prairie',c:['#ffb3d1','#b04a7c'],th:['difference','corps','ecole','courage'],
+  r:'Marie est beaucoup plus petite que les autres souris, et ça ne changera pas en grandissant. Petite par la taille, mais immense par le courage !',
+  m:'La taille ne dit rien de ce qu’on vaut ni de ce qu’on peut faire.',
+  q:['Qu’est-ce que Marie peut faire de spécial parce qu’elle est petite ?','Est-ce qu’on doit être grand pour être fort ?','Comment se sent-on quand on est différent ?'],
+  u:'https://www.fondation-ipsen.org/wp-content/uploads/2022/01/Les-Enfants-de-la-Ge%CC%81ne%CC%81tique_Marie_FRE_Final.pdf'},
+ {id:'coloriage',t:'Mon livre de coloriage',a:'🖍️',scene:'arc',c:['#ff8fab','#7b5cff'],th:['difference','amitie'],
+  r:'Bonus : un livre à colorier avec les héros de la collection, pour parler de diversité dès 3 ans. À imprimer et à colorier ensemble.',
+  m:'Toutes les couleurs rendent le monde plus beau, comme toutes les différences.',
+  q:['Quel héros veux-tu colorier en premier ?','De quelle couleur serait ton animal préféré ?','Lequel de ces héros aimerais-tu avoir comme ami ?'],
+  u:'https://www.fondation-ipsen.org/fr/book-lab/mon-livre-de-coloriage-fre/'},
+ {id:'sucrechoco',home:1,t:'Grand-Mère Sucre, Grand-Père Chocolat',a:'🍬',scene:'jardin',c:['#ffd6a0','#7a4a2a'],th:['famille','emotions'],cl:'Un livre de la maison · Gigi Bigot et Josse Goffin',
+  r:'Grand-Mère Sucre et Grand-Père Chocolat s’aiment, mais parfois ils se disputent et se lancent des mots froids et piquants. Chacun s’enferme dans sa maison et boude, pendant que la pluie tombe et fait fondre les bonbons. Le jour où ils se retrouvent enfin, ils sont si contents qu’ils s’embrassent toute la journée… et chacun garde un petit goût de l’autre !',
+  m:'Après une dispute, on peut toujours trouver des mots doux pour se réconcilier.',
+  u:'https://www.getepic.com/book/55237811/grand-mre-sucre-et-grand-pre-chocolat',
+  q:['Quels mots doux connais-tu ?','Que ressent-on quand on se dispute avec quelqu’un qu’on aime ?','Comment fais-tu pour te réconcilier ?']}
+];
+/* Histoires originales écrites pour Petite Lune */
+const STORIES=[
+{id:'tika',t:'Tika, la girafe au petit cou',a:'🦒',scene:'savane',c:['#ffb35c','#c2591a'],th:['difference','amitie','courage'],
+ m:'Ce qui nous rend différent peut devenir notre force.',
+ q:['Qu’est-ce que Tika sait faire que les autres ne savent pas faire ?','Toi, qu’est-ce qui te rend unique ?','Comment ses amis ont-ils changé d’avis ?'],
+ p:[
+ ['🌳☀️','Dans la grande savane dorée vivait une petite girafe qui s’appelait Tika. Elle avait de jolies taches couleur caramel, de longues jambes fines… et un cou tout petit, beaucoup plus court que celui des autres girafes.'],
+ ['🦒🦒','Chaque matin, les girafes du troupeau tendaient leur long cou vers le haut des acacias pour manger les feuilles les plus tendres. Tika, elle, avait beau s’étirer, s’étirer encore, elle n’arrivait jamais à les attraper.'],
+ ['🍃💧','« Hi hi ! Tika a un cou de zèbre ! » se moquaient les jeunes girafes. Tika baissait la tête. Elle partait manger seule les petites feuilles des buissons, tout en bas, et une grosse larme roulait sur sa joue.'],
+ ['🌙⭐','Le soir, Maman Girafe se penchait vers elle. « Mon trésor, tout le monde n’a pas besoin d’être pareil. Un jour, tu verras, ton petit cou te servira. » Tika ne la croyait pas vraiment, mais elle s’endormait blottie contre sa maman.'],
+ ['☀️🌾','Un jour, il fit très chaud. Le soleil tapait si fort que la rivière se mit à rétrécir. Bientôt, il ne resta plus qu’une petite mare d’eau fraîche, cachée sous les rochers, dans une grotte toute basse.'],
+ ['🪨💧','Les grandes girafes s’approchèrent. Mais l’entrée de la grotte était bien trop basse pour leur long cou ! Elles se penchaient, se cognaient la tête, écartaient les pattes… Impossible d’atteindre l’eau.'],
+ ['🦒✨','Alors Tika s’avança doucement. Elle plia un tout petit peu les genoux, et hop ! Sa tête passa sous le rocher sans aucun problème. Elle but une grande gorgée d’eau fraîche. « Elle est délicieuse ! » cria-t-elle.'],
+ ['🪣💧','Tika eut une idée. Elle remplit une grande feuille creuse avec de l’eau, la prit délicatement dans sa bouche et l’apporta à ses amies. Une feuille, puis deux, puis dix ! Elle fit des allers-retours toute la journée.'],
+ ['🦒💛','Les jeunes girafes la regardaient, un peu gênées. « Pardon, Tika, on s’est moquées de toi. Sans ton petit cou, on aurait eu très soif. » Tika sourit. « Ce n’est pas grave. Maintenant, on est une équipe. »'],
+ ['🌅🌳','Depuis ce jour, les grandes girafes attrapent les feuilles du haut pour Tika, et Tika va chercher l’eau cachée pour ses amies. Et le soir, sous les étoiles de la savane, tout le troupeau s’endort côte à côte, grands cous et petit cou, tous ensemble.']]},
+{id:'bilal',t:'Bilal, le petit éléphant qui entendait autrement',a:'🐘',scene:'savane',c:['#9b8cff','#4a3ab0'],th:['corps','ecole','amitie'],
+ m:'On peut tous se comprendre, il suffit de trouver la bonne façon.',
+ q:['Comment Bilal entend-il les autres ?','Que font ses amis pour bien lui parler ?','Connais-tu un geste pour dire bonjour sans parler ?'],
+ p:[
+ ['🌴☀️','Au bord du grand lac vivait Bilal, un petit éléphant gris aux oreilles immenses. C’était drôle : avec des oreilles aussi grandes, tout le monde pensait qu’il entendait tout. Pourtant, Bilal entendait très, très peu.'],
+ ['🐦🎵','Les chants des oiseaux, le clapotis de l’eau, les rires de ses copains… pour Bilal, tout cela était tout doux, comme très lointain. Parfois, il ne comprenait pas ce qu’on lui disait, et il se sentait perdu.'],
+ ['🐒❓','À l’école de la savane, Maître Babouin expliquait les leçons. Bilal fronçait les sourcils et regardait partout. « Bilal ! Tu n’écoutes pas ! » grondait le maître. Mais Bilal écoutait… il n’entendait pas, voilà tout.'],
+ ['🩺💛','Un jour, Maman Éléphant l’emmena voir le docteur Hibou. Le docteur l’examina gentiment et sourit : « Bilal a besoin de petits appareils pour mieux entendre. » Et il lui posa deux petits appareils colorés derrière les oreilles.'],
+ ['🎧✨','Quand le docteur les alluma, Bilal sursauta. Il entendait le vent dans les palmiers ! Le bruit de ses pas ! La voix de sa maman, si douce ! Il éclata de rire, et ses grandes oreilles se mirent à battre de joie.'],
+ ['🦓🦁','Le lendemain, à l’école, Zébulon le zèbre montra les appareils du doigt. « C’est quoi, ces trucs bizarres ? » Bilal eut un peu peur qu’on se moque. Il respira fort et répondit : « Ce sont mes oreilles magiques. Elles m’aident à entendre. »'],
+ ['🐒📋','Maître Babouin s’excusa. « Pardon Bilal, je ne savais pas. Dorénavant, je parlerai en te regardant, pour que tu voies aussi mes lèvres. » Et il installa Bilal au premier rang, juste devant lui.'],
+ ['🤲👋','Les copains de Bilal eurent une idée encore plus belle. Ils inventèrent des gestes secrets, rien que pour la classe : une main qui fait coucou pour « bonjour », deux mains sur le cœur pour « je t’aime bien », un pouce levé pour « bravo » !'],
+ ['🌊🐘','Un après-midi, pendant une partie de cache-cache près du lac, un orage arriva. Le tonnerre grondait si fort que personne n’entendait plus rien. Mais Bilal, lui, avait l’habitude de regarder. Avec les gestes secrets, il rassembla tous ses amis à l’abri.'],
+ ['🌙⭐','Ce soir-là, avant de dormir, Bilal enleva doucement ses appareils et les posa près de son lit. Dans le grand silence de la nuit, il fit le geste des deux mains sur le cœur pour sa maman. Et sa maman le lui fit aussi, en souriant.']]},
+{id:'lila',t:'Lila, la tortue sur roulettes',a:'🐢',scene:'jardin',c:['#7fd36b','#2f7a3a'],th:['corps','courage','amitie'],
+ m:'Avec un peu d’aide, on peut aller partout, à sa façon.',
+ q:['Pourquoi Lila a-t-elle des roulettes ?','À quel jeu Lila est-elle la plus forte ?','Comment pourrais-tu aider un copain qui ne peut pas courir ?'],
+ p:[
+ ['🌼🌷','Dans un joli jardin plein de fleurs vivait une petite tortue appelée Lila. Elle avait une carapace verte avec des dessins en forme d’étoiles, et un sourire qui faisait briller ses yeux.'],
+ ['🍓🐌','Lila avait un secret : ses deux pattes de derrière ne marchaient pas. Elles étaient là, toutes douces, mais elles ne bougeaient pas. Alors Lila avançait avec ses pattes de devant, très lentement, en tirant sa carapace.'],
+ ['🐇🐿️','Quand ses amis faisaient la course, Lila restait au bord du chemin. « Viens jouer ! » criait Lapinou. « Je ne peux pas aller assez vite », soupirait Lila. Et elle regardait les autres courir, le cœur un peu serré.'],
+ ['🔧🐭','Un matin, Papi Souris, le bricoleur du jardin, vint la voir avec une drôle de boîte. « J’ai fabriqué quelque chose pour toi. » Dans la boîte, il y avait une petite planche avec quatre roulettes rouges toutes neuves.'],
+ ['🛞✨','Papi Souris installa doucement Lila sur la planche, juste sous sa carapace. Lila poussa avec ses pattes de devant… et elle roula ! Une fois, deux fois, dix fois ! « Je roule ! Je roule ! » cria-t-elle de bonheur.'],
+ ['🐇💨','Lapinou n’en croyait pas ses yeux. « Lila, tu es rapide comme le vent ! » Sur l’allée bien lisse du jardin, Lila filait en riant, ses roulettes chantant « zzziiip » sur les petits cailloux.'],
+ ['🌱🪨','Mais parfois, il y avait des obstacles : une grosse racine, une marche, un caillou trop gros. Lila s’arrêtait. Alors ses amis arrivaient en courant : « On t’aide ! » Et à trois, ils soulevaient les roulettes, hop !'],
+ ['🏆🐌','Un jour, les animaux organisèrent la grande course du jardin. Lila hésita. « Et si je n’y arrivais pas ? » Lapinou lui prit la patte. « On ne court pas pour gagner. On court pour s’amuser ensemble ! »'],
+ ['🎉🐢','Au signal, tout le monde s’élança. Dans la descente, Lila prit de la vitesse, ses roulettes tournaient, tournaient ! Elle ne gagna pas la course, mais elle franchit la ligne en riant si fort que tout le jardin l’applaudit.'],
+ ['🌙🌸','Ce soir-là, Lila gara ses roulettes près de sa petite maison, sous une feuille de fraisier. Elle ferma les yeux en souriant. Dans son rêve, elle roulait sur un arc-en-ciel, avec tous ses amis qui couraient à côté d’elle.']]},
+{id:'pipo',t:'Pipo, le pingouin à lunettes',a:'🐧',scene:'neige',c:['#7ad7ff','#2c6fb8'],th:['corps','ecole','emotions'],
+ m:'Porter des lunettes, c’est voir le monde en grand.',
+ q:['Pourquoi Pipo se cognait-il partout ?','Qu’a-t-il découvert avec ses lunettes ?','Connais-tu quelqu’un qui porte des lunettes ?'],
+ p:[
+ ['❄️🧊','Sur la banquise blanche et brillante vivait un petit pingouin nommé Pipo. Il adorait glisser sur le ventre, plonger dans l’eau glacée et manger des petits poissons argentés.'],
+ ['🧊💥','Mais Pipo avait un souci : il se cognait partout ! Boum, contre un bloc de glace. Bam, contre son ami Pingou. Paf, contre Maman Pingouin. « Pipo, fais attention ! » lui disait-on sans arrêt.'],
+ ['🐟❓','Quand il pêchait, c’était pire encore. Les poissons ressemblaient à des petites taches floues. Pipo attrapait des algues, des cailloux, une fois même une vieille chaussette ! Et ses amis riaient.'],
+ ['🦭🔍','Un jour, Docteur Phoque lui fit lire des lettres sur un grand panneau de glace. « Hum hum… Pipo, tu vois les choses toutes floues. Tu as besoin de lunettes. » « Des lunettes ? » répéta Pipo, inquiet.'],
+ ['👓😟','Le lendemain, Pipo reçut de grosses lunettes rondes, bleues comme la mer. Il n’osait pas sortir. « Et si on se moque de moi ? Et si j’ai l’air bizarre ? » Il se cacha derrière un bloc de glace.'],
+ ['👓✨','Mais il avait tellement envie de voir… Alors il mit ses lunettes. Et là, ce fut magique ! Chaque flocon de neige avait une forme d’étoile. La mer brillait de mille couleurs. Il voyait même les plumes de son ami Pingou, une par une !'],
+ ['🐧🐧','« Ouah, Pipo, elles sont trop belles, tes lunettes ! » dit Pingou. « On dirait un explorateur ! » Les autres pingouins s’approchèrent. Personne ne se moqua. Au contraire, tout le monde voulait les regarder de plus près.'],
+ ['🌊🐟','Ce jour-là, à la pêche, Pipo vit enfin chaque poisson clairement. Il plongea, attrapa, remonta : un, deux, trois poissons ! Il en rapporta tellement qu’il put en offrir à toute sa famille.'],
+ ['🌫️🧭','Un soir de brouillard, les petits pingouins se perdirent sur la banquise. Grâce à ses lunettes, Pipo aperçut au loin la lumière de la maison. « Par ici, suivez-moi ! » Et il ramena tout le monde à bon port.'],
+ ['🌙❄️','Avant de dormir, Pipo plia soigneusement ses lunettes et les posa à côté de son nid. « Bonne nuit, mes lunettes magiques. Demain, on verra encore plein de belles choses ensemble. »']]},
+{id:'noor',t:'Noor, la chouette qui parlait avec ses ailes',a:'🦉',scene:'nuit',c:['#a78bff','#33238a'],th:['difference','amitie','ecole'],
+ m:'Il y a mille façons de parler : avec la voix, les mains… ou le cœur.',
+ q:['Comment Noor parle-t-elle à ses amis ?','Quel geste aimerais-tu apprendre ?','Pourquoi est-ce important d’attendre que quelqu’un finisse de s’exprimer ?'],
+ p:[
+ ['🌙🌲','Au creux d’un vieux chêne, dans la forêt endormie, vivait une petite chouette aux grands yeux dorés. Elle s’appelait Noor, ce qui veut dire « lumière ». Et c’est vrai qu’elle illuminait tout le monde.'],
+ ['🦉🤐','Mais Noor ne parlait pas. Les mots restaient coincés tout au fond de son bec. Elle essayait, elle essayait… mais aucun « hou-hou » ne voulait sortir. Alors elle restait silencieuse.'],
+ ['🦔🦊','À l’école de la nuit, les autres animaux répondaient aux questions en criant. Noor, elle, levait l’aile, mais personne ne la voyait. Elle avait tant de choses à dire, et personne ne les entendait.'],
+ ['📖🦉','Un soir, Grand-Père Hibou vint la voir avec un vieux livre. « Noor, tu ne parles pas avec ton bec ? Alors parle avec tes ailes. » Dans le livre, il y avait des dessins : des gestes pour dire chaque mot.'],
+ ['🪶✨','Noor apprit vite. Une aile qui tourne pour dire « merci ». Les deux ailes croisées pour dire « ami ». Une aile au-dessus des yeux pour dire « je cherche ». C’était comme une danse, et c’était sa façon à elle de parler.'],
+ ['🦊❓','Le lendemain, Noor fit le geste « ami » à Renardeau. Il pencha la tête. « Je ne comprends pas… » Noor lui montra le livre. Renardeau ouvrit de grands yeux. « Tu m’apprends ? »'],
+ ['🦔🐿️','Bientôt, toute la classe voulut apprendre les gestes de Noor. Hérisson, Écureuil, même la Maîtresse Blaireau ! Le soir, sous la lune, on voyait des pattes et des ailes danser partout dans la forêt.'],
+ ['🤫🌲','Une nuit, un grand chasseur traversa la forêt. Il ne fallait faire aucun bruit ! Les animaux étaient terrifiés. Mais Noor, sans un son, fit les gestes : « Cachez-vous. Suivez-moi. Doucement. »'],
+ ['🦉💛','Grâce à elle, tout le monde se mit à l’abri en silence. Quand le danger fut parti, Renardeau fit le geste « merci » à Noor, puis le geste « ami ». Et toute la forêt fit le même geste en même temps.'],
+ ['🌙⭐','Cette nuit-là, Noor rentra dans son nid le cœur tout chaud. Elle n’avait pas dit un seul mot, et pourtant, tout le monde l’avait comprise. Elle croisa ses ailes sur son cœur, et s’endormit, heureuse.']]},
+{id:'taro',t:'Taro, le hérisson qui voulait des câlins',a:'🦔',scene:'foret',c:['#ffa94d','#8a4a12'],th:['emotions','amitie','famille'],
+ m:'Il y a toujours une façon douce de montrer qu’on s’aime.',
+ q:['Pourquoi les autres avaient-ils peur de faire un câlin à Taro ?','Quelle idée ont-ils trouvée ?','Comment aimes-tu montrer à quelqu’un que tu l’aimes ?'],
+ p:[
+ ['🍂🍄','Sous un tas de feuilles d’automne vivait Taro, un petit hérisson tout rond. Il avait un museau qui remuait sans arrêt et des centaines de petits piquants sur le dos.'],
+ ['🐰🤗','Taro adorait les câlins plus que tout au monde. Mais dès qu’il s’approchait pour en faire un, ses amis reculaient. « Aïe ! Tu piques, Taro ! » Et ils partaient en se frottant les pattes.'],
+ ['😢🍂','Taro était triste. « Pourquoi je suis né avec des piquants ? Moi aussi, je veux faire des câlins ! » Il se roula en boule sous les feuilles, et il pleura tout doucement.'],
+ ['🐻💬','Maman Ourse, qui passait par là, l’entendit. Elle s’assit près de lui. « Tes piquants te protègent, petit Taro. Ils font partie de toi. Mais un câlin, ce n’est pas seulement serrer très fort. »'],
+ ['💭✨','Taro réfléchit toute la nuit. Comment faire un câlin sans piquer ? Il eut une idée, puis une autre, puis encore une autre ! Au matin, il courut retrouver ses amis, le museau frétillant.'],
+ ['🧣🐰','D’abord, il essaya avec une grande écharpe douce que Grand-Mère Taupe avait tricotée. Il la mit sur son dos, et serra Lapinette. « Oh ! Ça ne pique pas du tout ! » rit-elle. C’était un câlin écharpe !'],
+ ['👃💛','Ensuite, il inventa le câlin museau : on frotte doucement son nez contre le nez de l’autre. Le câlin des pattes : on se tient les mains en se regardant. Et le câlin des mots : « Je t’aime bien, tu sais. »'],
+ ['🐿️🦊','Tous les animaux de la forêt voulurent essayer les câlins de Taro. Écureuil préférait le câlin museau, Renard adorait le câlin des mots. Et Lapinette réclamait le câlin écharpe tous les matins.'],
+ ['🌧️🍎','Un jour de pluie, Petit Mulot avait froid et faim. Taro se roula en boule, piqua une pomme rouge avec ses piquants, et la lui apporta. « Tes piquants, ce sont des super-pouvoirs ! » dit Mulot, émerveillé.'],
+ ['🌙🍂','Le soir, Maman Hérisson vint border Taro. Elle frotta doucement son nez contre le sien. Le câlin museau, c’était le préféré de Taro. Il ferma les yeux, tout chaud, tout heureux, piquants compris.']]},
+{id:'zaza',t:'Zaza et Momo, les koalas inséparables',a:'🐨',scene:'eucalyptus',c:['#8ff0d2','#1f7a62'],th:['fratrie','famille','courage'],
+ m:'Une grande sœur ou un grand frère, c’est un trésor qui veille sur nous.',
+ q:['Pourquoi Momo se fatigue-t-il vite ?','Comment Zaza prend-elle soin de lui ?','Qu’est-ce que tu fais pour aider quelqu’un de ta famille ?'],
+ p:[
+ ['🌿☀️','Tout en haut d’un grand eucalyptus vivaient deux koalas : Zaza, la grande sœur, et Momo, son petit frère. Ils avaient le même nez tout noir, les mêmes oreilles toutes duveteuses, et ils ne se quittaient jamais.'],
+ ['😴🌿','Momo était un peu différent des autres koalas. Son cœur était fragile. Il se fatiguait très vite, et après quelques branches seulement, il devait s’arrêter pour se reposer.'],
+ ['🐨🐨','Les autres petits koalas grimpaient jusqu’en haut de l’arbre en faisant la course. Momo, lui, restait sur les branches du bas. « Moi aussi, je voudrais voir le ciel tout là-haut », murmurait-il.'],
+ ['💭💛','Zaza voyait bien que son frère était triste. Elle réfléchit, réfléchit… « Je sais ! » Elle tressa avec des lianes un petit hamac tout doux, et l’accrocha à son dos.'],
+ ['🧗‍♀️🌿','« Monte, Momo ! » Momo s’installa dans le hamac, et Zaza commença à grimper. Une branche, deux branches, trois branches… C’était difficile, mais Zaza était forte, et surtout, elle aimait tant son frère.'],
+ ['☁️🌈','Tout en haut, ils virent le ciel immense, les nuages en forme de moutons, et même la mer qui brillait au loin. Momo avait les yeux grands comme des lunes. « C’est le plus beau jour de ma vie ! »'],
+ ['🌧️⚡','Mais soudain, le vent se leva et un orage arriva. Les branches se mirent à trembler. Zaza eut peur, très peur. Elle serra Momo contre elle et commença à redescendre tout doucement.'],
+ ['🐨💪','À mi-chemin, Zaza était épuisée. C’est alors que Momo chanta, de sa petite voix, la chanson que leur maman leur chantait le soir. Zaza sentit son courage revenir, comme par magie.'],
+ ['🏡💛','Ils arrivèrent enfin au nid, trempés mais sains et saufs. Papa et Maman Koala les serrèrent dans leurs bras. « Zaza, tu as été si courageuse. Et toi, Momo, ta chanson vous a sauvés tous les deux. »'],
+ ['🌙🌿','Ce soir-là, les deux koalas s’endormirent l’un contre l’autre, comme toujours. « Merci, Zaza », chuchota Momo. « Tu es ma grande sœur préférée. » Zaza sourit dans le noir : « Je suis ta seule grande sœur, mon petit cœur. »']]},
+{id:'celeste',t:'Céleste, l’escargot qui prenait son temps',a:'🐌',scene:'prairie',c:['#ff9ec7','#a8457c'],th:['difference','emotions','courage'],
+ m:'Aller doucement, c’est aussi voir les merveilles que les autres ne voient pas.',
+ q:['Qu’est-ce que Céleste voit que les autres ne voient pas ?','Est-ce grave d’arriver le dernier ?','Quelle petite chose jolie as-tu vue aujourd’hui ?'],
+ p:[
+ ['🌸🌿','Dans une prairie pleine de fleurs vivait Céleste, un petit escargot à la coquille en spirale, rose et dorée. Céleste avait deux petites antennes qui se tortillaient quand elle était contente.'],
+ ['🐞🐜','Céleste allait doucement. Très doucement. Quand les insectes partaient en promenade, elle arrivait toujours la dernière, bien après tout le monde. « Dépêche-toi, Céleste ! » s’impatientait Coccinelle.'],
+ ['😞🍃','Un jour, ses amis organisèrent un pique-nique au bout de la prairie. Quand Céleste arriva enfin, tout le gâteau était mangé. Elle baissa ses antennes. « Je suis trop lente. Personne ne m’attend jamais. »'],
+ ['🐝💬','Abeille Dorée vint se poser près d’elle. « Tu sais, Céleste, quand on va doucement, on voit des choses que les autres ne voient pas. Raconte-moi ce que tu as vu en chemin. »'],
+ ['💧✨','Céleste réfléchit. « J’ai vu une goutte de rosée qui faisait un arc-en-ciel. J’ai vu une fourmi qui portait une graine trois fois plus grosse qu’elle. Et une fleur qui s’ouvrait, pétale après pétale. »'],
+ ['🐞😮','Tous les insectes s’étaient approchés pour écouter. « Un arc-en-ciel dans une goutte ? » s’étonna Coccinelle. « Moi, je vais trop vite, je n’ai jamais rien vu de tout ça ! »'],
+ ['🌼🔍','Alors, le lendemain, les amis de Céleste décidèrent de se promener avec elle, à sa vitesse. Ils découvrirent des trésors partout : un trèfle à quatre feuilles, un papillon qui sortait de son cocon, une toile d’araignée pleine de perles d’eau.'],
+ ['☔🐜','Soudain, une grosse averse tomba. Tous les insectes coururent dans tous les sens, sans abri. Céleste, elle, ne se pressa pas. Elle avait déjà repéré, en chemin, un grand champignon parfait pour se cacher.'],
+ ['🍄💛','« Par ici, tout le monde ! » Grâce à Céleste, tous les amis se retrouvèrent bien au sec sous le champignon. Ils écoutèrent la pluie chanter sur le chapeau rouge, serrés les uns contre les autres.'],
+ ['🌙🌸','Depuis ce jour, chaque soir, les insectes font une petite promenade lente avec Céleste, pour admirer les étoiles qui s’allument une à une. Et Céleste, en rentrant dans sa coquille, chuchote : « Doucement, on voit le monde en plus beau. »']]}
+];
+
+/* Contes classiques du domaine public, réécrits pour Petite Lune */
+STORIES.push(
+{id:'canard',t:'Le vilain petit canard',a:'🦢',scene:'prairie',c:['#8fd3ff','#3a6fb0'],th:['difference','courage','emotions'],cl:'Un conte classique',
+ m:'Chacun grandit à son rythme et devient ce qu’il est vraiment.',
+ q:['Pourquoi le petit canard était-il triste ?','Qu’est-il devenu à la fin ?','Toi, qu’est-ce qui te rend unique ?'],
+ p:[
+ ['🥚🌾','Au bord d’un étang, dans les herbes hautes, Maman Cane couvait ses œufs. Un à un, les œufs craquèrent, et de petits canetons jaunes sortirent en piaillant. Mais le plus gros œuf ne bougeait pas.'],
+ ['🥚✨','Enfin, crac ! Il en sortit un caneton tout gris, plus grand que les autres, avec de longues pattes et un cou un peu bizarre. « Comme il est différent », murmura Maman Cane. Mais elle le serra contre elle quand même.'],
+ ['🦆💧','Dans la basse-cour, les autres animaux se moquaient de lui. « Qu’il est vilain ! » disaient les poules. Même ses frères le bousculaient. Le petit caneton gris baissait la tête et se sentait très seul.'],
+ ['🌾🌿','Un matin, le cœur gros, il partit loin de l’étang. Il marcha à travers les champs et les roseaux, cherchant un endroit où quelqu’un voudrait bien de lui.'],
+ ['🦆🐱','Il rencontra des canards sauvages qui le regardèrent de travers, puis une vieille dame et son chat qui ne le trouvaient bon à rien. Personne ne le comprenait. Alors il repartit encore.'],
+ ['🍂☁️','L’automne arriva. Un soir, le caneton vit passer dans le ciel de grands oiseaux blancs aux ailes immenses. Ils étaient si beaux qu’il en eut le souffle coupé. Il aurait tant aimé leur ressembler.'],
+ ['❄️🔥','Puis vint l’hiver, froid et long. Un gentil paysan le trouva tout grelottant dans la glace et l’emporta chez lui, au chaud près du feu. Le caneton reprit des forces, doucement.'],
+ ['🌸☀️','Au printemps, le soleil revint. Le caneton sentit que ses ailes étaient devenues grandes et fortes. Il les ouvrit, et hop ! il s’envola au-dessus d’un jardin plein de fleurs, jusqu’à un lac tout bleu.'],
+ ['🦢💧','Sur le lac nageaient les grands oiseaux blancs. Il s’approcha, un peu timide, et se pencha vers l’eau. Dans son reflet, il ne vit plus un caneton gris… mais un magnifique cygne blanc !'],
+ ['🦢💛','Les cygnes l’entourèrent avec douceur. « Bienvenue, petit frère ! » Le jeune cygne avait le cœur rempli de joie. Il avait enfin trouvé sa famille, et il comprit qu’il avait toujours été beau, à sa façon.']]},
+{id:'boucle',t:'Boucle d’or et les trois ours',a:'🐻',scene:'foret',c:['#ffc06b','#a5561c'],th:['famille','emotions','amitie'],cl:'Un conte classique',
+ m:'Quand on fait une bêtise, on peut toujours dire pardon.',
+ q:['Quel bol de soupe Boucle d’or a-t-elle préféré ?','Qu’aurait-elle dû faire avant d’entrer ?','Qu’est-ce qu’on dit quand on a fait une bêtise ?'],
+ p:[
+ ['🏡🌲','Au milieu de la forêt, dans une jolie maison en bois, vivait une famille d’ours : Papa Ours, tout grand, Maman Ours, moyenne, et Bébé Ours, tout petit.'],
+ ['🥣🥣','Un matin, Maman Ours prépara de la soupe chaude dans trois bols : un grand, un moyen et un tout petit. « Elle est trop chaude, allons nous promener en attendant qu’elle refroidisse », dit Papa Ours.'],
+ ['👧🌼','Pendant ce temps, une petite fille aux cheveux dorés se promenait dans la forêt. On l’appelait Boucle d’or. Elle vit la maison, frappa à la porte… personne. Curieuse, elle entra.'],
+ ['🥣😋','Sur la table, elle goûta la soupe du grand bol : trop chaude ! Celle du bol moyen : trop froide ! Celle du petit bol : parfaite ! Et elle la mangea jusqu’à la dernière cuillère.'],
+ ['🪑💥','Elle voulut s’asseoir. La grande chaise était trop dure, la moyenne trop molle. La petite chaise était juste comme il faut… mais crac ! elle se cassa sous elle.'],
+ ['🛏️😴','Fatiguée, Boucle d’or monta à l’étage. Le grand lit était trop haut, le moyen trop mou. Le petit lit était si doux qu’elle s’y endormit aussitôt.'],
+ ['🐻🥣','Les trois ours rentrèrent. « Quelqu’un a goûté ma soupe ! » dit Papa Ours. « Quelqu’un a goûté la mienne ! » dit Maman Ours. « Et quelqu’un a tout mangé la mienne ! » pleura Bébé Ours.'],
+ ['🪑😮','« Quelqu’un s’est assis sur ma chaise ! » gronda Papa Ours. « Et la mienne est cassée ! » sanglota Bébé Ours. Ils montèrent l’escalier sur la pointe des pattes.'],
+ ['🛏️👧','Dans le petit lit, ils trouvèrent Boucle d’or endormie. Elle ouvrit les yeux, vit les trois ours et sursauta. Elle rougit très fort. « Oh ! Pardon, pardon ! Je n’aurais pas dû entrer sans permission. »'],
+ ['🤝💛','Bébé Ours sourit. « Tu veux bien m’aider à réparer ma chaise ? » Boucle d’or accepta avec joie. Ensemble, ils réparèrent la petite chaise, et Maman Ours refit de la soupe pour tout le monde. Depuis, Boucle d’or frappe toujours et attend qu’on lui ouvre.']]},
+{id:'poule',t:'La petite poule rousse',a:'🐔',scene:'jardin',c:['#ff9f6b','#b8461a'],th:['amitie','courage','famille'],cl:'Un conte classique',
+ m:'Quand on aide, on partage aussi le bonheur.',
+ q:['Qui a aidé la petite poule rousse ?','Pourquoi ses amis ont-ils changé d’avis ?','Comment aides-tu à la maison ?'],
+ p:[
+ ['🐔🌾','Dans une petite ferme vivait une poule rousse, toujours occupée. Elle partageait la cour avec un chat qui dormait, un chien qui bâillait et un canard qui barbotait toute la journée.'],
+ ['🌾✨','Un matin, en grattant la terre, la petite poule trouva des grains de blé. « Qui veut m’aider à les planter ? » demanda-t-elle. « Pas moi », dit le chat. « Pas moi », dit le chien. « Pas moi », dit le canard.'],
+ ['🌱💧','« Très bien, je les planterai toute seule. » Et elle les planta. Chaque jour, elle les arrosait. Les petites pousses vertes sortirent de terre et grandirent sous le soleil.'],
+ ['🌾☀️','Bientôt, le blé fut haut et doré. « Qui veut m’aider à le couper ? » « Pas moi », dirent le chat, le chien et le canard, sans même ouvrir les yeux. Alors la petite poule le coupa toute seule.'],
+ ['🏡⚙️','« Qui veut m’aider à porter le blé au moulin ? » « Pas moi ! » Alors la petite poule porta les gros sacs toute seule, sur le petit chemin, jusqu’au moulin où le meunier en fit de la farine.'],
+ ['🥣🍞','« Qui veut m’aider à faire du pain ? » « Pas moi ! » répondirent encore les trois amis. La petite poule pétrit la pâte, la laissa gonfler, et la mit au four.'],
+ ['🍞😋','Bientôt, une délicieuse odeur de pain chaud remplit toute la ferme. Le chat ouvrit un œil, le chien leva le nez, le canard sortit de l’eau. « Mmmh ! Qui veut m’aider à manger ce pain ? »'],
+ ['🐱🐶','« Moi ! Moi ! Moi ! » crièrent le chat, le chien et le canard en courant. La petite poule les regarda. « Vous ne m’avez aidée ni à planter, ni à couper, ni à porter, ni à pétrir… »'],
+ ['😔💭','Les trois amis baissèrent la tête, tout gênés. « Tu as raison, petite poule. On a été paresseux. Pardon. La prochaine fois, on t’aidera, promis. »'],
+ ['🤝🍞','La petite poule sourit et partagea quand même un morceau de pain avec eux. Et l’année suivante, quand elle trouva des grains de blé, tout le monde l’aida. Le pain fut encore meilleur, parce qu’on l’avait fait ensemble.']]},
+{id:'lion',t:'Le lion et la petite souris',a:'🦁',scene:'savane',c:['#ffd27a','#b5701c'],th:['amitie','courage','difference'],cl:'Un conte classique',
+ m:'Même le plus petit peut aider le plus grand.',
+ q:['Pourquoi le lion a-t-il laissé partir la souris ?','Comment la souris a-t-elle sauvé le lion ?','As-tu déjà aidé quelqu’un de plus grand que toi ?'],
+ p:[
+ ['🌳☀️','Dans la grande savane, sous un arbre, un lion énorme faisait la sieste. Sa crinière dorée brillait au soleil, et il ronflait si fort que les feuilles tremblaient.'],
+ ['🐭🌾','Une petite souris passait par là. Elle était pressée et ne regardait pas où elle allait. Hop ! Elle grimpa sur la grosse patte du lion, puis courut sur son nez.'],
+ ['🦁😠','Le lion se réveilla en sursaut. D’un coup de patte, il attrapa la petite souris. « Qui ose me réveiller ? » rugit-il. La souris tremblait de la tête à la queue.'],
+ ['🐭🙏','« Pardon, grand lion ! Je ne l’ai pas fait exprès. Laisse-moi partir, et un jour, peut-être, je pourrai t’aider à mon tour. » Le lion éclata de rire. « Toi, si petite, m’aider, moi ? »'],
+ ['🦁😄','Mais la souris l’avait fait rire, et le lion avait bon cœur. Il ouvrit sa patte. « Va, petite souris. » Elle le remercia mille fois et s’enfuit dans l’herbe.'],
+ ['🌙🌳','Quelques jours plus tard, en se promenant la nuit, le lion se prit dans un grand filet tendu entre les arbres. Plus il bougeait, plus les cordes le serraient. Il rugit, encore et encore.'],
+ ['🐭👂','Au loin, la petite souris reconnut ce rugissement. « C’est mon ami le lion ! Il a besoin d’aide ! » Elle courut aussi vite que ses petites pattes le lui permettaient.'],
+ ['🐭✂️','« N’aie pas peur, je suis là ! » Avec ses petites dents pointues, elle se mit à ronger les cordes. Une corde, deux cordes, dix cordes… Elle ne s’arrêta pas une seconde.'],
+ ['🦁✨','Enfin, le filet céda, et le lion fut libre ! Il regarda la petite souris avec de grands yeux émus. « Tu avais raison. Tu m’as sauvé. Merci, mon amie. »'],
+ ['🦁🐭','Depuis ce jour, le grand lion et la petite souris sont les meilleurs amis de la savane. Le soir, la souris s’endort, bien au chaud, au creux de la crinière dorée de son ami.']]}
+);
+STORIES.push(
+{id:'lievre',t:'Le lièvre et la tortue',a:'🐢',scene:'prairie',c:['#9be27a','#3f7a2a'],th:['courage','difference','amitie'],cl:'Un conte classique',
+ m:'Rien ne sert de courir, il faut partir à point.',
+ q:['Pourquoi le lièvre a-t-il perdu la course ?','Qu’est-ce qui a aidé la tortue à gagner ?','Toi, es-tu plutôt lièvre ou tortue ?'],
+ p:[
+ ['🐇💨','Dans une grande prairie vivait un lièvre très rapide. Il courait plus vite que le vent, et il aimait bien le rappeler à tout le monde. « Personne ne peut me battre ! » disait-il en bondissant.'],
+ ['🐢🌼','Un matin, il croisa une tortue qui avançait tout doucement vers un pissenlit. « Ha ha ! Tu es si lente que tu arriveras demain ! » se moqua le lièvre. La tortue leva la tête calmement.'],
+ ['🐢🏁','« Faisons la course, si tu veux. Jusqu’au grand chêne, là-bas. » Le lièvre éclata de rire. « Toi, contre moi ? D’accord ! » Tous les animaux de la prairie vinrent les regarder.'],
+ ['🦉📢','Le hibou donna le signal : « Un, deux, trois, partez ! » Le lièvre fila comme une flèche et disparut derrière la colline. La tortue, elle, avança une patte, puis l’autre, sans se presser.'],
+ ['🐇🌿','Le lièvre se retourna : la tortue était si loin qu’on ne la voyait plus. « J’ai bien le temps de grignoter un peu de trèfle. » Il mangea, mangea, puis s’allongea au soleil.'],
+ ['😴☀️','« Juste une petite sieste, et je repars. » Il ferma les yeux. Le soleil était doux, l’herbe moelleuse… et le lièvre s’endormit profondément, en ronflant tout bas.'],
+ ['🐢💪','Pendant ce temps, la tortue continuait. Pas après pas, sans jamais s’arrêter. Elle passa la colline, traversa le ruisseau sur les pierres, et dépassa le lièvre endormi sans faire de bruit.'],
+ ['🌳🐢','Quand le lièvre se réveilla, le soleil se couchait. Il bondit et courut de toutes ses forces. Mais au loin, il vit la tortue toucher le grand chêne. Tous les animaux applaudirent !'],
+ ['🐇😳','Le lièvre arriva, tout essoufflé et un peu honteux. « Bravo, tortue. J’étais trop sûr de moi. » La tortue sourit gentiment. « Tu cours très vite, lièvre. Mais il ne faut jamais abandonner en chemin. »'],
+ ['🌙🌾','Depuis ce jour, le lièvre ne se moque plus de personne. Le soir, il raconte à ses petits l’histoire de la tortue courageuse, avant qu’ils s’endorment, blottis dans l’herbe tendre.']]},
+{id:'cochons',t:'Les trois petits cochons',a:'🐷',scene:'prairie',c:['#ffb3c7','#c25a7c'],th:['fratrie','courage','famille'],cl:'Un conte classique',
+ m:'Quand on prend le temps de bien faire, on est en sécurité.',
+ q:['Quelle maison était la plus solide ?','Pourquoi le troisième cochon a-t-il travaillé plus longtemps ?','Comment les frères se sont-ils aidés ?'],
+ p:[
+ ['🐷🐷','Il était une fois trois petits cochons, trois frères qui s’aimaient beaucoup. Un jour, devenus grands, ils décidèrent de construire chacun leur propre maison.'],
+ ['🌾🏠','Le premier, pressé d’aller jouer, bâtit une maison de paille en un clin d’œil. « Voilà, c’est fini ! » Et il partit danser dans le pré.'],
+ ['🪵🏠','Le deuxième fit une maison de bois. Cela lui prit un peu plus de temps, mais pas trop. « Parfait ! » dit-il, et il alla rejoindre son frère pour jouer de la flûte.'],
+ ['🧱🐷','Le troisième, lui, choisit des briques. Il travailla toute la journée, brique après brique, avec du ciment. « Viens jouer ! » criaient ses frères. « Quand j’aurai fini », répondait-il.'],
+ ['🐺🌬️','Un soir, un grand loup arriva, le ventre vide. Il frappa chez le premier cochon. Comme il n’ouvrait pas, le loup souffla, souffla… et la maison de paille s’envola ! Le petit cochon courut chez son frère.'],
+ ['🐺🪵','Le loup souffla sur la maison de bois. Il souffla si fort que les planches s’écroulèrent ! Les deux petits cochons filèrent comme des flèches jusqu’à la maison de briques.'],
+ ['🧱💪','Le loup souffla sur la maison de briques. Il souffla, souffla, souffla encore… Rien ne bougea. Les trois frères, bien au chaud, se serraient les uns contre les autres.'],
+ ['🐺😮‍💨','À force de souffler, le loup était tout essoufflé et tout fatigué. Il s’assit devant la porte. « Je n’y arriverai jamais… Et j’ai tellement faim. »'],
+ ['🍲🪟','Le troisième cochon ouvrit la fenêtre. « Monsieur le loup, si vous promettez d’être gentil, on vous donne un bol de soupe de légumes. » Le loup, surpris, promit. Il goûta… et trouva ça délicieux !'],
+ ['🏠🌙','Le loup repartit le ventre plein et ne revint plus jamais les embêter. Les trois frères reconstruisirent ensemble deux belles maisons de briques. Et le soir, ils s’endorment tranquilles, chacun chez soi.']]},
+{id:'cigale',t:'La cigale et la fourmi',a:'🐜',scene:'jardin',c:['#ffd27a','#a66a12'],th:['amitie','courage','emotions'],cl:'Un conte classique',
+ m:'Travailler et partager, c’est la plus belle des chansons.',
+ q:['Que faisait la cigale pendant l’été ?','Pourquoi la fourmi a-t-elle des provisions ?','Qu’est-ce que la cigale a offert en échange ?'],
+ p:[
+ ['☀️🎶','Tout l’été, dans le jardin, la cigale chantait. Du matin au soir, perchée sur une branche, elle faisait « cri-cri-cri » sous le soleil brûlant. Elle était heureuse et ne pensait à rien d’autre.'],
+ ['🐜🌾','Juste en dessous, une petite fourmi travaillait sans arrêt. Elle portait des graines, des miettes, des petits morceaux de fruit, et les rangeait dans sa maison sous la terre.'],
+ ['🎶😄','« Pourquoi tu travailles autant ? » demanda la cigale. « Viens plutôt chanter avec moi ! » « Je prépare l’hiver », répondit la fourmi. La cigale haussa les ailes et continua sa chanson.'],
+ ['🍂🌬️','Puis l’automne arriva. Les feuilles tombèrent, le vent devint frais. Il n’y avait plus de fleurs ni de petites graines. La cigale commença à avoir faim.'],
+ ['❄️😢','Quand l’hiver arriva avec la neige, la cigale grelottait. Elle n’avait plus rien à manger et plus d’endroit où se mettre au chaud. Elle chantait tout bas, d’une petite voix triste.'],
+ ['🚪❄️','Elle alla frapper à la porte de la fourmi. « Bonjour, voisine… Aurais-tu un peu de nourriture pour moi ? Je n’ai rien gardé pour l’hiver. »'],
+ ['🐜💭','La fourmi la regarda un moment. « Tu as chanté tout l’été pendant que je travaillais… » La cigale baissa la tête. « C’est vrai. Je n’ai pas pensé à demain. »'],
+ ['🏠💛','Mais la fourmi avait bon cœur. « Entre, il fait froid. Je vais partager avec toi. Et en échange, tu pourrais m’aider à ranger mes graines… et me chanter une chanson ? »'],
+ ['🎶🕯️','Tout l’hiver, la cigale aida la fourmi, et le soir, elle chantait ses plus belles chansons. La petite maison sous la terre était pleine de musique et de chaleur.'],
+ ['🌸🐜','Au printemps, la cigale travailla aux côtés de la fourmi pour faire des réserves. Et depuis, les deux amies chantent et travaillent ensemble. Le soir, la chanson de la cigale berce tout le jardin.']]},
+{id:'mona',t:'Mona, la baleine qui chantait tout bas',a:'🐳',scene:'mer',c:['#5bc8ff','#1d4f9a'],th:['emotions','amitie','difference'],cl:'',
+ m:'Une petite voix douce peut être entendue de très loin.',
+ q:['Pourquoi Mona chantait-elle tout bas ?','Qui a entendu sa chanson ?','Quelle chanson te fait du bien pour t’endormir ?'],
+ p:[
+ ['🌊🐳','Tout au fond de l’océan bleu vivait Mona, une petite baleine. Les autres baleines chantaient très fort, des chansons qui résonnaient jusqu’au bout de la mer.'],
+ ['🎵😶','Mona, elle, avait une voix toute douce, presque un murmure. Elle avait peur que sa chanson soit trop petite. Alors elle chantait seulement quand personne ne l’écoutait.'],
+ ['🐳🐳','« Chante plus fort, Mona ! » lui disaient ses cousins. Elle essayait, mais sa voix se cassait en mille petites bulles. Les cousins riaient, et Mona allait se cacher derrière les rochers.'],
+ ['🐙💬','Un soir, une vieille pieuvre sage l’entendit fredonner. « Quelle jolie chanson… Elle me rappelle les berceuses de ma maman. Ne t’arrête pas, petite baleine. » Mona rougit de plaisir.'],
+ ['🐠😢','Le lendemain, Mona trouva un bébé poisson qui pleurait. Il avait perdu sa maman et n’arrivait pas à se calmer. Les grandes chansons des baleines lui faisaient encore plus peur.'],
+ ['🎵🐠','Alors Mona s’approcha et chanta tout bas, tout doucement. Peu à peu, le petit poisson arrêta de pleurer. Il ferma les yeux et se blottit contre la nageoire de Mona.'],
+ ['🌊✨','La chanson douce de Mona glissa entre les algues et les coraux, très, très loin. Si loin qu’elle arriva jusqu’à la maman du petit poisson, qui le cherchait partout.'],
+ ['🐠💛','La maman poisson suivit la mélodie et retrouva son bébé endormi. « Merci, merci, Mona ! Ta chanson m’a guidée jusqu’à lui. » Mona sentit son cœur devenir tout chaud.'],
+ ['🐳🎶','Depuis ce jour, quand un petit de l’océan n’arrive pas à dormir, on vient chercher Mona. Ses cousins ne rient plus. Ils ont compris que la douceur, c’est un très grand pouvoir.'],
+ ['🌙🌊','Et chaque nuit, quand la lune brille sur la mer, Mona chante sa berceuse tout bas. Les poissons, les tortues et les étoiles de mer s’endorment, bercés par les vagues et par sa voix.']]},
+{id:'ziggy',t:'Ziggy, le petit nuage qui avait peur du noir',a:'☁️',scene:'ciel',c:['#9ad8ff','#3c62b8'],th:['emotions','courage','amitie'],cl:'',
+ m:'La nuit n’est pas vide : elle est pleine d’amis qui brillent.',
+ q:['De quoi Ziggy avait-il peur ?','Qui l’a aidé à ne plus avoir peur ?','Qu’est-ce qui te rassure quand il fait noir ?'],
+ p:[
+ ['☁️☀️','Dans le grand ciel bleu flottait Ziggy, un petit nuage tout blanc et tout moelleux. Le jour, il adorait jouer à changer de forme : un lapin, un bateau, une glace à la vanille !'],
+ ['🌅😟','Mais quand le soleil commençait à se coucher, Ziggy devenait tout inquiet. Le ciel virait au orange, puis au violet… puis tout devenait noir. Et Ziggy avait très peur du noir.'],
+ ['🌑☁️','Chaque soir, il se cachait derrière une montagne, tout recroquevillé. « Et si je me perdais dans le noir ? Et s’il n’y avait plus personne ? » pensait-il en tremblant.'],
+ ['⭐👋','Une nuit, une petite lumière clignota juste à côté de lui. « Coucou ! Je m’appelle Stella, je suis une étoile. Pourquoi tu te caches ? » Ziggy chuchota : « J’ai peur du noir. »'],
+ ['⭐✨','Stella sourit. « Le noir ? Mais regarde mieux ! » Ziggy leva les yeux. Partout dans le ciel, des milliers d’étoiles s’allumaient, une à une, comme de petites veilleuses.'],
+ ['🌙😊','Puis la lune se leva, ronde et douce. « Bonsoir, petit nuage. Je veille sur le ciel toute la nuit. Tu n’es jamais seul, tu sais. » Sa lumière argentée caressa Ziggy.'],
+ ['🦉🌲','En bas, Ziggy aperçut une chouette qui lui faisait signe, des lucioles qui dansaient au-dessus du lac, et des maisons où brillaient de petites fenêtres dorées.'],
+ ['☁️⭐','« La nuit est pleine d’amis ! » s’écria Ziggy. Il sortit de sa cachette et flotta doucement avec Stella. Il prit même la forme d’un petit oreiller pour faire rire la lune.'],
+ ['🌙💤','Puis Ziggy bâilla. « Je crois que j’ai sommeil… » « Dors, petit nuage, on reste là », murmura la lune. Les étoiles clignotèrent tout doucement, comme pour lui chanter une berceuse.'],
+ ['☁️🌟','Depuis ce soir-là, Ziggy n’a plus peur du noir. Chaque nuit, il dit bonsoir à Stella et à la lune, puis il s’endort, tout léger, bien au chaud dans le ciel étoilé.']]},
+{id:'lou',t:'Lou, le renardeau qui ne voulait pas dormir',a:'🦊',scene:'nuit',c:['#ffa36b','#5a2f8a'],th:['famille','emotions'],cl:'',
+ m:'Le sommeil, c’est le chemin vers les plus beaux rêves.',
+ q:['Pourquoi Lou ne voulait-il pas dormir ?','Quels animaux a-t-il rencontrés ?','Qu’est-ce qui t’aide à bien dormir ?'],
+ p:[
+ ['🌙🦊','Dans un terrier au pied d’un grand arbre vivait Lou, un petit renardeau roux à la queue toute touffue. Chaque soir, quand Maman Renarde disait « Au lit ! », Lou faisait la grimace.'],
+ ['😤🌲','« Je ne veux pas dormir ! Je veux jouer encore ! » Ce soir-là, quand Maman Renarde s’endormit, Lou sortit sur la pointe des pattes pour voir ce que faisaient les autres animaux la nuit.'],
+ ['🐦💤','Il trouva le petit merle, la tête sous l’aile, qui dormait sur sa branche. « Tu viens jouer ? » chuchota Lou. « Pas maintenant… » murmura le merle. « Demain, je dois chanter pour réveiller le soleil. »'],
+ ['🐰💤','Plus loin, les lapereaux étaient serrés les uns contre les autres. « Chut, Lou, » dit Maman Lapine. « Mes petits dorment pour avoir de l’énergie et sauter très haut demain. »'],
+ ['🐻💤','Au bord du ruisseau, un ourson ronflait doucement. Il souriait dans son sommeil. « Il fait un beau rêve », pensa Lou. « Je me demande à quoi il rêve… »'],
+ ['🦉✨','Sur une branche, Madame Chouette était bien réveillée. « Bonsoir, Lou. Moi, je veille la nuit, et je dors le jour. Mais toi, petit renard, ton corps a besoin de se reposer pour grandir. »'],
+ ['🌠🦊','« Et puis, » ajouta la chouette, « c’est en dormant qu’on fait les plus beaux voyages : on vole, on nage avec les poissons, on va sur la lune… Ce sont les rêves ! » Lou ouvrit de grands yeux.'],
+ ['🦊🥱','Lou bâilla. Une fois, deux fois, trois fois. Ses pattes devenaient lourdes, ses paupières aussi. « Je crois que… je veux bien essayer de rêver. » Et il rentra doucement au terrier.'],
+ ['🦊💛','Il se blottit contre Maman Renarde, qui ouvrit un œil et sourit. « Tu étais parti en promenade ? » « Oui… et maintenant, je pars en voyage dans mes rêves. »'],
+ ['🌙⭐','Lou enroula sa queue touffue autour de lui comme une couverture. Cette nuit-là, il rêva qu’il volait au-dessus de la forêt avec Madame Chouette, jusqu’aux étoiles. Bonne nuit, petit Lou.']]}
+);
+STORIES.push(
+{id:'corbeau',t:'Le corbeau et le renard',a:'🐦‍⬛',scene:'foret',c:['#8fbf7a','#2f4f2a'],th:['emotions','amitie'],cl:'Un conte classique',
+ m:'Les compliments trop beaux cachent parfois une ruse.',
+ q:['Que tenait le corbeau dans son bec ?','Comment le renard a-t-il eu le fromage ?','Qu’a appris le corbeau ?'],
+ p:[
+ ['🌳🧀','Sur la plus haute branche d’un grand arbre, un corbeau tout noir tenait dans son bec un beau morceau de fromage. Il était très fier de sa trouvaille.'],
+ ['🦊👃','En bas, un renard passait. Hum… cette bonne odeur de fromage ! Le renard leva le nez et vit le corbeau. Il avait très envie de ce fromage, mais il ne savait pas grimper aux arbres.'],
+ ['🦊💡','Alors le renard eut une idée malicieuse. Il prit sa voix la plus douce : « Bonjour, Monsieur du Corbeau ! Que vous êtes joli ! Que vos plumes sont brillantes ! »'],
+ ['🐦‍⬛😊','Le corbeau se redressa, tout content. Personne ne lui avait jamais dit qu’il était joli. Il gonfla ses plumes et tourna la tête pour qu’on l’admire mieux.'],
+ ['🦊🎵','« Et si votre chant est aussi beau que vos plumes, » continua le renard, « vous êtes sûrement le roi de cette forêt ! Chantez un peu, s’il vous plaît. »'],
+ ['🐦‍⬛🎶','Le corbeau, flatté, voulut montrer sa belle voix. Il ouvrit grand son bec pour chanter : « Croa ! Croaaa ! » Et… plouf ! Le fromage tomba tout droit en bas.'],
+ ['🦊🧀','Le renard l’attrapa d’un bond. « Merci, mon cher ! Retenez bien ceci : celui qui fait trop de compliments a souvent une idée derrière la tête. »'],
+ ['🐦‍⬛😳','Le corbeau resta tout bête sur sa branche. Il avait perdu son fromage, et il se sentait un peu honteux. « On ne m’y reprendra plus », se dit-il.'],
+ ['🦊🤝','Le lendemain, le renard revint, un peu gêné. « J’ai été rusé, mais pas très gentil. Pour me faire pardonner, je t’ai apporté des mûres. » Le corbeau descendit, et ils partagèrent le goûter.'],
+ ['🌙🌳','Depuis, le corbeau aime toujours les compliments, mais il réfléchit avant d’ouvrir le bec. Et le soir, il s’endort sur sa branche en souriant, son goûter bien rangé dans son nid.']]},
+{id:'breme',t:'Les musiciens de Brême',a:'🫏',scene:'nuit',c:['#a78bff','#3a2a7a'],th:['amitie','courage','difference'],cl:'Un conte classique',
+ m:'Ensemble, chacun trouve sa place, même quand on se croit trop vieux.',
+ q:['Quels animaux sont devenus amis ?','Comment ont-ils trouvé leur nouvelle maison ?','Quel instrument aimerais-tu jouer ?'],
+ p:[
+ ['🫏🌾','Il était une fois un vieil âne qui avait porté des sacs toute sa vie. Maintenant, il était fatigué, et le fermier ne voulait plus de lui. « J’irai à la ville de Brême devenir musicien ! » décida-t-il.'],
+ ['🐕🛤️','Sur la route, il rencontra un vieux chien tout triste. « Je cours trop lentement pour la chasse, plus personne ne veut de moi. » « Viens avec moi à Brême, tu joueras du tambour ! »'],
+ ['🐈🎵','Un peu plus loin, ils trouvèrent un vieux chat assis au bord du chemin. « Je n’attrape plus les souris… » « Viens avec nous, tu chantes si bien la nuit ! » Et le chat les suivit.'],
+ ['🐓📣','Puis ils passèrent devant une ferme où un coq chantait très fort. « Viens avec nous, ta voix est magnifique ! » Le coq battit des ailes de joie. Voilà nos quatre amis en route.'],
+ ['🌲🌙','La nuit tomba au milieu de la forêt. Ils étaient fatigués et avaient faim. Le coq grimpa en haut d’un arbre et aperçut une petite lumière. « Une maison, par là ! »'],
+ ['🏠🍽️','Par la fenêtre, ils virent une table pleine de bonnes choses, mais la maison était occupée par des voleurs qui riaient fort. « Comment entrer ? » chuchota le chien.'],
+ ['🫏🐕','Ils eurent une idée : l’âne se mit sous la fenêtre, le chien grimpa sur son dos, le chat sur le chien, et le coq tout en haut. Une vraie tour d’animaux !'],
+ ['🎶😮','Et tous ensemble, ils jouèrent leur musique : hi-han, ouaf, miaou, cocorico ! Les voleurs, surpris par ce drôle de concert, s’enfuirent dans la forêt en courant, et ne revinrent jamais.'],
+ ['🍽️😋','Les quatre amis entrèrent, mangèrent un bon repas, puis chacun trouva un coin pour dormir : l’âne dans la paille, le chien près de la porte, le chat près du feu, le coq sur une poutre.'],
+ ['🏠💛','Ils se sentaient si bien dans cette petite maison qu’ils n’allèrent jamais jusqu’à Brême. Chaque soir, ils jouent un petit concert tout doux, puis s’endorment, heureux d’être ensemble.']]},
+{id:'nino',t:'Nino, l’hippopotame qui voulait danser',a:'🦛',scene:'savane',c:['#c9a3ff','#6a3fa8'],th:['difference','courage','corps'],cl:'',
+ m:'Tout le monde peut danser, chacun à sa façon.',
+ q:['Pourquoi Nino n’osait-il pas danser ?','Où a-t-il trouvé sa danse à lui ?','Quelle est ta danse préférée ?'],
+ p:[
+ ['🌅🦛','Au bord du fleuve, dans la savane, vivait Nino, un gros hippopotame tout rond. Il avait un rêve secret : il voulait danser, comme les flamants roses qui tournoyaient au soleil.'],
+ ['🦩💃','Chaque matin, il regardait les flamants faire des pointes sur une patte, légers comme des plumes. Nino essayait de les imiter… mais plouf ! il tombait dans la boue.'],
+ ['🐒😂','Les singes riaient dans les arbres. « Un hippopotame qui danse ? Tu es bien trop lourd, Nino ! » Nino baissait ses petites oreilles et retournait se cacher sous l’eau.'],
+ ['💧🎵','Un jour, tout seul au fond du fleuve, Nino entendit la musique de l’eau. Glou, glou, flic, floc. Sans y penser, il se mit à bouger, à tourner, à flotter doucement.'],
+ ['🦛✨','Sous l’eau, il n’était plus lourd du tout ! Il faisait des pirouettes, des glissades, des tourbillons. Les poissons s’arrêtèrent pour le regarder, émerveillés.'],
+ ['🐠👏','« Bravo, Nino ! » crièrent les poissons. « C’est la plus belle danse qu’on ait jamais vue ! » Nino rougit sous l’eau, ce qui fit de jolies bulles roses.'],
+ ['🦩🤔','La reine des flamants roses avait tout vu depuis la rive. « Nino, voudrais-tu danser avec nous à la grande fête de la pleine lune ? Dans l’eau, avec ta danse à toi ? »'],
+ ['🌕🎶','Le soir de la fête, les flamants dansèrent au bord du fleuve, et Nino dansa dans l’eau, en faisant des vagues qui brillaient sous la lune comme des milliers d’étoiles.'],
+ ['🐒😮','Les singes avaient la bouche grande ouverte. « Pardon, Nino. Tu danses vraiment très bien. » Et ils descendirent des arbres pour danser eux aussi, chacun à sa façon.'],
+ ['🌙🦛','Après la fête, Nino s’endormit au bord du fleuve, la tête pleine de musique. Dans son rêve, toute la savane dansait avec lui, sous les étoiles.']]},
+{id:'pomme',t:'Pomme, la petite étoile tombée du ciel',a:'⭐',scene:'jardin',c:['#ffe08a','#3c3a8a'],th:['amitie','famille','emotions'],cl:'',
+ m:'Quand on aide quelqu’un à rentrer chez lui, on garde une lumière dans son cœur.',
+ q:['Où Pomme est-elle tombée ?','Comment les amis l’ont-ils aidée à remonter ?','Si une étoile tombait chez toi, que ferais-tu ?'],
+ p:[
+ ['⭐🌌','Tout là-haut, dans le ciel, vivait une toute petite étoile qui s’appelait Pomme. Elle était la plus jeune de toutes, et elle adorait se pencher pour regarder la Terre.'],
+ ['💫😮','Un soir, elle se pencha un peu trop… et oups ! Elle glissa et tomba, tomba, en laissant une jolie traînée dorée, jusqu’à atterrir dans un jardin, au milieu des fraisiers.'],
+ ['⭐😢','Pomme regarda autour d’elle. Tout était grand, et le ciel était si loin ! Sa lumière devenait toute pâle, parce qu’elle était triste. « Je veux rentrer chez moi… »'],
+ ['🐞💡','Une coccinelle s’approcha. « Oh ! Une petite lumière ! Tu t’es perdue ? » Pomme expliqua tout. « Ne t’inquiète pas, on va t’aider », dit la coccinelle. Elle appela ses amis du jardin.'],
+ ['🐌🐝','L’escargot proposa de la porter, mais il était trop lent. L’abeille essaya de la soulever, mais Pomme était trop lourde pour elle. Comment faire pour monter jusqu’au ciel ?'],
+ ['🦉💡','Madame Chouette, qui écoutait depuis son arbre, eut une idée. « Je vole très haut, la nuit. Monte sur mon dos, petite étoile, je vais te ramener. »'],
+ ['🐞💛','Avant de partir, Pomme dit au revoir à ses nouveaux amis. « Merci de m’avoir aidée. » La coccinelle lui fit un bisou. « Tu nous feras coucou depuis le ciel ? » « Promis ! »'],
+ ['🦉🌙','La chouette s’envola, de plus en plus haut, au-dessus des toits, au-dessus des nuages. La lune les regardait passer en souriant. Pomme brillait de nouveau de toutes ses forces.'],
+ ['🌌✨','Tout en haut, les autres étoiles l’attendaient. « Pomme ! Te voilà ! » Elles l’entourèrent de lumière. Pomme reprit sa place, juste au-dessus du jardin.'],
+ ['⭐🍓','Depuis, chaque soir, Pomme clignote trois fois pour dire bonsoir à ses amis du jardin. Si tu regardes bien le ciel ce soir, tu la verras peut-être te faire coucou, avant de fermer les yeux.']]}
+);
+STORIES.push(
+{id:'rats',t:'Le rat des villes et le rat des champs',a:'🐀',scene:'prairie',c:['#c2e59c','#4a7a3a'],th:['amitie','emotions'],cl:'Un conte classique',
+ m:'Le vrai trésor, c’est d’être tranquille là où l’on est bien.',
+ q:['Où vivait chaque rat ?','Pourquoi le rat des champs est-il reparti ?','Toi, préfères-tu la ville ou la campagne ?'],
+ p:[
+ ['🌾🏡','Il était une fois un petit rat qui vivait à la campagne, dans un trou sous une haie. Il mangeait des graines, des noisettes et des mûres, et il dormait au chant des grillons.'],
+ ['🏙️🐀','Un jour, son cousin, le rat des villes, vint lui rendre visite. Il portait un petit foulard et parlait très vite. Il goûta les graines et fit la grimace. « C’est tout ce que tu manges ? »'],
+ ['🚃✨','« Viens chez moi, en ville ! Tu verras, on y mange comme des rois ! » Le rat des champs, curieux, accepta. Les deux cousins partirent ensemble vers la grande ville.'],
+ ['🏠🍰','Le rat des villes habitait dans une grande maison. Sur la table, il restait les miettes d’un festin : du fromage, des gâteaux, des fruits confits ! « Sers-toi, cousin ! »'],
+ ['😋🧀','Le rat des champs n’avait jamais rien vu de pareil. Il commença à grignoter un morceau de fromage délicieux. Mais soudain… un grand bruit retentit derrière la porte !'],
+ ['🚪😱','« Vite, cache-toi ! » chuchota le rat des villes. Les deux cousins coururent se cacher dans un trou du mur, le cœur battant très fort. Quelqu’un entrait dans la pièce.'],
+ ['🐈👀','C’était le chat de la maison, qui faisait sa ronde. Il renifla partout, puis repartit. Les rats ressortirent… mais à peine assis, un autre bruit les fit sursauter encore.'],
+ ['🐀😵','Le rat des champs posa son gâteau. « Merci, cousin, ta maison est très belle, et ta nourriture délicieuse. Mais je ne peux pas manger tranquille avec toutes ces peurs. Je rentre chez moi. »'],
+ ['🌾😌','De retour sous sa haie, le rat des champs croqua une noisette en écoutant les grillons. Personne ne le dérangeait. « C’est simple, mais c’est chez moi, et je suis bien. »'],
+ ['🌙🐀','Depuis, les deux cousins s’écrivent souvent, et chacun est heureux à sa façon. Ce soir, le rat des champs s’endort dans son petit lit de mousse, sous un ciel plein d’étoiles.']]},
+{id:'painepice',t:'Le petit bonhomme de pain d’épice',a:'🍪',scene:'prairie',c:['#e8b07a','#8a4a1a'],th:['amitie','courage','emotions'],cl:'Un conte classique',
+ m:'Il vaut mieux se faire des amis que de toujours fuir.',
+ q:['Pourquoi le bonhomme courait-il si vite ?','Qui l’a aidé à traverser la rivière ?','Où a-t-il trouvé sa place à la fin ?'],
+ p:[
+ ['👵🍪','Un matin, une gentille grand-mère prépara un petit bonhomme en pain d’épice, avec des yeux en raisins secs et des boutons en sucre. Elle le mit au four, tout content.'],
+ ['🔥🏃','Quand elle ouvrit la porte du four… hop ! Le petit bonhomme sauta par terre et partit en courant. « Cours, cours, aussi vite que tu peux, tu ne m’attraperas pas ! » chantait-il.'],
+ ['🐄🌾','Il passa devant une vache qui voulut le goûter. « Cours, cours, tu ne m’attraperas pas ! » Et il fila. Puis un cheval essaya, puis un cochon. Mais personne n’était aussi rapide que lui.'],
+ ['🏃😤','Le petit bonhomme courait, courait. Il était très fier, mais aussi un peu seul. Personne ne voulait jouer avec lui : tout le monde voulait seulement le croquer !'],
+ ['🌊😟','Soudain, il arriva devant une grande rivière. Il s’arrêta net. « Oh non ! Si je tombe dans l’eau, je vais fondre comme un biscuit dans du lait ! »'],
+ ['🦢💬','Un grand cygne blanc nageait tout près. « Tu as l’air perdu, petit bonhomme. Je peux te porter sur mon dos, si tu veux. Je n’aime pas les biscuits, je mange des herbes d’eau. »'],
+ ['🦢🍪','Le petit bonhomme hésita, puis grimpa sur le dos du cygne. Ils traversèrent la rivière tout doucement. Pour la première fois, quelqu’un l’aidait au lieu de le poursuivre.'],
+ ['🏡👧','De l’autre côté, il y avait une petite maison où des enfants jouaient. « Tu veux jouer à cache-cache avec nous ? » demandèrent-ils. Le petit bonhomme n’en revenait pas.'],
+ ['🍪😄','Il joua tout l’après-midi, il rit, il chanta. Il n’avait plus besoin de courir. « C’est bien plus drôle d’avoir des amis que de toujours s’enfuir ! »'],
+ ['🌙🍪','Le soir, les enfants lui installèrent un petit lit dans une boîte à biscuits, toute douce. Le petit bonhomme de pain d’épice s’y endormit, heureux, en sentant bon la cannelle.']]},
+{id:'boucs',t:'Les trois petits boucs',a:'🐐',scene:'montagne',c:['#9fd6a0','#3a6f5a'],th:['fratrie','courage','amitie'],cl:'Un conte classique',
+ m:'On peut être courageux et rester gentil.',
+ q:['Qui vivait sous le pont ?','Comment les boucs ont-ils traversé ?','Pourquoi le troll était-il grognon ?'],
+ p:[
+ ['⛰️🐐','Il était une fois trois boucs, trois frères : un petit, un moyen et un grand. Ils vivaient au pied d’une montagne où l’herbe devenait rare.'],
+ ['🌉🌿','De l’autre côté de la rivière, il y avait une prairie pleine d’herbe verte et tendre. Pour y aller, il fallait traverser un vieux pont de bois.'],
+ ['👹🌉','Mais sous le pont vivait un troll grognon, avec un gros nez et des cheveux en bataille. Il n’aimait pas qu’on fasse du bruit sur son pont.'],
+ ['🐐👣','Le petit bouc passa le premier : trip, trap, trip, trap. « Qui marche sur mon pont ? » gronda le troll. « C’est moi, le petit bouc. Mon grand frère arrive, il te parlera mieux que moi ! » Et il passa.'],
+ ['🐐🐐','Le bouc moyen passa ensuite : trip, trap, trip, trap. « Qui fait ce bruit ? » « C’est moi, le bouc moyen. Attends notre grand frère, c’est lui le plus sage. » Et il traversa aussi.'],
+ ['🐐💪','Enfin, le grand bouc arriva : TRIP, TRAP, TRIP, TRAP ! Le pont tremblait. Le troll sortit, l’air fâché. Mais le grand bouc resta calme et courageux. « Pourquoi es-tu si grognon, troll ? »'],
+ ['👹😢','Le troll fut tout surpris. Personne ne lui avait jamais demandé ça. « Tout le monde fait du bruit au-dessus de ma tête, et personne ne vient jamais me dire bonjour. Je suis tout seul. »'],
+ ['🐐💡','Le grand bouc réfléchit. « Et si on marchait tout doucement, et qu’on venait te dire bonjour chaque jour ? Tu pourrais aussi venir manger avec nous dans la prairie. »'],
+ ['🌿👹','Le troll sourit pour la première fois depuis très longtemps. Il suivit le grand bouc dans la prairie, où les trois frères l’accueillirent. Ils partagèrent l’herbe et les fleurs.'],
+ ['🌙🌉','Depuis, les boucs traversent le pont sur la pointe des sabots en disant « Bonsoir, troll ! » Et le troll, sous son pont, s’endort content, parce qu’il a enfin des amis.']]},
+{id:'kiko',t:'Kiko, le petit kangourou qui sautait trop haut',a:'🦘',scene:'savane',c:['#ffbf80','#b2552a'],th:['corps','emotions','famille'],cl:'',
+ m:'Apprendre à se calmer, c’est aussi un super-pouvoir.',
+ q:['Pourquoi Kiko sautait-il partout ?','Quelle astuce Maman lui a-t-elle apprise ?','Que fais-tu quand tu as trop d’énergie ?'],
+ p:[
+ ['☀️🦘','Dans les grandes plaines rouges vivait Kiko, un petit kangourou plein d’énergie. Il sautait du matin au soir : boing, boing, boing ! Il sautait si haut qu’il touchait presque les nuages.'],
+ ['🦘💥','Mais parfois, Kiko sautait trop fort. Il renversait les nids, faisait peur aux lézards et marchait sur les fleurs. « Kiko, calme-toi ! » lui disait-on. Mais il n’y arrivait pas.'],
+ ['🌙😫','Le soir, c’était pire. Ses pattes avaient encore envie de sauter, et il n’arrivait pas à dormir. Il gigotait dans la poche de sa maman. « Je ne peux pas m’arrêter ! »'],
+ ['🦘💛','Maman Kangourou le serra contre elle. « Je vais t’apprendre un secret. Pose ta patte sur ton ventre. Respire tout doucement, comme si tu sentais une fleur… et souffle, comme pour éteindre une bougie. »'],
+ ['🌸🕯️','Kiko essaya. Sentir la fleur… souffler la bougie. Une fois, deux fois, trois fois. Son cœur battait moins vite. Ses pattes étaient plus tranquilles. « Oh ! Ça marche ! »'],
+ ['☀️🦎','Le lendemain, en jouant, Kiko sentit qu’il allait encore sauter trop fort, tout près d’un lézard endormi. Il s’arrêta, sentit la fleur, souffla la bougie… et passa à côté tout doucement.'],
+ ['🦎😊','Le lézard ouvrit un œil. « Merci, Kiko, d’avoir fait attention. » Kiko était très fier. Il avait encore toute son énergie, mais maintenant, c’est lui qui la guidait.'],
+ ['🏆🦘','Quelques jours plus tard, il y eut un grand concours de sauts. Kiko sauta plus haut que tout le monde ! Mais il atterrit doucement, sans rien écraser. Tous les animaux applaudirent.'],
+ ['🌅🦘','Le soir venu, Kiko grimpa dans la poche de sa maman. Il posa sa patte sur son ventre, sentit la fleur, souffla la bougie. Ses yeux devenaient lourds, lourds…'],
+ ['🌙⭐','« Bonne nuit, mon petit sauteur », murmura Maman Kangourou. Kiko sourit et s’endormit, bien au chaud, en rêvant qu’il sautait de nuage en nuage, tout doucement.']]},
+{id:'mila',t:'Mila, la petite luciole qui n’osait pas briller',a:'✨',scene:'nuit',c:['#c6ff8a','#2a3a6a'],th:['emotions','courage','amitie'],cl:'',
+ m:'Ta lumière est précieuse, même si elle est petite.',
+ q:['Pourquoi Mila cachait-elle sa lumière ?','Qui a eu besoin de sa lumière ?','Qu’est-ce qui te rend fier de toi ?'],
+ p:[
+ ['🌙🌿','Dans une prairie, au bord d’un étang, vivaient des centaines de lucioles. Chaque nuit, elles allumaient leurs petites lumières et dansaient au-dessus de l’eau comme des étoiles.'],
+ ['✨😶','Parmi elles vivait Mila. Sa lumière était plus petite que celle des autres, d’un vert tout pâle. Elle avait honte. Alors elle restait cachée sous une feuille, lumière éteinte.'],
+ ['✨💬','« Viens danser, Mila ! » disaient ses amies. « Non, ma lumière est trop petite, elle ne sert à rien. » Et elle regardait les autres briller, un peu triste.'],
+ ['🐛😢','Une nuit, Mila entendit un petit bruit. C’était une chenille qui pleurait. « Je me suis perdue dans les hautes herbes, et il fait si noir que je ne retrouve plus ma maison. »'],
+ ['✨🤔','Les autres lucioles dansaient loin, au-dessus de l’étang. Il n’y avait que Mila. Elle hésita… puis elle prit une grande inspiration et alluma sa petite lumière.'],
+ ['🐛✨','« Oh ! Je vois le chemin ! » s’écria la chenille. Une petite lumière douce, c’était exactement ce qu’il fallait : elle éclairait sans éblouir. Mila guida la chenille entre les brins d’herbe.'],
+ ['🍃🏠','Elles arrivèrent enfin devant une grande feuille de chêne : la maison de la chenille. Sa maman l’attendait, toute inquiète. « Merci, petite luciole ! Sans toi, elle serait encore perdue. »'],
+ ['✨💛','Mila sentit sa lumière devenir un peu plus chaude, un peu plus brillante. Elle n’avait plus honte. Sa lumière était petite, mais elle avait aidé quelqu’un.'],
+ ['🌊✨','Elle s’envola rejoindre les autres au-dessus de l’étang. Pour la première fois, elle dansa avec elles, sa petite lumière verte au milieu des autres. Et elle trouva ça magnifique.'],
+ ['🌙🌿','Ce soir encore, si tu regardes bien par la fenêtre, tu verras peut-être une toute petite lumière verte qui danse. C’est Mila, qui te souhaite une très bonne nuit.']]}
+);
+STORIES.push(
+{id:'navet',t:'Le gros navet',a:'🥕',scene:'jardin',c:['#d8f0a0','#5a7a2a'],th:['famille','amitie','courage'],cl:'Un conte classique',
+ m:'Ensemble, même les plus petits font une grande différence.',
+ q:['Qui a aidé Papi à tirer le navet ?','Qui était le plus petit de tous ?','Qu’avez-vous fait avec le navet ?'],
+ p:[
+ ['👴🌱','Au printemps, Papi planta une petite graine de navet dans son jardin. Il l’arrosa chaque jour en lui disant : « Pousse, mon petit navet, pousse bien gros et bien sucré ! »'],
+ ['🌱☀️','Le navet poussa, poussa, et devint énorme ! Ses feuilles étaient plus hautes que la barrière du jardin. « Il est temps de le récolter », dit Papi en retroussant ses manches.'],
+ ['👴💪','Papi attrapa les feuilles et tira, tira de toutes ses forces. Hisse ! Mais le navet ne bougea pas d’un millimètre. « Mamie ! Viens m’aider ! »'],
+ ['👵👴','Mamie attrapa Papi par la taille. Papi tira le navet, Mamie tira Papi. Hisse ! Hisse ! Rien à faire. « Petite-fille ! Viens nous aider ! »'],
+ ['👧👵','La petite-fille attrapa Mamie, qui tenait Papi, qui tenait le navet. Hisse ! Hisse ! Le navet resta bien planté. Alors la petite-fille appela le chien.'],
+ ['🐶👧','Le chien tira la petite-fille, qui tira Mamie, qui tira Papi, qui tira le navet. Hisse ! Toujours rien ! Le chien appela le chat, et le chat se joignit à la file.'],
+ ['🐱🐶','Hisse ! Hisse ! Le navet bougea un tout petit peu… mais il resta dans la terre. « Il nous manque juste un petit coup de main », soupira Papi, tout essoufflé.'],
+ ['🐭✨','Alors une toute petite souris sortit de son trou. « Je peux aider, moi aussi ? » Tout le monde sourit : elle était si petite ! « Bien sûr, viens ! » Elle attrapa la queue du chat.'],
+ ['🥕🎉','La souris tira le chat, qui tira le chien, qui tira la petite-fille, qui tira Mamie, qui tira Papi, qui tira le navet. HISSE ! Et pop ! Le navet sortit, et tout le monde tomba dans l’herbe en riant.'],
+ ['🍲🌙','Le soir, Mamie fit une grande soupe de navet, et tout le monde mangea autour de la table, même la souris, qui eut la place d’honneur. Puis chacun alla dormir, le ventre plein et le cœur content.']]},
+{id:'soupe',t:'La soupe au caillou',a:'🪨',scene:'montagne',c:['#c9b8a0','#5a4a3a'],th:['amitie','famille','courage'],cl:'Un conte classique',
+ m:'Quand chacun apporte un peu, on obtient beaucoup.',
+ q:['Que mettait le voyageur dans la marmite ?','Qu’ont apporté les habitants ?','Qu’est-ce que tu pourrais partager avec tes amis ?'],
+ p:[
+ ['🚶🌲','Un soir d’automne, un voyageur fatigué arriva dans un petit village. Il avait faim, mais il n’avait plus rien dans son sac, à part une grande marmite et un caillou tout lisse.'],
+ ['🏠🚪','Il frappa aux portes, mais les habitants avaient peur de manquer et ne voulaient rien partager. « Nous n’avons rien », disaient-ils en refermant vite la porte.'],
+ ['🔥🪨','Alors le voyageur alluma un feu sur la place du village, remplit sa marmite d’eau, et y déposa son caillou. « Je vais faire ma fameuse soupe au caillou ! » dit-il tout fort.'],
+ ['👦👀','Un petit garçon s’approcha, curieux. « Une soupe avec un caillou ? » « Oui, elle est délicieuse ! Mais elle serait encore meilleure avec une carotte… » Le garçon courut chercher une carotte.'],
+ ['🥕👵','Une grand-mère vint voir. « Hum, avec un oignon, ce serait parfait », dit le voyageur. La grand-mère revint avec deux oignons. Petit à petit, tout le village sortit des maisons.'],
+ ['🥔🧂','L’un apporta des pommes de terre, l’autre du sel, un autre des herbes du jardin, un autre encore un morceau de pain. Tout le monde mettait quelque chose dans la marmite.'],
+ ['🍲😋','Bientôt, une odeur merveilleuse remplit toute la place. Le voyageur goûta avec une grande cuillère. « C’est la meilleure soupe au caillou que j’aie jamais faite ! »'],
+ ['🥣👨‍👩‍👧','On sortit des tables et des bols. Tout le village mangea ensemble sous les étoiles, en riant et en chantant. Personne ne s’était autant amusé depuis longtemps.'],
+ ['🪨💝','Le lendemain matin, le voyageur repartit. Avant de partir, il offrit son caillou au petit garçon. « Garde-le. Quand tu voudras faire une fête, souviens-toi : il suffit que chacun apporte un peu. »'],
+ ['🌙🏠','Depuis, chaque automne, le village fait une grande soupe au caillou sur la place. Et le petit garçon garde le caillou près de son lit, comme un trésor qui rend les gens heureux.']]},
+{id:'filou',t:'Filou, le chiot qui cherchait sa place',a:'🐶',scene:'jardin',c:['#ffd9a0','#a8662a'],th:['famille','emotions','fratrie'],cl:'',
+ m:'Dans une famille, il y a toujours une place pour chacun.',
+ q:['Pourquoi Filou se sentait-il de trop ?','Quelle place a-t-il trouvée ?','Quelle est ta place préférée à la maison ?'],
+ p:[
+ ['🏡🐶','Filou était un petit chiot aux oreilles toutes molles. Il venait d’arriver dans sa nouvelle maison, avec une famille, un vieux chat et un poisson rouge.'],
+ ['🐱🛋️','Le premier jour, il voulut s’installer sur le canapé. Mais le vieux chat, Minouche, y dormait déjà. « Pfff, c’est ma place ! » souffla-t-elle. Filou recula.'],
+ ['🐟🪟','Il alla près de la fenêtre, mais c’était là que nageait le poisson rouge dans son bocal. Il essaya la cuisine, mais Papa lui dit gentiment : « Pas ici, Filou, je cuisine. »'],
+ ['🐶😔','Filou s’assit au milieu du couloir, tout triste. « Toutes les places sont déjà prises… Peut-être que je n’ai pas de place, moi. » Il posa sa tête sur ses pattes.'],
+ ['👦👀','Le petit garçon de la maison le vit. Il s’assit à côté de lui. « Qu’est-ce qu’il y a, Filou ? Tu es perdu ? » Filou poussa un petit gémissement.'],
+ ['👦🧸','Le garçon réfléchit, puis il eut une idée. Il alla chercher une vieille couverture toute douce et un coussin, et les posa au pied de son lit. « Voilà, c’est ton coin à toi ! »'],
+ ['🐶😊','Filou renifla la couverture. Elle sentait bon, elle sentait le garçon. Il tourna trois fois sur lui-même et se coucha en boule. C’était parfait.'],
+ ['🐱🐶','Plus tard, Minouche passa devant la chambre. Elle regarda Filou, puis vint s’allonger à côté de lui, sans rien dire. Filou remua doucement la queue. Ils étaient devenus amis.'],
+ ['👨‍👩‍👦💛','Le soir, toute la famille vint dire bonne nuit. « Tu vois, Filou, tu as ta place ici. Tu fais partie de la famille maintenant. » Filou lécha la main du garçon.'],
+ ['🌙🐶','Et quand la lumière s’éteignit, Filou s’endormit dans son petit coin, au pied du lit de son meilleur ami, en rêvant de grandes courses dans le jardin.']]},
+{id:'olga',t:'Olga, la petite ourse qui voulait voir la neige',a:'🐻‍❄️',scene:'neige',c:['#d6f0ff','#5a7ab8'],th:['famille','emotions'],cl:'',
+ m:'Les plus belles choses valent la peine d’être attendues.',
+ q:['Pourquoi Olga devait-elle dormir ?','Que voulait-elle voir ?','Qu’est-ce que tu attends avec impatience ?'],
+ p:[
+ ['🍂🐻','C’était la fin de l’automne. Les feuilles tombaient, et dans la forêt, Maman Ourse préparait la grotte pour le long sommeil de l’hiver. Mais sa petite Olga, elle, n’avait pas sommeil du tout.'],
+ ['❄️💭','« Maman, je veux voir la neige ! Tout le monde dit qu’elle est blanche et douce comme du coton. Moi, je dors toujours quand elle tombe ! » Maman Ourse sourit tendrement.'],
+ ['🐻🛌','« Les oursons ont besoin de dormir tout l’hiver pour grandir et devenir forts, ma chérie. » Olga fit la moue. Elle se coucha, mais garda un œil ouvert, bien décidée à ne pas s’endormir.'],
+ ['🐿️🌰','Un écureuil passa devant la grotte avec ses noisettes. « Tu ne dors pas, Olga ? » « Je veux voir la neige ! » « Elle n’est pas encore là. Mais je te promets de te réveiller quand elle tombera. »'],
+ ['😴💤','Rassurée, Olga bâilla un grand coup. Blottie contre sa maman, elle ferma enfin les yeux. Et elle dormit, dormit, pendant que dehors, le vent devenait froid.'],
+ ['❄️✨','Une nuit, il se mit à neiger. De gros flocons tombaient doucement sur la forêt. L’écureuil tint sa promesse : il gratta à l’entrée de la grotte. « Olga ! Olga ! La neige est là ! »'],
+ ['🐻😮','Olga ouvrit les yeux et sortit le bout de son museau. Tout était blanc, brillant, silencieux. Un flocon se posa sur son nez. Il était froid… et il fondit en la chatouillant !'],
+ ['❄️😄','Elle fit quelques pas dans la neige, laissa de jolies traces de pattes, et goba un flocon. « C’est encore plus beau que dans mes rêves ! » chuchota-t-elle, émerveillée.'],
+ ['🐻💛','Mais bientôt, ses paupières devinrent lourdes. Elle avait vu la neige, son cœur était rempli de joie. « Merci, écureuil. Maintenant, je peux retourner dormir. »'],
+ ['🌙❄️','Olga se blottit de nouveau contre sa maman, toute chaude. Et jusqu’au printemps, elle rêva de flocons qui dansaient, de traces de pattes et de forêts toutes blanches.']]},
+{id:'tim',t:'Tim, le petit escargot qui voulait voyager',a:'🐌',scene:'jardin',c:['#b8e8a8','#3a6a4a'],th:['courage','amitie'],cl:'',
+ m:'Le monde est grand, et chaque petit pas compte.',
+ q:['Où voulait aller Tim ?','Qui l’a aidé en chemin ?','Si tu pouvais voyager, où irais-tu ?'],
+ p:[
+ ['🌿🐌','Tim était un petit escargot qui vivait sous une feuille de salade, au fond du jardin. Il avait toujours vécu au même endroit, mais il rêvait d’aventures.'],
+ ['🌳💭','Au loin, tout au bout du jardin, il voyait un grand pommier. « Un jour, j’irai là-bas, tout en haut, pour voir le monde ! » disait-il. Ses amis riaient : « C’est bien trop loin pour un escargot ! »'],
+ ['🐌🌅','Un matin, Tim décida de partir. Il dit au revoir à sa feuille de salade, et commença à avancer. Tout doucement. Un tout petit peu. Puis encore un tout petit peu.'],
+ ['🐜🛤️','En chemin, il croisa une fourmi qui portait une miette. « Où vas-tu, petit escargot ? » « Au pommier ! » « C’est loin ! Suis le chemin de cailloux blancs, c’est plus facile. » Tim la remercia.'],
+ ['🌧️🍄','Il se mit à pleuvoir. Tim adorait la pluie ! Il glissait encore mieux sur l’herbe mouillée. Il fit une pause sous un champignon et regarda les gouttes danser.'],
+ ['🦋💬','Le lendemain, un papillon se posa près de lui. « Tu vas vraiment jusqu’au pommier ? Bravo ! Moi, j’y vais en volant. Je te dirai ce qu’on voit d’en haut, pour t’encourager. »'],
+ ['🌳🐌','Jour après jour, Tim avançait. Il traversa la pelouse, longea le potager, contourna l’arrosoir. Et un matin, il arriva enfin au pied du grand pommier.'],
+ ['⬆️🍂','Il commença à grimper le long du tronc. C’était très haut ! Mais il ne s’arrêta pas. Le papillon voletait autour de lui : « Courage, Tim, tu y es presque ! »'],
+ ['🍎🌄','Tout en haut, sur une grosse pomme rouge, Tim regarda autour de lui. Il voyait tout le jardin, la maison, les champs, et même le soleil qui se couchait au loin. C’était magnifique.'],
+ ['🌙🍎','« Je l’ai fait ! » murmura Tim, très fier. Ce soir-là, il rentra dans sa coquille, au creux d’une feuille du pommier, et s’endormit en rêvant de son prochain voyage.']]}
+);
+STORIES.push(
+{id:'cordonnier',t:'Le cordonnier et les petits lutins',a:'👞',scene:'nuit',c:['#c9a27a','#4a2f5a'],th:['amitie','famille'],cl:'Un conte classique',
+ m:'Un cadeau fait avec le cœur en appelle un autre.',
+ q:['Qui fabriquait les chaussures la nuit ?','Quel cadeau le cordonnier leur a-t-il fait ?','À qui aimerais-tu faire une surprise ?'],
+ p:[
+ ['🏠👞','Dans une petite rue vivaient un vieux cordonnier et sa femme. Ils fabriquaient des chaussures, mais ils étaient devenus très pauvres. Un soir, il ne leur restait plus qu’un seul morceau de cuir.'],
+ ['✂️🌙','Le cordonnier découpa le cuir pour faire une paire de chaussures, le posa sur sa table, et alla se coucher en se disant : « Je les coudrai demain matin. »'],
+ ['🌅✨','Au réveil, quelle surprise ! Sur la table, il y avait une paire de chaussures magnifiques, cousues à petits points parfaits. Une dame les acheta le jour même, et le cordonnier put acheter du cuir pour deux paires.'],
+ ['👞👞','Il découpa le cuir et alla dormir. Le lendemain, deux paires l’attendaient, encore plus belles ! Et cela continua chaque nuit. Le cordonnier et sa femme n’étaient plus pauvres du tout.'],
+ ['🕯️👀','Un soir, sa femme lui dit : « J’aimerais savoir qui nous aide. » Ils se cachèrent derrière un rideau, avec une bougie. À minuit, la porte s’ouvrit tout doucement…'],
+ ['🧚🧚','Deux petits lutins entrèrent en dansant. Ils grimpèrent sur la table et se mirent à coudre, à taper, à lisser, si vite qu’on voyait à peine leurs mains. Mais ils n’avaient que de vieux habits tout troués.'],
+ ['🧵💛','« Ils ont l’air d’avoir froid », murmura la femme. « Faisons-leur un cadeau pour les remercier ! » Elle cousit deux petites chemises, deux pantalons et deux bonnets. Le cordonnier fabriqua deux paires de minuscules chaussures.'],
+ ['🎁🌙','Le soir, au lieu du cuir, ils posèrent les petits vêtements sur la table, puis se cachèrent à nouveau. À minuit, les lutins arrivèrent et trouvèrent les cadeaux.'],
+ ['🧚🎉','Ils les essayèrent en riant : tout leur allait parfaitement ! Ils dansèrent sur la table, sur les chaises, et sortirent en chantant : « Nous voilà beaux comme des princes ! »'],
+ ['🏠⭐','Les lutins ne revinrent plus, mais le cordonnier et sa femme furent heureux toute leur vie. Et chaque soir, ils laissaient une petite bougie allumée à la fenêtre, au cas où leurs amis passeraient dire bonjour.']]},
+{id:'renne',t:'Rubis, la petite renne au nez qui brille',a:'🦌',scene:'neige',c:['#ffd6d6','#a83a3a'],th:['difference','courage','amitie'],cl:'',
+ m:'Ce qui nous rend différent peut éclairer le chemin des autres.',
+ q:['Pourquoi Rubis cachait-elle son nez ?','Comment a-t-elle aidé le troupeau ?','Qu’est-ce qui brille en toi ?'],
+ p:[
+ ['❄️🦌','Tout au nord, là où la neige ne fond jamais, vivait un troupeau de rennes. Parmi eux, il y avait Rubis, une petite renne avec un nez rouge qui brillait comme une lanterne.'],
+ ['🦌😳','Rubis n’aimait pas son nez. Les autres faons la regardaient bizarrement. Alors elle le cachait sous son écharpe, ou baissait la tête dans la neige pour qu’on ne le voie pas.'],
+ ['🦌🦌','Quand les faons jouaient à cache-cache, Rubis perdait toujours : son nez brillait même derrière les sapins ! « Trouvée ! » criaient-ils en riant. Rubis soupirait.'],
+ ['🌨️🌬️','Un soir, le troupeau devait traverser la grande plaine pour rejoindre la forêt d’hiver. Mais une tempête de neige se leva. On ne voyait plus rien, ni le ciel, ni le chemin.'],
+ ['🦌😟','Les rennes s’arrêtèrent, inquiets. Les petits se serraient contre leurs mamans. « On va se perdre ! » Le vieux chef du troupeau ne savait plus où aller.'],
+ ['🔴✨','Rubis prit une grande inspiration. Elle retira son écharpe. Son nez brilla dans la tempête, rouge et chaud, comme un petit phare. « Suivez-moi ! Je vois le chemin ! »'],
+ ['🦌🦌','Un par un, les rennes suivirent la petite lumière rouge. Rubis marchait devant, la tête haute, éclairant la neige. Personne ne se perdit.'],
+ ['🌲🏠','Enfin, ils arrivèrent à la forêt d’hiver, à l’abri du vent. Tout le troupeau entoura Rubis. « Sans toi, nous serions encore perdus dans la tempête ! »'],
+ ['🦌💛','Les faons s’approchèrent, un peu gênés. « Pardon, Rubis. Ton nez, c’est le plus beau nez du monde. » Rubis sourit, et son nez brilla encore plus fort, de bonheur.'],
+ ['🌙❄️','Depuis ce jour, Rubis ne cache plus jamais son nez. Le soir, les petits rennes s’endorment près d’elle, rassurés par sa douce lumière rouge qui brille dans la nuit.']]},
+{id:'grain',t:'Le petit grain de sable',a:'🏖️',scene:'mer',c:['#ffe6a8','#3a8ab8'],th:['emotions','courage'],cl:'',
+ m:'Même tout petit, chacun a une place importante dans le monde.',
+ q:['Pourquoi le grain de sable se trouvait-il inutile ?','Que s’est-il passé dans l’huître ?','Qu’est-ce qui te rend précieux ?'],
+ p:[
+ ['🏖️☀️','Sur une grande plage dorée vivait un tout petit grain de sable. Autour de lui, il y avait des milliards d’autres grains, tous pareils. Personne ne le remarquait.'],
+ ['🐚😔','« Je suis si petit, » soupirait-il. « Les coquillages sont beaux, les galets sont lisses, les étoiles de mer sont jolies. Moi, je ne sers à rien. »'],
+ ['🌊💨','Un jour, une grosse vague arriva et l’emporta avec elle. Il roula, roula sous l’eau, et tomba tout au fond de la mer, au milieu des algues et des poissons colorés.'],
+ ['🦪😮','Il glissa dans une huître entrouverte. Clac ! L’huître se referma. Il faisait tout noir. « Oh non, me voilà enfermé ! » dit le petit grain, un peu inquiet.'],
+ ['🦪💬','« N’aie pas peur », dit l’huître d’une voix douce. « Reste avec moi un moment. Je vais prendre soin de toi. » Et elle l’enveloppa d’une couche toute douce et nacrée.'],
+ ['🌙🌊','Les jours passèrent, puis les mois. Chaque nuit, l’huître ajoutait une nouvelle couche brillante autour du petit grain. Il se sentait bien, au chaud, bercé par la mer.'],
+ ['✨🦪','Un matin, l’huître s’ouvrit doucement. La lumière du soleil traversa l’eau. Le petit grain de sable se regarda… il était devenu une perle, ronde, blanche et brillante !'],
+ ['🐠😍','Les poissons s’approchèrent, émerveillés. « Qu’elle est belle ! » Le petit grain n’en revenait pas. « C’est moi ? Le petit grain de sable de rien du tout ? »'],
+ ['🦪💛','« Oui, » sourit l’huître. « Sans toi, il n’y aurait pas de perle. Tout ce qui est grand commence par quelque chose de tout petit. »'],
+ ['🌙✨','Ce soir-là, la perle brilla doucement au fond de la mer, comme une petite lune. Et elle ne se trouva plus jamais inutile. Bonne nuit, petit grain de sable devenu trésor.']]},
+{id:'balou',t:'Balou, l’ours qui avait perdu son doudou',a:'🧸',scene:'foret',c:['#d9b38c','#6a4a2a'],th:['emotions','amitie','famille'],cl:'',
+ m:'Quand on a du chagrin, nos amis sont là pour nous aider.',
+ q:['Qu’a perdu Balou ?','Qui l’a aidé à chercher ?','Comment s’appelle ton doudou ?'],
+ p:[
+ ['🌲🧸','Dans la forêt, Balou le petit ours avait un doudou qu’il adorait : un petit lapin en tissu, tout doux, avec une oreille un peu décousue. Il s’appelait Pompon.'],
+ ['🌼🏃','Un après-midi, Balou joua dans la clairière avec Pompon. Il courut après les papillons, grimpa sur les rochers, fit des roulades dans l’herbe. Quelle belle journée !'],
+ ['🌅😱','Mais le soir, au moment de dormir, Balou chercha son doudou. Pompon n’était plus là ! « Maman ! J’ai perdu Pompon ! Je ne peux pas dormir sans lui ! » Et il se mit à pleurer.'],
+ ['🐻🔦','Maman Ourse le consola. « On va le retrouver, mon cœur. Viens, on va refaire le chemin de ta journée. » Elle prit une lanterne, et ils sortirent dans la forêt.'],
+ ['🦉💬','Sur une branche, la chouette les vit passer. « Vous cherchez quelque chose ? » « Mon doudou Pompon, un petit lapin en tissu ! » « Je vois très bien la nuit, je vais vous aider ! »'],
+ ['🦔🌿','Le hérisson sortit de son tas de feuilles. « Je peux fouiller dans les buissons ! » Les lucioles arrivèrent aussi pour éclairer le chemin. Toute la forêt cherchait Pompon.'],
+ ['🪨👀','Ils regardèrent près des rochers : rien. Dans la clairière : rien. Balou commençait à perdre espoir. Soudain, la chouette s’écria : « Là ! Près du ruisseau ! »'],
+ ['🧸✨','Pompon était assis au pied d’un saule, comme s’il attendait. Balou courut le prendre dans ses bras et le serra très fort. « Pompon ! Je ne te perdrai plus jamais ! »'],
+ ['🐻💛','« Merci, merci à tous ! » dit Balou à ses amis. La chouette, le hérisson et les lucioles étaient tout contents. Retrouver un doudou, c’est la plus belle des missions.'],
+ ['🌙🧸','De retour dans la grotte, Balou se blottit contre sa maman, Pompon bien serré contre son cœur. Ses yeux se fermèrent tout doucement. Bonne nuit, Balou. Bonne nuit, Pompon.']]},
+{id:'colibri',t:'La légende du petit colibri',a:'🐦',scene:'foret',c:['#8ff0c0','#1f6a5a'],th:['courage','amitie'],cl:'Un conte classique',
+ m:'Chacun peut faire sa part, même la plus petite.',
+ q:['Que faisait le colibri avec ses gouttes d’eau ?','Pourquoi les autres animaux se moquaient-ils ?','Quelle petite chose peux-tu faire pour aider ?'],
+ p:[
+ ['🌳🐦','Dans une grande forêt vivaient toutes sortes d’animaux : des singes, des jaguars, des tortues, des toucans… et un tout petit colibri, aux plumes vertes et brillantes.'],
+ ['🌬️🔥','Un jour d’été très sec, un grand feu commença au bout de la forêt. Tous les animaux s’enfuirent vers la rivière, effrayés, et regardèrent la fumée de loin, sans bouger.'],
+ ['🐦💧','Seul le petit colibri s’activait. Il volait jusqu’à la rivière, prenait une goutte d’eau dans son bec, et allait la jeter sur le feu. Puis il revenait, et recommençait.'],
+ ['🐒😂','Le singe se moqua : « Petit colibri, tu crois vraiment que tu vas éteindre ce feu avec tes gouttes d’eau ? » Les autres animaux rirent aussi.'],
+ ['🐦💬','Le colibri s’arrêta un instant. « Je sais bien que je n’y arriverai pas tout seul. Mais je fais ma part. » Et il repartit chercher une autre goutte.'],
+ ['🐢🤔','La tortue réfléchit. « Il a raison… » Elle entra dans la rivière, remplit sa carapace de boue mouillée, et alla la déposer au bord du feu.'],
+ ['🐘💦','Alors l’éléphant remplit sa trompe et arrosa les flammes. Les singes formèrent une chaîne avec des feuilles pleines d’eau. Les oiseaux apportèrent des gouttes, comme le colibri.'],
+ ['🌧️🌳','Tous ensemble, ils travaillèrent sans s’arrêter. Et bientôt, le ciel se couvrit et une pluie douce se mit à tomber, aidant les animaux à éteindre les dernières flammes.'],
+ ['🌱💛','La forêt était sauvée. Les animaux entourèrent le petit colibri. « C’est toi qui nous as montré l’exemple. Merci, petit colibri. » Et de petites pousses vertes commencèrent déjà à sortir de terre.'],
+ ['🌙🐦','Ce soir-là, le petit colibri s’endormit dans son nid, fatigué mais heureux. Il avait appris que même le plus petit des oiseaux peut changer le monde, une goutte à la fois.']]}
+);
+STORIES.push(
+{id:'chaperon',t:'Le Petit Chaperon rouge',a:'👧',scene:'foret',c:['#ff8f8f','#8a2a3a'],th:['famille','courage'],cl:'Un conte classique',
+ m:'On écoute les conseils de ceux qui nous aiment, et on ne parle pas aux inconnus.',
+ q:['Que portait le Petit Chaperon rouge à sa grand-mère ?','Quel conseil sa maman lui avait-elle donné ?','Que fais-tu si un inconnu te parle ?'],
+ p:[
+ ['👧🧺','Il était une fois une petite fille qui portait toujours une jolie cape rouge. Tout le monde l’appelait le Petit Chaperon rouge.'],
+ ['👩🥧','Un matin, sa maman lui dit : « Grand-mère est un peu malade. Porte-lui cette galette et ce petit pot de miel. Reste bien sur le chemin et ne parle pas aux inconnus. »'],
+ ['🌲🌸','Le Petit Chaperon rouge partit dans la forêt avec son panier. Les oiseaux chantaient, et de jolies fleurs poussaient au bord du chemin.'],
+ ['🐺💬','Un loup sortit de derrière un arbre. « Bonjour, petite. Où vas-tu donc ? » Mais le Petit Chaperon rouge se souvint des paroles de sa maman. « Je ne parle pas aux inconnus ! »'],
+ ['👧💨','Et elle continua tout droit sur le chemin, sans s’arrêter ni cueillir de fleurs. Le loup resta tout bête, la bouche ouverte.'],
+ ['🪓👨','Un peu plus loin, elle croisa le bûcheron, un ami de la famille. « Un loup traîne dans la forêt », lui dit-elle. « Merci de me prévenir, je vais t’accompagner jusqu’à chez ta grand-mère. »'],
+ ['🏡👵','Ils arrivèrent à la petite maison. Grand-mère était dans son lit, et elle fut si heureuse de voir sa petite-fille qu’elle se sentit déjà mieux.'],
+ ['🐺😮','Par la fenêtre, le loup les regardait. Mais en voyant le grand bûcheron, il comprit qu’il n’avait rien à faire ici, et il repartit tout au fond de la forêt. On ne le revit jamais.'],
+ ['🥧☕','Grand-mère, le bûcheron et le Petit Chaperon rouge partagèrent la galette et le miel, avec une bonne tisane chaude. Grand-mère racontait des histoires, et tout le monde riait.'],
+ ['🌙👧','Le soir, le Petit Chaperon rouge rentra chez elle et raconta tout à sa maman. « Tu as été très sage et très courageuse », lui dit sa maman en la bordant. Et elle s’endormit, fière et heureuse.']]},
+{id:'princesse',t:'La princesse au petit pois',a:'👸',scene:'nuit',c:['#ffc6e8','#7a3a8a'],th:['famille','emotions'],cl:'Un conte classique',
+ m:'La vraie délicatesse se voit dans les petites choses.',
+ q:['Combien de matelas y avait-il sur le lit ?','Qu’y avait-il tout en dessous ?','Qu’est-ce qui t’aide à bien dormir ?'],
+ p:[
+ ['🏰🤴','Il était une fois un prince qui cherchait une princesse à épouser. Mais pas n’importe laquelle : il voulait une vraie princesse, douce et délicate.'],
+ ['🌍😔','Il voyagea partout. Il rencontra beaucoup de princesses, mais il n’était jamais sûr qu’elles soient de vraies princesses. Il rentra au château, un peu triste.'],
+ ['⛈️🚪','Un soir d’orage, quelqu’un frappa à la porte du château. C’était une jeune fille toute trempée par la pluie. « Je suis une princesse, je me suis perdue dans la tempête. »'],
+ ['👑🤔','La vieille reine la regarda. « Une princesse ? Nous allons bien voir. » Elle monta préparer la chambre d’amis, avec une petite idée en tête.'],
+ ['🟢🛏️','Sur le lit, elle posa un tout petit pois. Puis elle empila vingt matelas par-dessus, et encore vingt édredons tout moelleux. Le lit était si haut qu’il fallait une échelle !'],
+ ['👸🪜','La princesse grimpa tout en haut et se glissa sous les couvertures. « Bonne nuit », dit la reine avec un petit sourire. Et elle éteignit la bougie.'],
+ ['🌅😴','Le lendemain matin, la reine demanda : « Avez-vous bien dormi ? » « Oh, pas très bien ! » répondit la princesse. « Il y avait quelque chose de tout petit et de tout dur dans le lit. »'],
+ ['👑😄','La reine éclata de rire. « Sentir un petit pois sous vingt matelas et vingt édredons ! Seule une vraie princesse peut être aussi délicate ! »'],
+ ['🤴👸','Le prince était ravi. Il avait enfin trouvé sa princesse, et elle était gentille et drôle en plus. Ils se marièrent, et le petit pois fut gardé dans une jolie boîte en verre, au musée du château.'],
+ ['🌙🛏️','Depuis, chaque soir, la princesse vérifie son lit avant de se coucher, en riant. Puis elle s’endort, bien au chaud, dans un lit tout doux, sans aucun petit pois.']]},
+{id:'perlette',t:'Perlette, la goutte d’eau voyageuse',a:'💧',scene:'montagne',c:['#9fe3ff','#2a5a9a'],th:['courage','emotions'],cl:'',
+ m:'Chaque voyage nous ramène un jour à la maison.',
+ q:['Où Perlette est-elle allée ?','Comment est-elle remontée dans le ciel ?','Si tu étais une goutte d’eau, où irais-tu ?'],
+ p:[
+ ['☁️💧','Tout en haut, dans un gros nuage, vivait une petite goutte d’eau appelée Perlette. Avec ses milliers de sœurs, elle flottait au-dessus des montagnes.'],
+ ['🌧️⛰️','Un jour, le nuage devint lourd, et ploc ! Perlette tomba, tomba, et atterrit sur le sommet d’une montagne, au milieu des fleurs.'],
+ ['🏞️💧','Elle glissa entre les cailloux et rejoignit un petit ruisseau qui chantait. « Viens avec nous ! » disaient les autres gouttes. Et Perlette descendit la montagne en dansant.'],
+ ['🐟🌿','Le ruisseau devint une rivière. Perlette passa sous des ponts, à côté des poissons et des canards. Elle arrosa des arbres et fit boire une biche assoiffée.'],
+ ['🌊😮','Enfin, la rivière se jeta dans la mer immense. Perlette n’avait jamais vu autant d’eau ! Elle joua dans les vagues avec les dauphins et les poissons colorés.'],
+ ['☀️✨','Un matin, le soleil brilla très fort sur la mer. Perlette se sentit toute légère, si légère qu’elle se transforma en vapeur et s’éleva doucement dans les airs.'],
+ ['🎈💨','Elle monta, monta, toujours plus haut, portée par le vent chaud. En bas, elle voyait la mer, les plages et les villages tout petits.'],
+ ['☁️💛','Tout là-haut, elle retrouva ses sœurs gouttes, qui formaient un nouveau nuage tout blanc. « Perlette ! Tu es revenue ! Raconte-nous ton voyage ! »'],
+ ['💧💬','Perlette raconta la montagne, le ruisseau, la rivière, les poissons et la mer. Toutes les gouttes l’écoutaient, émerveillées.'],
+ ['🌙☁️','Ce soir-là, Perlette s’endormit dans son nuage, bercée par le vent. Demain, peut-être, elle repartira pour un nouveau voyage, peut-être sur ta fenêtre, toc, toc, toc.']]},
+{id:'gaspard',t:'Gaspard, le petit dragon qui éternuait',a:'🐲',scene:'montagne',c:['#9be58f','#2f6a3a'],th:['difference','corps','amitie'],cl:'',
+ m:'Ce qui nous gêne peut devenir utile pour les autres.',
+ q:['Que se passait-il quand Gaspard éternuait ?','Comment a-t-il aidé le village ?','Qu’est-ce qui te fait éternuer ?'],
+ p:[
+ ['⛰️🐲','Dans une grotte de la montagne vivait Gaspard, un petit dragon vert. Tous les dragons crachaient du feu, mais Gaspard, lui, n’y arrivait pas.'],
+ ['🤧✨','Par contre, quand il éternuait… Atchoum ! Il en sortait des milliers de petites étincelles colorées, comme un feu d’artifice ! Les autres dragons se moquaient de lui.'],
+ ['🐉😂','« Un dragon qui fait des paillettes ! » riaient-ils. Gaspard avait honte. Il essayait de ne jamais éternuer, et se bouchait le nez dès qu’il sentait une fleur.'],
+ ['🏘️🎉','En bas de la montagne, il y avait un village. Ce soir-là, c’était la grande fête de l’hiver. Mais la neige tombait si fort que personne n’arrivait à allumer les lampions.'],
+ ['👧😢','Les enfants du village étaient tristes. « Pas de lumière, pas de fête… » Gaspard les entendit depuis sa grotte et descendit voir, tout doucement.'],
+ ['🐲🌸','Une petite fille lui tendit un bouquet de fleurs séchées pour lui dire bonjour. Gaspard renifla… son nez le chatouilla… « A… a… ATCHOUM ! »'],
+ ['🎆✨','Des milliers d’étincelles colorées s’envolèrent dans le ciel ! Elles allumèrent tous les lampions d’un coup, et illuminèrent la place comme un arc-en-ciel.'],
+ ['👧😍','« Ouaaah ! » crièrent les enfants. « Encore, encore ! » La petite fille approcha encore ses fleurs, et Gaspard éternua, encore et encore, en riant.'],
+ ['🎉🐲','Ce fut la plus belle fête de l’hiver que le village ait jamais connue. Les dragons de la montagne, en voyant la lumière, descendirent aussi. Ils ne se moquèrent plus jamais de Gaspard.'],
+ ['🌙🐲','Depuis, chaque hiver, Gaspard est l’invité d’honneur de la fête. Et ce soir, il s’endort dans sa grotte en souriant, un petit bouquet de fleurs bien rangé à côté de lui.']]},
+{id:'zou',t:'Zou, le zèbre qui avait perdu ses rayures',a:'🦓',scene:'savane',c:['#e0e0e0','#3a3a3a'],th:['difference','amitie','emotions'],cl:'',
+ m:'Nos amis nous reconnaissent à notre cœur, pas à notre apparence.',
+ q:['Comment Zou a-t-il perdu ses rayures ?','Ses amis l’ont-ils reconnu ?','Qu’est-ce qui rend un ami spécial ?'],
+ p:[
+ ['🌅🦓','Dans la savane vivait Zou, un petit zèbre très fier de ses belles rayures noires et blanches. Il passait des heures à les admirer dans l’eau du lac.'],
+ ['🌧️🎨','Un jour, il joua dans une flaque de boue blanche, toute crayeuse. Il roula, roula… et quand il se releva, il était tout blanc ! Plus une seule rayure !'],
+ ['🦓😱','« Oh non ! Mes rayures ! » Zou courut vers ses amis. Mais en le voyant tout blanc, les autres zèbres hésitèrent. « Qui es-tu, toi ? »'],
+ ['🦓😢','Zou avait le cœur serré. « Sans mes rayures, personne ne me reconnaît… » Il s’assit sous un arbre, tout triste, et se mit à pleurer.'],
+ ['🦒💬','La girafe s’approcha. « Pourquoi tu pleures, petit cheval blanc ? » « Je ne suis pas un cheval, je suis Zou, le zèbre ! » La girafe le regarda attentivement.'],
+ ['🦒😊','« Zou ? Mais oui, je reconnais ton rire, et ta façon de remuer les oreilles quand tu es inquiet ! » Zou ouvrit de grands yeux. « Tu me reconnais vraiment ? »'],
+ ['🐘🐒','L’éléphant et le singe arrivèrent aussi. « C’est Zou ! Il n’y a que lui qui dit « youpi » comme ça ! » Et tous ses amis l’entourèrent en riant.'],
+ ['🐘💦','« Viens, » dit l’éléphant, « je vais t’aider. » Il remplit sa trompe d’eau fraîche et arrosa Zou. Splash ! La boue blanche glissa, et les rayures réapparurent, une à une.'],
+ ['🦓💛','Zou sauta de joie. Mais il avait compris quelque chose d’important : ses amis ne l’aimaient pas pour ses rayures. Ils l’aimaient pour son rire, sa gentillesse, pour lui.'],
+ ['🌙🦓','Ce soir-là, Zou s’endormit au milieu de ses amis, sous les étoiles de la savane. Et dans son rêve, il avait des rayures de toutes les couleurs de l’arc-en-ciel.']]},
+{id:'nuage',t:'Le petit bateau de papier',a:'⛵',scene:'mer',c:['#bfe8ff','#3a7ab8'],th:['courage','famille'],cl:'',
+ m:'Quelque part, quelqu’un attend toujours notre retour.',
+ q:['Qui a fabriqué le petit bateau ?','Quels animaux a-t-il rencontrés ?','Qu’est-ce que tu aimerais fabriquer avec du papier ?'],
+ p:[
+ ['👦📄','Un après-midi de pluie, un petit garçon plia une feuille de papier bleu et fabriqua un joli bateau. Il dessina dessus une étoile et écrivit son prénom.'],
+ ['🌧️⛵','Quand la pluie s’arrêta, il posa le bateau dans le ruisseau au fond du jardin. « Va, petit bateau, et reviens me raconter le monde ! »'],
+ ['🌊💨','Le petit bateau fila sur l’eau, tout content. Il passa sous un pont, contourna un caillou, et salua une grenouille qui lui fit coin-coin… non, crôa-crôa !'],
+ ['🦆🦆','Une famille de canards nagea à côté de lui. « Où vas-tu, petit bateau ? » « Je découvre le monde ! » Les canetons l’accompagnèrent un bout de chemin.'],
+ ['🍃😟','Mais le ruisseau devint plus rapide. Le petit bateau tournait, tanguait. Une feuille d’arbre se colla contre lui. « Oh là là, je vais me perdre ! »'],
+ ['🐢💪','Une vieille tortue nageait par là. « Monte sur mon dos, petit bateau, je te protège. » Et elle l’emporta doucement jusqu’à un étang calme, plein de nénuphars.'],
+ ['🌸🐸','Sur l’étang, les libellules dansaient et les grenouilles chantaient. Le petit bateau flotta au milieu des fleurs. C’était le plus bel endroit qu’il ait jamais vu.'],
+ ['🌬️🏡','Puis le vent se leva doucement et poussa le petit bateau. Il glissa, glissa… et reconnut soudain le vieux saule du jardin ! Le ruisseau faisait une boucle jusqu’à la maison.'],
+ ['👦😄','Le petit garçon était là, au bord de l’eau. « Mon bateau ! Tu es revenu ! » Il le prit délicatement, un peu mouillé, mais toujours avec son étoile.'],
+ ['🌙⛵','Le soir, il posa le bateau sur sa table de nuit pour qu’il sèche. Et en s’endormant, il rêva qu’il naviguait avec lui, sur l’étang aux nénuphars, sous un ciel plein d’étoiles.']]}
+);
+STORIES.forEach(s=>{s.full=1});
+const ALL=[...STORIES,...BOOKS];
+const B=Object.fromEntries(ALL.map(b=>[b.id,b]));
+
+/* ---------- Illustrations de couverture (SVG) ---------- */
+function stars(n,seed,h=60){let s='',x=seed;for(let i=0;i<n;i++){x=(x*9301+49297)%233280;const cx=x/233280*300;x=(x*9301+49297)%233280;const cy=x/233280*h;s+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(i%3?1:1.8)}" fill="#fff" opacity="${.5+(i%4)*.12}"/>`}return s}
+const SC={
+ nuit:(c)=>`${stars(26,7,170)}<circle cx="230" cy="70" r="28" fill="#fff4cf"/><circle cx="244" cy="62" r="26" fill="${c[1]}"/><path d="M0 320 Q75 280 150 300 T300 290 V400 H0z" fill="#000" opacity=".25"/>`,
+ foret:(c)=>`<circle cx="240" cy="70" r="26" fill="#fff4cf" opacity=".9"/>${[20,70,250,290].map((x,i)=>`<path d="M${x} ${330-i%2*20} l-34 0 l34 -${110+i%2*30} l34 ${110+i%2*30}z" fill="#0d3b2a" opacity="${.55+i%2*.2}"/>`).join('')}<path d="M0 330 Q150 300 300 330 V400 H0z" fill="#0b2e22" opacity=".6"/>`,
+ prairie:(c)=>`<circle cx="60" cy="70" r="30" fill="#fff6c9"/><path d="M0 300 Q90 260 180 290 T300 280 V400 H0z" fill="#6fd38a" opacity=".55"/>${[30,80,230,270,140].map((x,i)=>`<g transform="translate(${x} ${330+i%2*14})"><circle r="7" fill="${['#fff','#ffe066','#ff8fab'][i%3]}"/><circle r="2.6" fill="#ffb703"/></g>`).join('')}`,
+ mer:(c)=>`${[40,90,250,220,140,60].map((x,i)=>`<circle cx="${x}" cy="${80+i*42}" r="${5+i%3*4}" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/>`).join('')}<path d="M0 340 Q60 320 110 340 T220 335 T300 340 V400 H0z" fill="#f2d49b" opacity=".6"/><path d="M40 340 q-8 -40 4 -70 M52 340 q10 -36 -2 -60" stroke="#2ad19c" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+ montagne:(c)=>`<circle cx="230" cy="70" r="26" fill="#fff4cf"/><path d="M-20 330 L80 170 L180 330z" fill="#fff" opacity=".18"/><path d="M110 330 L210 150 L320 330z" fill="#fff" opacity=".26"/><path d="M190 196 l20 -46 l22 40 l-12 -6 l-10 10z" fill="#fff" opacity=".7"/><path d="M0 330 Q150 300 300 330 V400 H0z" fill="#000" opacity=".2"/>`,
+ ciel:(c)=>`<circle cx="70" cy="80" r="32" fill="#fff6c9"/>${[[60,150],[200,110],[150,230]].map(([x,y])=>`<g fill="#fff" opacity=".7"><circle cx="${x}" cy="${y}" r="20"/><circle cx="${x+22}" cy="${y-8}" r="24"/><circle cx="${x+46}" cy="${y}" r="18"/><rect x="${x}" y="${y}" width="46" height="18"/></g>`).join('')}`,
+ bambou:(c)=>`${[20,50,250,280].map((x,i)=>`<g stroke="#0e4d36" stroke-width="12" opacity="${.5+i%2*.25}"><line x1="${x}" y1="0" x2="${x}" y2="400"/>${[60,140,220,300].map(y=>`<line x1="${x-8}" y1="${y}" x2="${x+8}" y2="${y}" stroke-width="4"/>`).join('')}</g><path d="M${x} ${90+i*30} q20 -14 36 -6 q-16 12 -36 6z" fill="#0e4d36" opacity=".7"/>`).join('')}`,
+ jardin:(c)=>`<circle cx="235" cy="72" r="30" fill="#fff6c9"/><path d="M0 310 Q150 280 300 310 V400 H0z" fill="#4caf6a" opacity=".5"/>${[0,40,80,120,160,200,240,280].map(x=>`<rect x="${x+4}" y="262" width="22" height="70" rx="6" fill="#fff" opacity=".35"/>`).join('')}`,
+ savane:(c)=>`<circle cx="150" cy="210" r="70" fill="#ffe08a" opacity=".85"/><path d="M0 300 Q150 280 300 300 V400 H0z" fill="#6b2a0e" opacity=".45"/><g fill="#3b1a08" opacity=".75"><rect x="222" y="200" width="7" height="100"/><path d="M180 205 Q225 170 270 205 Q225 192 180 205z"/></g>`,
+ neige:(c)=>`${stars(14,5,140)}<path d="M0 300 Q80 270 160 295 T300 285 V400 H0z" fill="#fff" opacity=".85"/><path d="M200 300 l40 -60 l40 60z" fill="#e8f6ff" opacity=".9"/><path d="M20 305 l30 -40 l30 40z" fill="#e8f6ff" opacity=".8"/>${[40,110,170,250,80,220].map((x,i)=>`<circle cx="${x}" cy="${60+i*30}" r="${2+i%3}" fill="#fff" opacity=".8"/>`).join('')}`,
+ eucalyptus:(c)=>`<circle cx="60" cy="70" r="28" fill="#fff6c9"/><path d="M240 400 C235 300 250 200 236 80" stroke="#6b4a2b" stroke-width="18" fill="none" opacity=".7"/>${[[200,120],[270,170],[210,230],[275,280],[190,300]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="34" ry="14" fill="#2f8a6a" opacity=".7" transform="rotate(-20 ${x} ${y})"/>`).join('')}`,
+ arc:(c)=>`${['#ff6b6b','#ffb347','#ffe66d','#6bd68a','#5bc0ff','#a78bff'].map((col,i)=>`<path d="M${20+i*14} 320 A${130-i*14} ${130-i*14} 0 0 1 ${280-i*14} 320" fill="none" stroke="${col}" stroke-width="14" opacity=".8"/>`).join('')}${stars(10,3,120)}`
+};
+function pageArt(b,props,i){
+  const id='p'+b.id+i, P=[...(props||'')].filter(ch=>ch.trim()&&!/[‍️]/.test(ch));
+  const pos=[[48,190,44],[252,182,44],[44,300,34],[256,300,34]];
+  return `<svg viewBox="0 70 300 270" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.c[0]}"/><stop offset="1" stop-color="${b.c[1]}"/></linearGradient><radialGradient id="${id}h" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <rect width="300" height="400" fill="url(#${id})"/>${SC[b.scene](b.c)}<circle cx="150" cy="250" r="86" fill="url(#${id}h)"/>
+  ${P.slice(0,4).map((e,k)=>`<text x="${pos[k][0]}" y="${pos[k][1]}" text-anchor="middle" font-size="${pos[k][2]}" class="prop" style="animation-delay:${k*.4}s">${e}</text>`).join('')}
+  <text x="150" y="300" text-anchor="middle" font-size="${i%2?100:108}" class="hero-a" style="filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))">${b.a}</text></svg>`;
+}
+function cover(b,big){
+  const id='g'+b.id+(big?'b':'');
+  return `<svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(b.t)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b.c[0]}"/><stop offset="1" stop-color="${b.c[1]}"/></linearGradient><radialGradient id="${id}h" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+  <rect width="300" height="400" fill="url(#${id})"/>${SC[b.scene](b.c)}<circle cx="150" cy="228" r="96" fill="url(#${id}h)"/>
+  <text x="150" y="268" text-anchor="middle" font-size="128" style="filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))">${b.a}</text>
+  ${big?'':`<rect y="330" width="300" height="70" fill="#000" opacity=".18"/><text x="18" y="374" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="26" fill="#fff">${esc(({pauline:'Pauline',coloriage:'Coloriage'})[b.id]||b.t.split(',')[0])}</text>`}</svg>`;
+}
+
+/* ---------- Outils ---------- */
+const $=s=>document.querySelector(s);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const KEY='petitelune_v1';
+let S=(()=>{try{return Object.assign({fav:{},read:{},voice:true,rate:.85,pitch:1,vname:'',style:'conteuse',warm:false,last:null},JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return{fav:{},read:{},voice:true,rate:.85,pitch:1,vname:'',style:'conteuse',warm:false,last:null}}})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2000)}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const IC={
+ vol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 6c-2-1.6-5-2-8-1.5V19c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.5V4.5c-3-.5-6-.1-8 1.5zM12 6v14.5"/></svg>',
+ dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+ set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>'
+};
+
+/* ---------- Voix douce ---------- */
+const V={ok:typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined',voice:null,list:[],tok:0,audio:null};
+const vScore=v=>(/natural|neural|premium|enhanced|online/i.test(v.name)?6:0)+(/google/i.test(v.name)?4:0)+(/female|femme|amelie|amélie|audrey|marie|julie|denise|celine|céline|lea|léa|vivienne|eloise|éloïse/i.test(v.name)?2:0)+(/fr[-_]fr/i.test(v.lang)?2:0)+(v.localService?0:1);
+const FEM=/female|femme|amelie|amélie|audrey|marie|julie|denise|celine|céline|lea|léa|vivienne|eloise|éloïse|aurelie|virginie|-a$|frc-|fra-|#female|fr-fr-x-fr[ac]/i, MAS=/male|homme|thomas|paul|henri|claude|remy|rémy|nicolas|antoine|-b$|-d$|fr-fr-x-fr[bd]/i;
+const STYLES={conteuse:{n:'Conteuse douce',d:'Voix de femme, calme et chaleureuse',e:'🌸',rate:.85,pitch:1.05,g:'f'},conteur:{n:'Conteur tranquille',d:'Voix d’homme, posée et rassurante',e:'🌳',rate:.84,pitch:.98,g:'m'},berceuse:{n:'Berceuse',d:'Très lente, pour s’endormir',e:'🌙',rate:.72,pitch:1.02,g:'f'}};
+function styleVoice(g){const L=V.list;const m=L.filter(v=>g==='f'?FEM.test(v.name)&&!/\bmale\b/i.test(v.name):MAS.test(v.name)&&!FEM.test(v.name));return m[0]||L[0]||null}
+function pickVoice(){if(!V.ok)return;let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang))}catch(e){}V.list=vs.sort((a,b)=>vScore(b)-vScore(a));V.voice=V.list.find(v=>v.name===S.vname)||styleVoice((STYLES[S.style]||STYLES.conteuse).g)||null}
+if(V.ok){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+let HA=false,AUTO=false,HB=null,HBLOB=null;const HUM={};
+function hush(){V.tok++;HA=false;HB=null;document.querySelectorAll('.speaking').forEach(e=>e.classList.remove('speaking'));if(V.ok)try{speechSynthesis.cancel()}catch(e){}if(V.audio){try{V.audio.pause()}catch(e){}V.audio=null}}
+/* Découpe en phrases courtes avec une petite pause : plus doux, sans voix « hachée » */
+function chunks(t){return t.replace(/[🌙🤝🏡👫🎒🌈🦸💪💛📖💬✨]/gu,'').replace(/\s+/g,' ').split(/(?<=[.!?…:])\s+/).flatMap(s=>s.length>90?s.split(/(?<=[,;])\s+/):[s]).map(s=>s.trim()).filter(Boolean)}
+function speak(text,btn,done){
+  if(btn&&btn.classList.contains('speaking')){hush();return}
+  if(!V.ok){toast('La voix n’est pas disponible sur ce navigateur');return}
+  const wasBusy=speechSynthesis.speaking||speechSynthesis.pending;
+  hush();const tok=V.tok,parts=chunks(text);let i=0,started=false,plain=false;
+  btn&&btn.classList.add('speaking');
+  const say=(txt)=>{let u;try{u=new SpeechSynthesisUtterance(txt)}catch(e){return null}
+    u.lang='fr-FR';if(V.voice&&!plain)u.voice=V.voice;u.rate=S.rate;u.pitch=S.pitch;
+    u.onstart=()=>{started=true};
+    u.onend=()=>{if(tok===V.tok){started=true;setTimeout(next,/[.!?…]$/.test(txt)?480:260)}};
+    u.onerror=ev=>{if(tok!==V.tok)return;if(ev&&(ev.error==='interrupted'||ev.error==='canceled'))return;if(!started&&!plain){plain=true;i--;setTimeout(next,150)}else setTimeout(next,120)};
+    try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){}return u};
+  const next=()=>{if(tok!==V.tok)return;if(i>=parts.length){btn&&btn.classList.remove('speaking');done&&done();return}say(parts[i++])};
+  /* La 1re phrase part tout de suite, dans le geste du doigt (exigé par Android) */
+  if(wasBusy)setTimeout(next,150);else next();
+  /* Filet de sécurité : si rien ne démarre, on réessaie avec la voix par défaut du téléphone */
+  setTimeout(()=>{if(tok!==V.tok||started)return;if(!plain){plain=true;try{speechSynthesis.cancel()}catch(e){}i=Math.max(0,i-1);setTimeout(next,120);
+      setTimeout(()=>{if(tok===V.tok&&!started){btn&&btn.classList.remove('speaking');toast('Pas de son : montez le volume média du téléphone')}},2500)}},1800);
+}
+/* ---------- La voix de Papa (enregistrements gardés sur ce téléphone) ---------- */
+const DB={db:null};
+function dbOpen(){return new Promise(res=>{if(DB.db)return res(DB.db);try{const r=indexedDB.open('petitelune',1);r.onupgradeneeded=()=>r.result.createObjectStore('voix');r.onsuccess=()=>{DB.db=r.result;res(DB.db)};r.onerror=()=>res(null)}catch(e){res(null)}})}
+async function dbGet(k){const d=await dbOpen();if(!d)return null;return new Promise(res=>{try{const q=d.transaction('voix').objectStore('voix').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
+async function dbPut(k,v){const d=await dbOpen();if(!d)return false;return new Promise(res=>{try{const t=d.transaction('voix','readwrite');v===null?t.objectStore('voix').delete(k):t.objectStore('voix').put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
+const PAPA={};
+async function loadPapa(){for(const b of BOOKS){const v=await dbGet(b.id);if(v)PAPA[b.id]=1}render()}
+async function playPapa(id,btn){if(btn&&btn.classList.contains('speaking')){hush();return}hush();const blob=await dbGet(id);if(!blob){toast('Pas encore d’enregistrement');return}
+  const a=new Audio(URL.createObjectURL(blob));V.audio=a;btn&&btn.classList.add('speaking');a.onended=()=>{btn&&btn.classList.remove('speaking');V.audio=null};
+  try{await a.play()}catch(e){btn&&btn.classList.remove('speaking');toast('Lecture impossible')}}
+/* ---------- Voix humaine : un fichier audio (ElevenLabs…) par histoire, gardé sur ce téléphone ---------- */
+/* Voix déjà intégrées à l’appli : aucune importation nécessaire */
+const BUND={bilal:'audio/bilal.mp3',tika:'audio/tika.mp3',taro:'audio/taro.mp3',celeste:'audio/celeste.mp3',lila:'audio/lila.mp3'};
+async function loadHum(){for(const s of STORIES){if(BUND[s.id]||await dbGet('h_'+s.id))HUM[s.id]=1}if(!cur)render()}
+function humSegs(b){return [b.t+'.',...b.p.map(x=>x[1])]}
+function humBox(b){return `<div class="hum">${HUM[b.id]?'<span class="tag on">🎙️ Voix humaine prête</span>':''}<button class="tag" data-humcopy>📋 Copier le texte</button><label class="tag">⬆️ ${HUM[b.id]?'Changer l’audio':'Importer l’audio'}<input type="file" accept="audio/*,.mp3,.m4a,.wav" data-humup hidden></label>${HUM[b.id]?'<button class="tag" data-humdel aria-label="Supprimer l’audio">🗑️</button>':''}</div>`}
+function papaBox(b){return `<div class="hum">${PAPA[b.id]?'<button class="tag on" data-papaplay style="font-size:16px;padding:12px 18px">▶️ Écouter Papa</button>':''}<label class="tag">🎙️ ${PAPA[b.id]?'Refaire la voix de Papa':'Ajouter la voix de Papa'}<input type="file" accept="audio/*" capture data-papaup hidden></label></div>`}
+function copyTxt(t){const ok=()=>toast('Texte copié ! Colle-le dans ElevenLabs');
+  const fb=()=>{const m=document.createElement('div');m.className='cpm';m.innerHTML='<div><b style="display:block;margin-bottom:8px">Appuie longtemps dans le texte → Tout sélectionner → Copier</b><textarea readonly></textarea><button class="btn press" style="width:100%;margin-top:10px">Fermer</button></div>';m.querySelector('textarea').value=t;m.querySelector('button').onclick=()=>m.remove();document.body.appendChild(m)};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
+function playHum(btn){hush();const blob=HBLOB;if(!blob){toast('Audio en cours de chargement, réessaie');return}
+  const id=cur,w=humSegs(B[id]).map(s=>s.length),tot=w.reduce((x,y)=>x+y,0);
+  const a=new Audio(URL.createObjectURL(blob));V.audio=a;HA=true;btn&&btn.classList.add('speaking');playLbl();
+  const sync=()=>{if(HB||!isFinite(a.duration))return;let c=0;HB=w.map(x=>{const t=c/tot*a.duration;c+=x;return t});if(PAGE>0&&PAGE<HB.length){try{a.currentTime=HB[PAGE]}catch(e){}}};
+  a.onloadedmetadata=sync;a.ondurationchange=sync;
+  a.ontimeupdate=()=>{if(!HB||cur!==id||V.audio!==a)return;let k=0;HB.forEach((t,i)=>{if(a.currentTime>=t)k=i});if(k!==PAGE){AUTO=true;goPage(k-PAGE)}};
+  a.onended=()=>{if(V.audio!==a)return;hush();playLbl();goPage(w.length-PAGE)};
+  const p=a.play();p&&p.catch(()=>{hush();playLbl();toast('Lecture impossible : vérifie le volume')})}
+/* ---------- Ciel étoilé ---------- */
+(function(){const sky=$('#sky');let h='';for(let i=0;i<70;i++){h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s;opacity:${(.3+Math.random()*.7).toFixed(2)};${i%9===0?'width:4px;height:4px;box-shadow:0 0 8px #fff':''}"></i>`}h+='<i class="shoot" style="left:80%;top:12%"></i>';sky.innerHTML=h})();
+
+/* ---------- Accueil ---------- */
+let theme='tous', filter='all', tonight=null;
+function pickTonight(){const pool=STORIES.filter(b=>b.id!=='coloriage'&&(theme==='tous'||b.th.includes(theme))&&b.id!==tonight);const fresh=pool.filter(b=>!S.read[b.id]);const src=fresh.length?fresh:pool;return (src[Math.floor(Math.random()*src.length)]||BOOKS[0]).id}
+function render(){
+  if(!tonight)tonight=S.last&&B[S.last]&&!S.read[S.last]?S.last:pickTonight();
+  const b=B[tonight], h=new Date().getHours();
+  const keep=x=>(theme==='tous'||x.th.includes(theme))&&(filter==='all'||(filter==='fav'?S.fav[x.id]:!S.read[x.id]));
+  const list=BOOKS.filter(x=>!x.home&&keep(x)), hb=BOOKS.filter(x=>x.home&&keep(x)), sl=STORIES.filter(keep).sort((a,b)=>(HUM[b.id]?1:0)-(HUM[a.id]?1:0));
+  const card=(x,i)=>`<button class="book press" data-open="${x.id}" style="animation-delay:${i*45}ms"><div class="cov">${cover(x)}${S.fav[x.id]?'<span class="badge">⭐</span>':''}${S.read[x.id]?`<span class="read">Lu ${S.read[x.id]>1?S.read[x.id]+' fois':''}</span>`:''}${HUM[x.id]?'<span class="full">🎧 Voix</span>':''}</div><b>${esc(x.t)}</b><small>${x.th.map(t=>THEMES.find(z=>z[0]===t)[2]).join(' ')}</small></button>`;
+  const nRead=Object.keys(S.read).length;
+  $('#app').innerHTML=`
+  <div class="top"><svg class="moon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#ffd27a"/><circle cx="44" cy="24" r="22" fill="#2a2366"/><circle cx="22" cy="38" r="3" fill="#e8b65a"/><circle cx="28" cy="48" r="2" fill="#e8b65a"/></svg>
+    <div><h1 style="font-size:23px">Les 1000 histoires<br>de Petite Lune</h1><p>${h<17?'Bonne journée':'Bonsoir'} ! Quelle histoire ce soir ?</p></div><span class="sp"></span>
+    <button class="rb" data-settings aria-label="Réglages de la voix" title="Voix">${IC.set}</button><button class="rb ${S.warm?'on':''}" data-warm aria-label="Lumière douce pour la nuit" title="Lumière douce">${IC.moon}</button></div>
+  <div class="hero" id="hero">
+    <div class="cov">${cover(b)}</div>
+    <div><div class="eb">✨ L’histoire du soir</div><h2>${esc(b.t)}</h2><p>${esc(b.m)}</p>
+      <div class="row"><button class="btn press" data-open="${b.id}">${IC.book}Découvrir</button><button class="btn soft press" data-dice aria-label="Choisir une autre histoire au hasard">${IC.dice}</button></div></div>
+  </div>
+  ${S.parent?`<div class="sh"><h3>Choisir par thème</h3><small>${ALL.length} / 1000 histoires</small></div>
+  <div class="themes">${THEMES.map(([k,l,e])=>`<button class="th press ${theme===k?'act':''}" data-theme="${k}"><span class="e">${e}</span>${l}</button>`).join('')}</div>
+  <div class="seg">${[['all','Tous'],['new','Pas encore lus'],['fav','⭐ Favoris']].map(([k,l])=>`<button class="${filter===k?'act':''}" data-filter="${k}">${l}</button>`).join('')}</div>`:''}
+  ${sl.length||list.length?'':`<div class="empty"><span class="e">${filter==='fav'?'⭐':'🌙'}</span>${filter==='fav'?'Touchez l’étoile d’un livre pour le garder ici.':'Tous les livres de ce thème sont déjà lus. Bravo !'}</div>`}
+  ${sl.length?`<div class="sh"><h3>📚 Choisis ton histoire</h3><small>${ALL.length} / 1000</small></div><div class="grid">${sl.map(card).join('')}</div>`:''}
+  ${hb.length?`<div class="sh"><h3>📖 Nos livres de la maison</h3><small>à lire ensemble</small></div><div class="grid">${hb.map(card).join('')}</div>`:''}
+  ${S.parent&&list.length?`<div class="sh"><h3>🌱 Collection Fondation Ipsen</h3><small>résumés</small></div><div class="grid">${list.map(card).join('')}</div>`:''}
+  <button class="btn soft press" data-parent style="width:100%;margin-top:28px">${S.parent?'🔒 Fermer l’espace parents':'👨‍👩‍👦 Espace parents'}</button>${S.parent?`<div class="foot"><b>${nRead} livre${nRead>1?'s':''} lu${nRead>1?'s':''}</b> sur ${ALL.length}. Les « Histoires complètes » ont été écrites pour Petite Lune. La collection « Les Enfants de la Génétique » est écrite par Sonia Goerger et illustrée par Élodie Garcia, pour la Fondation Ipsen. Chaque livre illustré se lit gratuitement sur le site de la Fondation. Les couvertures et les résumés de cette appli ont été faits pour elle.</div>`:''}`;
+}
+
+/* ---------- Fiche livre ---------- */
+let cur=null;
+/* Lecteur en pages : couverture → l’histoire → le message → on en parle → bonne nuit */
+const IC2={next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>'};
+let PL=[];
+function buildPages(b){
+  const tags=b.th.map(t=>{const z=THEMES.find(q=>q[0]===t);return `<span class="tag">${z[2]} ${z[1]}</span>`}).join('');
+  const L=[];
+  L.push({txt:b.full?`${b.t}.`:`Ce soir, on lit : ${b.t}.`,html:`<section class="pg cv"><div class="art">${cover(b,true)}</div><div class="pg-in"><div class="ttl"><div class="coll">${b.cl||(b.full?'Une histoire Petite Lune':'Les Enfants de la Génétique')}</div><h2>${esc(b.t)}</h2><div class="tags">${tags}</div>${b.full&&S.parent?humBox(b):''}${b.home?papaBox(b):''}<div class="hint">Glisse pour commencer ${IC2.next.replace('<svg','<svg width="18" height="18"')}</div></div></div></section>`});
+  if(b.full){b.p.forEach(([pr,tx],i)=>L.push({txt:tx,html:`<section class="pg"><div class="pg-in"><div class="art band">${pageArt(b,pr,i)}</div><div class="txt"><div class="kick">Page ${i+1} / ${b.p.length}</div><p class="story">${esc(tx)}</p></div></div></section>`}))}
+  else L.push({txt:b.r,html:`<section class="pg"><div class="pg-in"><div class="art band">${cover(b,true)}</div><div class="txt"><div class="kick">📖 L’histoire en bref</div><p class="story">${esc(b.r)}</p></div></div></section>`});
+  L.push({txt:`Le message de cette histoire : ${b.m}`,html:`<section class="pg"><div class="pg-in" style="justify-content:center;background:radial-gradient(80% 60% at 50% 40%,${b.c[0]}33,transparent 70%)"><div class="quote"><span class="big">💛</span><div class="kick" style="justify-content:center">Le message</div><p>« ${esc(b.m)} »</p></div></div></section>`});
+  L.push({txt:'Maintenant, on en parle. '+b.q.join(' '),html:`<section class="pg"><div class="pg-in"><div class="txt" style="padding-top:calc(var(--st) + 80px)"><div class="kick">💬 On en parle ensemble</div><div class="qs">${b.q.map((q,i)=>`<div class="qcard"><span class="n" style="background:${['#ffd27a','#ff9ec7','#8ff0d2'][i]}">${i+1}</span><p>${esc(q)}</p></div>`).join('')}</div></div></div></section>`});
+  L.push({txt:'Bonne nuit, fais de beaux rêves.',html:`<section class="pg"><div class="pg-in"><div class="end"><svg class="moonb" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#ffd27a"/><circle cx="44" cy="24" r="22" fill="#120f2e"/><circle cx="22" cy="38" r="3" fill="#e8b65a"/></svg><h3>Bonne nuit</h3><p>Fais de beaux rêves, petit cœur.</p>
+     <div class="row"><button class="btn press" data-done>✅ Lu ce soir</button><button class="btn soft press" data-close>🏠 Bibliothèque</button></div>
+     ${b.u?`<a class="full" href="${b.u}" target="_blank" rel="noopener" data-readlink>${b.home?'📖 Lire le livre complet':'Le livre complet, avec les dessins d’Élodie Garcia'}</a>`:''}</div></div></section>`});
+  return L;
+}
+let PAGE=0, pio=null, CONT=false;
+function openBook(id){
+  hush();cur=id;S.last=id;save();PAGE=0;CONT=false;const b=B[id];const ov=$('#ov');PL=buildPages(b);
+  ov.className='rd';
+  ov.innerHTML=`<div class="rd-top"><button class="rb" data-close aria-label="Retour">${IC.back}</button><div class="dots">${PL.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><button class="rb ${S.fav[id]?'on':''}" data-fav aria-label="Favori">${S.fav[id]?'⭐':'☆'}</button></div>
+  <div class="pages" id="pages">${PL.map(p=>p.html).join('')}</div>
+  <div class="rd-bot"><div class="rd-bot-in"><button class="nav press" data-pg="-1" aria-label="Page précédente" disabled>${IC.back}</button><button class="play press" data-say="page">${IC.vol}<span>${b.full?'Raconte-moi l’histoire':'Écouter cette page'}</span></button><button class="nav press" data-pg="1" aria-label="Page suivante">${IC2.next}</button></div></div>`;
+  ov.hidden=false;document.body.style.overflow='hidden';
+  HBLOB=null;if(HUM[id])dbGet('h_'+id).then(x=>{if(cur!==id)return;if(x){HBLOB=x;return}if(BUND[id])fetch(BUND[id]).then(r=>r.ok?r.blob():null).then(b=>{if(b&&cur===id)HBLOB=b}).catch(()=>{})});
+  const pages=$('#pages');
+  pio&&pio.disconnect();
+  pio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const i=[...pages.children].indexOf(en.target);if(i!==PAGE){PAGE=i;onPage()}}}),{root:pages,threshold:.6});
+  [...pages.children].forEach(p=>pio.observe(p));
+}
+function playLbl(){const b=document.querySelector('[data-say="page"] span');if(b)b.textContent=(CONT||HA)?'Pause':(B[cur]&&B[cur].full?'Raconte-moi l’histoire':'Écouter cette page')}
+function readCurrent(){const btn=document.querySelector('[data-say="page"]');btn&&btn.classList.remove('speaking');speak(PL[PAGE].txt,btn,()=>{if(CONT&&PAGE<PL.length-2){setTimeout(()=>{if(CONT)goPage(1)},700)}else{CONT=false;playLbl()}})}
+function onPage(){document.querySelectorAll('.rd-top .dots i').forEach((d,i)=>d.classList.toggle('on',i===PAGE));
+  const pv=document.querySelector('[data-pg="-1"]'),nx=document.querySelector('[data-pg="1"]');if(pv)pv.disabled=PAGE===0;if(nx)nx.disabled=PAGE===PL.length-1;buzz(6);
+  if(HA){if(AUTO){AUTO=false}else if(V.audio&&HB&&PAGE<HB.length){try{V.audio.currentTime=HB[PAGE]}catch(e){}}else{hush();playLbl()}return}
+  if(CONT)setTimeout(()=>{if(CONT)readCurrent()},350);else hush()}
+function goPage(d){const pages=$('#pages');if(!pages)return;const i=Math.max(0,Math.min(PL.length-1,PAGE+d));pages.children[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
+function closeBook(){hush();CONT=false;pio&&pio.disconnect();pio=null;const o=$('#ov');o.className='ov';o.hidden=true;o.innerHTML='';document.body.style.overflow='';cur=null;render()}
+
+/* ---------- Événements ---------- */
+document.addEventListener('click',e=>{
+  let b;
+  if(b=e.target.closest('[data-open]')){openBook(b.dataset.open);return}
+  if(b=e.target.closest('[data-theme]')){theme=b.dataset.theme;tonight=pickTonight();buzz(8);render();return}
+  if(b=e.target.closest('[data-filter]')){filter=b.dataset.filter;render();return}
+  if(e.target.closest('[data-parent]')){S.parent=!S.parent;if(!S.parent){theme='tous';filter='all'}save();render();return}
+  if(e.target.closest('[data-dice]')){tonight=pickTonight();buzz([10,30,10]);render();$('#hero').classList.add('spin');return}
+  if(e.target.closest('[data-warm]')){S.warm=!S.warm;save();document.body.classList.toggle('warm',S.warm);render();toast(S.warm?'Lumière douce activée':'Lumière normale');return}
+  if(e.target.closest('[data-close]')){closeBook();return}
+  if(!cur)return;
+  const bk=B[cur];
+  if(e.target.closest('[data-fav]')){S.fav[cur]=!S.fav[cur];if(!S.fav[cur])delete S.fav[cur];save();const f=e.target.closest('[data-fav]');f.textContent=S.fav[cur]?'⭐':'☆';f.classList.toggle('on',!!S.fav[cur]);buzz(12);toast(S.fav[cur]?'Ajouté aux favoris':'Retiré des favoris');return}
+  if(b=e.target.closest('[data-papaplay]')){playPapa(cur,b);return}
+  if(e.target.closest('[data-humcopy]')){copyTxt(humSegs(bk).join('\n\n'));return}
+  if(e.target.closest('[data-humdel]')){const id=cur;dbPut('h_'+id,null).then(()=>{delete HUM[id];toast('Audio supprimé');openBook(id)});return}
+  if(b=e.target.closest('[data-pg]')){goPage(+b.dataset.pg);return}
+  if((b=e.target.closest('[data-say="page"]'))){if(bk.full){if(HA){hush();playLbl();return}if(HUM[cur]&&!CONT){playHum(b);return}if(CONT){CONT=false;hush();playLbl();return}CONT=true;playLbl();readCurrent();return}speak(PL[PAGE].txt,b);return}
+  if(e.target.closest('[data-pg]')&&CONT){CONT=false;playLbl()}
+  if(b=e.target.closest('[data-say]')){const k=b.dataset.say;
+    const txt=k==='r'?bk.r:k==='m'?bk.m:k==='q'?'Après la lecture, on en parle. '+bk.q.join(' '):`${bk.t}. ${bk.r} Le message de cette histoire : ${bk.m}`;
+    speak(txt,b);return}
+  if(e.target.closest('[data-done]')){S.read[cur]=(S.read[cur]||0)+1;save();buzz([20,40,20]);toast('Bonne nuit ! 🌙 Histoire ajoutée');return}
+  if(e.target.closest('[data-readlink]')){hush()}
+});
+document.addEventListener('change',async e=>{
+  if(e.target.matches('[data-humup]')){const f=e.target.files&&e.target.files[0];if(!f||!cur)return;if(f.size>60e6){toast('Fichier trop lourd');return}
+    const id=cur,ok=await dbPut('h_'+id,f);if(ok){HUM[id]=1;toast('Voix humaine ajoutée 🎙️');openBook(id)}else toast('Impossible d’enregistrer ici');return}
+  if(e.target.matches('[data-papaup]')){const f=e.target.files&&e.target.files[0];if(!f||!cur)return;if(f.size>60e6){toast('Fichier trop lourd');return}
+    const ok=await dbPut(cur,f);if(ok){PAPA[cur]=1;toast('Votre voix est enregistrée 🎙️');openBook(cur)}else toast('Impossible d’enregistrer ici')}
+});
+/* ---------- Réglages de la voix ---------- */
+function openSettings(){hush();cur=null;const ov=$('#ov');
+  const vs=V.list;
+  ov.innerHTML=`<div class="ov-in" style="padding:calc(var(--st) + 14px) 20px 40px">
+   <div style="display:flex;align-items:center;gap:12px"><button class="rb" data-close aria-label="Retour">${IC.back}</button><h2 style="margin:0;font-family:var(--t);font-size:26px">La voix</h2></div>
+   <div class="blk"><h4>✨ Style de conteur</h4><div class="vlist">${Object.entries(STYLES).map(([k,s])=>`<button class="vrow ${S.style===k?'act':''}" data-style="${k}"><span style="flex:0 0 auto;font-size:26px">${s.e}</span><span><b>${s.n}</b><small>${s.d}</small></span><span class="dot"></span></button>`).join('')}</div></div>
+   <div class="blk"><h4>🎚️ Réglage fin</h4>
+     <label class="lab">Vitesse <b id="rv">${S.rate<.8?'Très lente':S.rate<.9?'Lente':'Normale'}</b></label><input type="range" min=".65" max="1.05" step=".05" value="${S.rate}" data-rate class="rg">
+     <label class="lab">Ton <b id="pv">${S.pitch<.9?'Grave':S.pitch<1?'Doux':'Clair'}</b></label><input type="range" min=".7" max="1.15" step=".05" value="${S.pitch}" data-pitch class="rg">
+     <button class="btn press" data-try style="width:100%;margin-top:14px">${IC.vol}Écouter un essai</button></div>
+   <div class="blk papa"><h4>🎙️ Voix humaine (ElevenLabs)</h4><ol><li>Ouvre une histoire complète et touche <b>📋 Copier le texte</b>.</li><li>Sur <b>elevenlabs.io</b> → Text to Speech : choisis une voix française douce, colle le texte et génère.</li><li>Télécharge le MP3.</li><li>Reviens sur l’histoire → <b>⬆️ Importer l’audio</b>.</li></ol><p style="font-size:14px;color:var(--mut);margin-top:8px">Les pages tournent toutes seules pendant la lecture. L’audio reste sur ce téléphone.</p></div>
+   <div class="blk"><h4>🗣️ Choisir la voix</h4><p style="font-size:14px;color:var(--mut);margin:0 0 8px">Pour la voix la plus douce sur le Pixel : Paramètres → Système → Langues → Synthèse vocale → Moteur Google → Français, puis téléchargez la voix haute qualité.</p>${vs.length?`<div class="vlist">${vs.map((v,i)=>`<button class="vrow ${V.voice&&V.voice.name===v.name?'act':''}" data-vname="${esc(v.name)}"><span><b>${esc(v.name.replace(/Microsoft |Google /,''))}</b><small>${v.localService?'Sur le téléphone':'En ligne, plus naturelle'}${i===0?' · conseillée':''}</small></span><span class="dot"></span></button>`).join('')}</div>`:'<p style="font-size:15px;color:var(--mut)">Aucune voix française trouvée. Sur le Pixel : Paramètres → Système → Langues → Synthèse vocale → Moteur Google, puis installez une voix française.</p>'}</div>
+  </div>`;
+  ov.hidden=false;ov.scrollTop=0;document.body.style.overflow='hidden';
+}
+const SAMPLE='Il était une fois, au fond de la forêt, un petit animal qui regardait les étoiles. Ce soir, on va lire une belle histoire ensemble. Installe-toi bien.';
+document.addEventListener('input',e=>{
+  if(e.target.matches('[data-rate]')){S.rate=+e.target.value;save();$('#rv').textContent=S.rate<.8?'Très lente':S.rate<.9?'Lente':'Normale'}
+  if(e.target.matches('[data-pitch]')){S.pitch=+e.target.value;save();$('#pv').textContent=S.pitch<.9?'Grave':S.pitch<1?'Doux':'Clair'}
+});
+document.addEventListener('click',e=>{let b;
+  if(e.target.closest('[data-settings]')){openSettings();return}
+  if(b=e.target.closest('[data-try]')){speak(SAMPLE,b);return}
+  if(b=e.target.closest('[data-style]')){const st=STYLES[b.dataset.style];S.style=b.dataset.style;S.rate=st.rate;S.pitch=st.pitch;S.vname='';pickVoice();save();openSettings();speak(SAMPLE);return}
+  if(b=e.target.closest('[data-vname]')){S.vname=b.dataset.vname;save();V.voice=V.list.find(v=>v.name===S.vname)||V.voice;document.querySelectorAll('[data-vname]').forEach(x=>x.classList.toggle('act',x===b));speak(SAMPLE);return}
+  if(b=e.target.closest('[data-papapref]')){S.papa=!S.papa;save();b.classList.toggle('act',S.papa);return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeBook()});
+document.body.classList.toggle('warm',S.warm);
+render();
+loadHum();
+loadPapa();
+</script>
+<script>
+/* Intégré dans L'univers de Youssouf : aucun lien ne sort de l'appli (sécurité enfant) */
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(a&&/^https?:/i.test(a.getAttribute("href"))){e.preventDefault();e.stopPropagation()}},true);
+try{window.open=function(){return null}}catch(e){}
+</script>
+</body>
+</html>

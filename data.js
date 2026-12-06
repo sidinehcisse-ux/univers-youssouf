@@ -499,17 +499,29 @@ const WOLOF_THEMES=[
  {e:"🎨",n:"Les couleurs",w:[["🔴","rouge","xonq","khonk"],["⚪","blanc","weex","wékh"],["⚫","noir","ñuul","gnoul"],["🟢","vert","wert","wèrt"],["🔵","bleu","bulo","boulo"]]},
  {e:"📅",n:"Les jours",w:[["1️⃣","lundi","altine","altiné"],["2️⃣","mardi","talaata","talata"],["3️⃣","mercredi","àllarba","alarba"],["4️⃣","jeudi","alxamis","alkhamiss"],["5️⃣","vendredi","àjjuma","adjouma"],["6️⃣","samedi","gaawu","gaou"],["7️⃣","dimanche","dibéer","dibèr"]]}
 ];
+/* Sources : lexique soninké du LLACAN-CNRS (lgidf.cnrs.fr), livret « Parlons le soninké et le français » (ASAWAN),
+   glossaire de Soninkara.com. Le soninké change selon les régions : la famille peut corriger avec le bouton ✏️.
+   Prononciation pour la voix française : x = « kh » (comme la jota espagnole), q = un « k » du fond de la gorge, ñ = « gn », ŋ = « ng ». */
 SONINKE.push(
- ["🏡","Bienvenue","",""],
+ ["🏡","Bienvenue","Bisimilla","bissimila"],
  ["😴","Bonne nuit","",""],
  ["🌄","À demain","",""],
- ["👋","Au revoir","",""]
+ ["👋","Au revoir","",""],
+ ["🌅","Bonjour (le matin)","Beeta ?","bèta"],
+ ["🌇","Bonsoir","Xa sunka ?","kha sounka"],
+ ["🙏","Merci (autre façon)","Anba","anba"],
+ ["🙂","Ça va bien","Ma jamu","ma djamou"],
+ ["🧭","Où vas-tu ?","An wa telle minna ?","an wa tèlé mina"],
+ ["👨‍👩‍👦","Comment va ta famille ?","Kaadunkon moxo ?","kadounkon mokho"]
 );
 const SONINKE_THEMES=[
- {e:"🏡",n:"La famille",w:[["👨","papa","",""],["👩","maman","",""],["🧒","l’enfant","",""],["👴","le grand-père","",""],["👵","la grand-mère","",""],["👦","le frère","",""],["👧","la sœur","",""]]},
- {e:"🍚",n:"Manger et boire",w:[["💧","l’eau","ji","dji"],["🍚","le riz","maaro","maro"],["🍞","le pain","",""],["🥛","le lait","",""],["🍖","la viande","",""]]},
- {e:"🐾",n:"Les animaux",w:[["🐄","la vache","",""],["🐑","le mouton","",""],["🐐","la chèvre","",""],["🐔","la poule","",""],["🐪","le chameau","",""],["🐴","le cheval","",""]]},
- {e:"📅",n:"Les jours",w:[["1️⃣","lundi","Tene","téné"],["2️⃣","mardi","Talata","talata"],["3️⃣","mercredi","Araba","araba"],["4️⃣","jeudi","Alamisa","alamissa"],["5️⃣","vendredi","Aljuma","aldjouma"],["6️⃣","samedi","Sibiti","sibiti"],["7️⃣","dimanche","Alaxadi","alakhadi"]]}
+ {e:"🏡",n:"La famille",w:[["👨","papa","faaba","faba"],["👩","maman","ma (n ma = ma maman)","ma"],["🧒","l’enfant","renme","rènmé"],["👴","le grand-père","kisima","kissima"],["👵","la grand-mère","maama","mama"],["👦","le grand frère","gidanyugo","guidagnougo"],["👧","la grande sœur","gidanyaxare","guidagnakharé"],["🧒","le petit frère / la petite sœur","xoxone","khokhoné"],["👦","le fils","renyugo","rèngnougo"],["👧","la fille","renyaxare","rèngnakharé"],["🤵","le mari","kiine","kiné"],["👰","la femme, l’épouse","yaqe","yaké"]]},
+ {e:"🍚",n:"Manger et boire",w:[["💧","l’eau","ji","dji"],["🍚","le riz","maaro","maro"],["🍞","le pain","",""],["🥛","le lait","xatti","khati"],["🍖","la viande","tiye","tiyé"],["🌾","le mil","yille","yilé"],["🥜","l’arachide","tiga","tiga"],["🫘","le haricot","molle","molé"],["🐟","le poisson","ñexe","gnékhé"],["🥚","l’œuf","yelle","yèlé"],["🧂","le sel","sappe","sapé"]]},
+ {e:"🐾",n:"Les animaux",w:[["🐄","la vache","na","na"],["🐑","le mouton","jaxe","djakhé"],["🐐","la chèvre","sugo","sougo"],["🐔","la poule","seliŋe","sélingé"],["🐪","le chameau","ñogome","gnogomé"],["🐴","le cheval","si","si"],["🫏","l’âne","fare","faré"],["🐶","le chien","wulle","woulé"],["🐱","le chat","muusine","moussiné"],["🦁","le lion","jarinte","djarinté"],["🐦","l’oiseau","yelinŋe","yélingé"],["🐍","le serpent","samaqqe","samaké"]]},
+ {e:"📅",n:"Les jours",w:[["1️⃣","lundi","Tene","téné"],["2️⃣","mardi","Talata","talata"],["3️⃣","mercredi","Araba","araba"],["4️⃣","jeudi","Alamisa","alamissa"],["5️⃣","vendredi","Aljuma","aldjouma"],["6️⃣","samedi","Sibiti","sibiti"],["7️⃣","dimanche","Alaxadi","alakhadi"]]},
+ {e:"🧍",n:"Le corps",w:[["🗣️","la tête","yinme","yinmé"],["👁️","l’œil","yaaxe","yakhé"],["👂","l’oreille","taro","taro"],["👃","le nez","nuxunne","noukhouné"],["👄","la bouche","laqe","laké"],["🦷","la dent","kanbe","kanbé"],["👅","la langue","neene","néné"],["✋","la main","kitte","kité"],["🦶","le pied","ta","ta"],["🦵","le genou","qurungo","kourougo"],["🫃","le ventre","noxo","nokho"],["❤️","le cœur","sondonme","sondonmé"],["💇","les cheveux","yinte","yinté"]]},
+ {e:"🌍",n:"La nature",w:[["☀️","le soleil","kiye","kiyé"],["🌙","la lune","xaso","khasso"],["⭐","l’étoile","saane","sané"],["🌧️","la pluie","kanme","kanmé"],["🌊","la mer","geeji","guédji"],["🏞️","le fleuve","hanŋe","hangé"],["🌳","l’arbre","yitte","yité"],["🌸","la fleur","huuge","hougué"],["🔥","le feu","yinbe","yinbé"],["🏜️","le sable","seyenŋe","séyèngé"],["💨","le vent","hanke","hanké"],["🏠","la maison","ka","ka"],["🪣","le puits","gede","guédé"]]},
+ {e:"🔢",n:"Les grands nombres",w:[["🔟","dix","tanmu","tanmou"],["2️⃣0️⃣","vingt","tanpille","tanpilé"],["💯","cent","kame","kamé"]]}
 ];
 LOCAL.wo.themes=WOLOF_THEMES;LOCAL.sk.themes=SONINKE_THEMES;
 

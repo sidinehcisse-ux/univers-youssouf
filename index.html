@@ -60,6 +60,48 @@
 body{padding-bottom:96px}body.nodock #dock{display:none}body.nodock{padding-bottom:0}
 @media (max-width:900px){.hav{display:none}}
 @media (max-width:420px){#dock button{min-width:52px}#dock .em{width:28px;height:28px}#dock small{font-size:11px}.hcard{min-height:140px}}
+.labniv{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;max-width:640px;margin:0 auto}
+.lbn{aspect-ratio:1;border-radius:24px;background:linear-gradient(160deg,#fff,#eaf1ff);box-shadow:0 6px 0 #c7d6f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.lbn b{font-size:34px;color:#3b2a7a}.lbn small .emo,.lbn small{font-size:26px}.lbn.lock{opacity:.55;filter:grayscale(.6)}
+.labst{font-size:20px;font-weight:800;margin:4px 0 8px}
+.kbsvg{width:240px;height:170px;display:block}.kbowl{position:relative;touch-action:none;user-select:none}.kbowl .kin{position:absolute;left:12%;right:12%;top:18%;height:40%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;transition:transform .05s}
+.kbowl .kin .em{width:40px;height:40px;font-size:36px}.kspoon{position:absolute;left:75%;top:20%;width:54px;height:54px;font-size:50px;transform:translate(-30%,-80%) rotate(-30deg);pointer-events:none}
+.khelp{font-size:20px;font-weight:800;color:#3b2a7a;width:100%;text-align:center}
+.kwash{position:relative;width:240px;height:170px;border-radius:30px;background:#dff3ff;display:grid;place-items:center;cursor:pointer;overflow:hidden}.kwash>.em{width:110px;height:110px;font-size:100px}.kbub i{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#bfe6ff);opacity:.9;animation:kb 2s ease-out forwards}@keyframes kb{to{transform:translateY(-40px) scale(1.4);opacity:.3}}
+.kpour{display:flex;align-items:flex-end;gap:20px;justify-content:center;width:100%}.kjug{width:90px;height:90px;font-size:80px;transition:transform .3s}.kjug.tilt{transform:rotate(-60deg) translate(10px,-10px)}
+.kmeter{position:relative;width:46px;height:120px;border:4px solid #9cc3ef;border-top:none;border-radius:0 0 14px 14px;background:#fff;overflow:hidden}.kmeter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#ffe39a,#ffb84d);transition:height .09s}.kline{position:absolute;left:0;right:0;top:25%;border-top:3px dashed #e8463b}
+.kdough{width:200px;height:150px;background:radial-gradient(circle at 35% 35%,#fff3d6,#f0cf8f);border-radius:45%;cursor:pointer;box-shadow:0 10px 20px rgba(120,80,20,.25);transition:border-radius .3s}.kdough.squish{animation:ksq .25s}@keyframes ksq{50%{transform:scale(1.15,.8)}}
+.kspread{width:260px;height:260px;touch-action:none;border-radius:50%;box-shadow:0 8px 20px rgba(0,0,0,.2);cursor:crosshair}
+.ktray{display:grid;grid-template-columns:repeat(4,64px);gap:10px;background:#c9ced6;padding:14px;border-radius:18px}.kslot{width:64px;height:64px;border-radius:50%;background:#e9edf2;border:3px dashed #9aa7b6}.kslot .em{width:52px;height:52px;font-size:46px}
+.koven{width:min(100%,300px);height:auto}
+.kpan{position:relative;width:260px;height:150px;cursor:pointer}.kpanb{position:absolute;left:20px;top:40px;width:170px;height:70px;border-radius:50%;background:#3a3f4b;box-shadow:inset 0 -8px 0 #22262e;display:grid;place-items:center}.kpanh{position:absolute;left:180px;top:68px;width:80px;height:14px;border-radius:8px;background:#22262e}
+.kfire{position:absolute;left:80px;top:100px;width:50px;height:50px;font-size:44px;animation:kfl .4s infinite alternate}@keyframes kfl{to{transform:scale(1.1,.9)}}
+.kpfood{width:70px;height:70px;font-size:62px;transition:filter .5s}.kpfood.gold{filter:sepia(.5) saturate(1.6)}.kpfood.flip{animation:kflip .8s}@keyframes kflip{50%{transform:translateY(-70px) rotateX(180deg)}}
+.kpot{position:relative;width:220px;height:170px}.kpotb{position:absolute;left:20px;top:40px;width:180px;height:100px;border-radius:0 0 30px 30px;background:linear-gradient(#b8c2cf,#8995a6)}.kpot .kfire{left:85px;top:135px}
+.kbubbles{position:absolute;left:30px;top:20px;width:160px;height:40px}.kbubbles i{position:absolute;bottom:0;width:14px;height:14px;border-radius:50%;background:#e8f4ff;animation:kbo 1.2s infinite}.kbubbles i:nth-child(2n){animation-delay:.4s}.kbubbles i:nth-child(3n){animation-delay:.8s}
+.kbubbles i:nth-child(1){left:0px}.kbubbles i:nth-child(2){left:20px}.kbubbles i:nth-child(3){left:40px}.kbubbles i:nth-child(4){left:60px}.kbubbles i:nth-child(5){left:80px}.kbubbles i:nth-child(6){left:100px}.kbubbles i:nth-child(7){left:120px}.kbubbles i:nth-child(8){left:140px}
+@keyframes kbo{from{transform:translateY(10px);opacity:0}50%{opacity:1}to{transform:translateY(-25px);opacity:0}}
+.kblend{display:flex;flex-direction:column;align-items:center}.kjar{width:120px;height:150px;border:5px solid #9cc3ef;border-radius:10px 10px 30px 30px;background:#f4faff;overflow:hidden;position:relative}.kliq{position:absolute;left:0;right:0;bottom:0;height:70%;background:linear-gradient(#ff9ebd,#ffd166)}.kbase{width:150px;height:50px;background:#3a3f4b;border-radius:12px}.kblend.shake{animation:kshk .1s infinite}@keyframes kshk{50%{transform:translateX(3px) rotate(1deg)}}
+.kfridge{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:22px}.kfridge .em{width:110px;height:110px;font-size:100px}
+.kfin .em{width:150px;height:150px;font-size:130px;animation:kpop .6s}@keyframes kpop{from{transform:scale(.3)}70%{transform:scale(1.15)}}
+.plwrap{border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#120f2e;height:calc(100vh - 150px);min-height:480px}.plf{width:100%;height:100%;border:0;display:block}
+.cwrap{display:flex;gap:18px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.csvg{width:min(100%,380px);height:auto;background:linear-gradient(#eaf6ff,#fff);border-radius:26px;box-shadow:0 10px 26px rgba(0,0,0,.18);touch-action:manipulation}
+.csvg [data-p],.csvg [data-o]{cursor:pointer}.csvg [data-o].csel{filter:drop-shadow(0 0 8px #fff) brightness(1.15)}
+.cring{animation:cr 1s ease-in-out infinite alternate}@keyframes cr{to{stroke-width:9;opacity:.6}}
+.cbeat{transform-box:fill-box;transform-origin:center;animation:cbt .9s infinite}@keyframes cbt{0%,30%,100%{scale:1}15%{scale:1.18}}
+.csvg.cbreath [data-o="poumons"]{transform-box:fill-box;transform-origin:center;animation:cbr 6s ease-in-out}@keyframes cbr{40%{scale:1.15}}
+.cinfo{flex:1 1 280px;max-width:460px;background:#fff;border-radius:24px;padding:18px 20px;box-shadow:0 8px 20px rgba(0,0,0,.12);color:#24304f}
+.cname{font-size:28px;font-weight:800;display:flex;align-items:center;gap:10px}.cinfo p{font-size:20px;line-height:1.5}.cdotx{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:inline-block;border:2px solid #0002}
+.jbig{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0 14px}.jbig .em{width:120px;height:120px;font-size:110px}.jprix{font-size:44px;background:#fff3c4;border-radius:18px;padding:6px 16px;color:#8a5a00}
+.jsc{font-weight:800;margin-top:10px;opacity:.8}.jfin{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:30px}.jfin .em{width:120px;height:120px;font-size:110px}
+.jcoins{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.jcoin{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:17px;color:#6b4a00;background:radial-gradient(circle at 35% 30%,#fff3b0,#e6b422 70%,#b8860b);box-shadow:0 3px 0 #9a7200}
+.jline{display:flex;align-items:flex-end;justify-content:center;gap:12px;min-height:110px;margin:10px 0 16px}.jslot{min-width:70px;height:100px;border-bottom:5px solid #c7d6f2;display:flex;align-items:flex-end;justify-content:center}
+.pmer{position:relative;height:340px;border-radius:24px;background:linear-gradient(#7fd8ff,#1f6fb8);overflow:hidden;margin:10px 0}.pfish{position:absolute;background:none!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;transition:left .06s linear}.pfish .em{width:70px;height:70px;font-size:62px}.pfish b{background:#fff;border-radius:12px;padding:0 10px;font-size:24px;color:#1f3a6b;margin-top:-10px}
+.mgrid{display:grid;grid-template-columns:repeat(3,96px);gap:10px;justify-content:center;margin:14px 0}.mc{width:96px;height:96px;border-radius:20px;background:#fff;box-shadow:0 5px 0 #c7d6f2}.mc .em{width:70px;height:70px;font-size:62px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.pcard{background:#fff;border-radius:24px;overflow:hidden;text-align:left;display:flex;flex-direction:column;box-shadow:0 8px 0 #c7d6f2,0 14px 24px rgba(20,50,120,.14);color:#24304f}
+.pcard img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#eef3fb}.pcard b{font-size:22px;padding:10px 14px 2px}.pcard small{font-size:16px;padding:0 14px;line-height:1.4}.pcard i{font-size:11px;opacity:.55;padding:8px 14px 12px}
 </style>
 <style>
 /* VOICE: joyeux, tendre, pour un enfant de 5 ans — tout se lit à voix haute
@@ -394,6 +436,7 @@ body.locked #bLock{opacity:.35}
 <script src="illus.js"></script>
 <script src="emo.js"></script>
 <script src="videos.js"></script>
+<script src="recettes.js"></script>
 <script>
 /* Remplace tous les emojis par des illustrations vectorielles, partout dans l'appli */
 {
@@ -860,8 +903,15 @@ const JEUX=[
  {e:"🗺️",n:"La chasse au trésor",s:"Une grande aventure autour du monde",c:"c6",go:()=>go(tresor)},
  {e:"🌑",n:"Le jeu des ombres",s:"À qui est cette ombre ?",c:"c2",go:()=>go(ombres)},
  {e:"🔍",n:"Trouve l’intrus",s:"Lequel n’est pas pareil ?",c:"c4",go:()=>go(intrus)},
- {e:"🐭",n:"Le labyrinthe",s:"Aide la souris",c:"c7",go:()=>go(labyrinthe,0)},
- {e:"🎵",n:"Le jeu de Simon",s:"Répète les couleurs",c:"c5",go:()=>go(simon)}
+ {e:"🐭",n:"Le labyrinthe",s:"10 niveaux à réfléchir",c:"c7",go:()=>go(labyrinthe,0)},
+ {e:"🎵",n:"Le jeu de Simon",s:"Répète les couleurs",c:"c5",go:()=>go(simon)},
+ {e:"♻️",n:"Le tri des déchets",s:"Chaque déchet dans la bonne poubelle",c:"c2",go:()=>go(triDechets)},
+ {e:"🛒",n:"La marchande",s:"Paie avec les bonnes pièces",c:"c6",go:()=>go(marchande)},
+ {e:"🔊",n:"Qui fait ce bruit ?",s:"Meuh, cocorico, coin coin…",c:"c1",go:()=>go(crisAnimaux)},
+ {e:"📏",n:"Du plus petit au plus grand",s:"Range dans l’ordre",c:"c8",go:()=>go(petitGrand)},
+ {e:"🎣",n:"La pêche aux nombres",s:"Attrape le bon numéro",c:"c3",go:()=>go(pecheNombres)},
+ {e:"👕",n:"Habille-toi selon la météo",s:"Soleil, pluie ou neige ?",c:"c4",go:()=>go(habille)},
+ {e:"❌",n:"Le morpion",s:"Aligne trois croix",c:"c7",go:()=>go(morpion)}
 ];
 function jeux(){
   title("Les jeux");
@@ -1011,9 +1061,171 @@ function tresorEtape(k){const s=TRESOR[k],Q=s.q();title(s.n);
     else{b.classList.add("no");say("Essaie encore !")}})}
 
 /*JEUX-END*/
+/*JEUX2-START*/
+/* ===== Nouveaux jeux : tri des déchets, marchande, cris d'animaux, petit-moyen-grand, pêche aux nombres, habille-toi, morpion ===== */
+function jeuTour(opts){/* petit moteur : opts={titre,total,make(n)->{q,choix:[{h,ok}],say},fin} */
+  let n=0,score=0;const box=()=>$("#jzone");
+  const next=()=>{if(n&&!box())return;n++;if(n>opts.total){box().innerHTML=`<div class="jfin"><span class="em">🏆</span><b>${score} sur ${opts.total} !</b><button class="btn" id="jre">🔁 Rejouer</button></div>`;say(opts.fin(score));$("#jre").onclick=()=>{cur.fn(cur.arg)};return}
+    const T=opts.make(n);box().innerHTML=`<p class="q">${T.q}</p>${T.html||""}<div class="opts">${T.choix.map((c,i)=>`<button class="opt" data-i="${i}">${c.h}</button>`).join("")}</div><p class="jsc">⭐ ${score} · ${n}/${opts.total}</p>`;say(T.say||T.q.replace(/<[^>]+>/g,""));
+    let done=false;box().querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(done)return;const c=T.choix[+b.dataset.i];if(c.ok){done=true;b.classList.add("ok");score++;addStar();say(T.bravo||"Bravo !",()=>setTimeout(next,300))}else{b.classList.add("no");say(c.non||"Non, essaie encore !")}})};
+  view.innerHTML=`<h1>${opts.titre}</h1><div class="panel" id="jzone" style="text-align:center"></div>`;n=0;next()}
+const DECHETS=[["🍾","la bouteille en verre","verre"],["🫙","le pot de confiture en verre","verre"],["📰","le journal","jaune"],["📦","le carton","jaune"],["🥫","la boîte de conserve","jaune"],["🧃","la brique de jus","jaune"],["🧴","la bouteille en plastique","jaune"],["🍌","la peau de banane","compost"],["🍎","le trognon de pomme","compost"],["🥚","la coquille d’œuf","compost"],["🍂","les feuilles mortes","compost"],["🧻","le mouchoir sale","gris"],["🧸","le vieux jouet cassé","gris"],["🔋","la pile","magasin"]];
+const BACS={verre:["🟢","la poubelle verte, pour le verre"],jaune:["🟡","la poubelle jaune, pour les emballages et le papier"],compost:["🟤","le compost, pour les épluchures"],gris:["⚫","la poubelle grise, pour le reste"],magasin:["🔋","la boîte spéciale du magasin"]};
+function triDechets(){title("Le tri des déchets");jeuTour({titre:"♻️ Le tri des déchets",total:8,
+  make:()=>{const d=DECHETS[rnd(0,DECHETS.length-1)];const k=["verre","jaune","compost","gris"].concat(d[2]==="magasin"?["magasin"]:[]);
+    return{q:`Où jette-t-on <b>${d[1]}</b> ?`,html:`<div class="jbig"><span class="em">${d[0]}</span></div>`,say:"Où jette-t-on "+d[1]+" ?",
+      choix:k.map(b=>({h:`<span class="em">${BACS[b][0]}</span><small>${BACS[b][1]}</small>`,ok:b===d[2],non:"Non. Réfléchis : de quoi est-ce fait ?"})),bravo:"Bravo ! "+d[1]+" va dans "+BACS[d[2]][1]+". On protège la planète !"}},
+  fin:s=>"Bravo, petit écolo ! Tu as bien trié "+nomFr(s)+" déchets !"})}
+const PRODUITS=[["🍎","une pomme"],["🥖","une baguette"],["🍌","une banane"],["🥛","du lait"],["🧃","un jus"],["🍪","un biscuit"],["🎈","un ballon"],["✏️","un crayon"],["🧸","un nounours"],["🍦","une glace"]];
+function marchande(){title("La marchande");jeuTour({titre:"🛒 Le jeu de la marchande",total:8,
+  make:n=>{const p=PRODUITS[rnd(0,PRODUITS.length-1)],prix=rnd(1,n<4?5:10);const piece=k=>`<span class="jcoin">${k}€</span>`;
+    const pay=x=>{const a=[];let r=x;while(r>=2){a.push(2);r-=2}if(r)a.push(1);return a.map(piece).join("")};
+    const set=new Set([prix]);while(set.size<3)set.add(Math.max(1,Math.min(12,prix+rnd(-3,3))));
+    return{q:`${p[1][0].toUpperCase()+p[1].slice(1)} coûte <b>${prix} euro${prix>1?"s":""}</b>. Avec quelles pièces paies-tu ?`,html:`<div class="jbig"><span class="em">${p[0]}</span><b class="jprix">${prix} €</b></div>`,
+      say:p[1]+" coûte "+nomFr(prix)+" euro"+(prix>1?"s":"")+". Quelles pièces donnes-tu ?",
+      choix:[...set].sort(()=>Math.random()-.5).map(v=>({h:`<div class="jcoins">${pay(v)}</div>`,ok:v===prix,non:"Compte bien les pièces : ça fait "+nomFr(v)+" euros."})),bravo:"Merci ! Le compte est bon !"}},
+  fin:s=>"Super marchand ! Tu as bien payé "+nomFr(s)+" fois !"})}
+const CRIS=[["🐄","la vache","meuh"],["🐑","le mouton","bêê"],["🐶","le chien","ouaf ouaf"],["🐱","le chat","miaou"],["🐓","le coq","cocorico"],["🦆","le canard","coin coin"],["🐷","le cochon","groin groin"],["🐴","le cheval","hiii"],["🦁","le lion","il rugit : roarrr"],["🐸","la grenouille","croâ croâ"],["🐝","l’abeille","bzzz"],["🦉","la chouette","hou hou"],["🐐","la chèvre","mêêê"],["🐭","la souris","couic couic"]];
+function crisAnimaux(){title("Qui fait ce bruit ?");jeuTour({titre:"🔊 Qui fait ce bruit ?",total:8,
+  make:()=>{const a=CRIS[rnd(0,CRIS.length-1)];const o=[a];while(o.length<3){const x=CRIS[rnd(0,CRIS.length-1)];if(!o.includes(x))o.push(x)}o.sort(()=>Math.random()-.5);
+    return{q:`Qui fait <b>« ${a[2]} »</b> ?`,html:`<button class="btn alt" id="jrej" onclick="">🔊 Réécouter</button>`,say:"Écoute bien ! Qui fait : "+a[2]+" ?",choix:o.map(x=>({h:`<span class="em">${x[0]}</span><small>${x[1]}</small>`,ok:x===a,non:"Non, "+x[1]+" fait : "+x[2]+" !"})),bravo:"Oui ! C’est "+a[1]+" qui fait "+a[2]+" !"}},
+  fin:s=>"Bravo ! Tu as reconnu "+nomFr(s)+" animaux !"});
+  view.addEventListener("click",e=>{if(e.target.closest("#jrej")){const t=$("#jzone .q");t&&say(t.textContent)}})}
+const TAILLES=[[["🐭","la souris"],["🐱","le chat"],["🐕","le chien"],["🐘","l’éléphant"]],[["🐜","la fourmi"],["🐇","le lapin"],["🐎","le cheval"],["🐋","la baleine"]],[["🫐","la myrtille"],["🍓","la fraise"],["🍎","la pomme"],["🍉","la pastèque"]],[["🚲","le vélo"],["🚗","la voiture"],["🚌","le bus"],["✈️","l’avion"]],[["🏠","la maison"],["🏢","l’immeuble"],["🗼","la tour Eiffel"],["🏔️","la montagne"]],[["🐣","le poussin"],["🐔","la poule"],["🦢","le cygne"],["🦒","la girafe"]]];
+function petitGrand(){title("Du plus petit au plus grand");let lv=0,score=0;
+  const play=()=>{if(lv&&!document.getElementById("jl"))return;const T=TAILLES[rnd(0,TAILLES.length-1)],mel=T.slice().sort(()=>Math.random()-.5);let k=0;
+    view.innerHTML=`<h1>📏 Du plus petit au plus grand</h1><div class="panel" style="text-align:center"><p class="q">Touche-les dans l’ordre, du plus <b>petit</b> au plus <b>grand</b> !</p><div class="jline" id="jl">${T.map(()=>`<span class="jslot"></span>`).join("")}</div><div class="opts">${mel.map((x,i)=>`<button class="opt" data-i="${i}"><span class="em">${x[0]}</span><small>${x[1]}</small></button>`).join("")}</div><p class="jsc">⭐ ${score} · manche ${lv+1}/5</p></div>`;
+    say("Range-les du plus petit au plus grand !");
+    view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const x=mel[+b.dataset.i];if(x===T[k]){b.disabled=true;b.style.opacity=.3;view.querySelectorAll(".jslot")[k].innerHTML=`<span class="em" style="font-size:${30+k*14}px">${x[0]}</span>`;k++;say(x[1],null,"fr-FR",1.05);
+      if(k===T.length){score++;addStar();lv++;say("Bravo ! Du plus petit au plus grand : "+T.map(t=>t[1]).join(", ")+" !",()=>{if(lv<5)setTimeout(play,500);else{view.querySelector(".panel").innerHTML=`<div class="jfin"><span class="em">🏆</span><b>${score} sur 5 !</b><button class="btn" id="jre">🔁 Rejouer</button></div>`;$("#jre").onclick=()=>petitGrand()}})}}
+      else{b.classList.add("no");setTimeout(()=>b.classList.remove("no"),500);say("Non, cherche un plus petit !")}})};play()}
+function pecheNombres(){title("La pêche aux nombres");let score=0,tour=0,cible=0,max=10,anim=0;
+  view.innerHTML=`<h1>🎣 La pêche aux nombres</h1><div class="panel" style="text-align:center"><p class="q" id="pq"></p><div class="pmer" id="pm"></div><div class="row" style="justify-content:center"><button class="btn alt" id="p10">Jusqu’à 10</button><button class="btn alt" id="p20">Jusqu’à 20</button><button class="btn alt" id="p100">Jusqu’à 100</button></div><p class="jsc" id="psc"></p></div>`;
+  const fish=["🐟","🐠","🐡","🦈","🐙","🦀"];let F=[];
+  const draw=()=>{const m=$("#pm");if(!m)return;m.innerHTML=F.map((f,i)=>`<button class="pfish" data-i="${i}" style="left:${f.x}%;top:${f.y}%;transform:scaleX(${f.v>0?-1:1})"><span class="em">${f.e}</span><b style="transform:scaleX(${f.v>0?-1:1})">${f.n}</b></button>`).join("");
+    m.querySelectorAll(".pfish").forEach(b=>b.onclick=()=>{const f=F[+b.dataset.i];if(f.n===cible){score++;addStar();say("Bravo ! Tu as pêché le "+nomFr(cible)+" !",()=>setTimeout(()=>{if($("#pq"))round()},300));cible=-1}else say("Non, ça c’est le "+nomFr(f.n)+". Cherche le "+nomFr(cible)+" !")})};
+  const round=()=>{tour++;if(tour>10){$("#pq").textContent=`🏆 ${score} poissons sur 10 !`;F=[];draw();say("Bravo pêcheur ! Tu as attrapé "+nomFr(score)+" poissons !");return}if(!$("#pq"))return;
+    cible=rnd(0,max);const set=new Set([cible]);while(set.size<6)set.add(rnd(0,max));F=[...set].map(n=>({n,e:fish[rnd(0,fish.length-1)],x:rnd(2,80),y:rnd(5,75),v:Math.random()<.5?-.25:.25}));
+    $("#pq").innerHTML=`Pêche le poisson <b style="font-size:40px">${cible}</b> !`;$("#psc").textContent=`⭐ ${score} · ${tour}/10`;draw();say("Pêche le poisson numéro "+nomFr(cible)+" !")};
+  clearInterval(anim);anim=setInterval(()=>{if(!$("#pm")){clearInterval(anim);return}F.forEach(f=>{f.x+=f.v;if(f.x>84||f.x<0)f.v=-f.v});view.querySelectorAll(".pfish").forEach((b,i)=>{const f=F[i];if(f){b.style.left=f.x+"%";b.style.transform=`scaleX(${f.v>0?-1:1})`;b.querySelector("b").style.transform=`scaleX(${f.v>0?-1:1})`}})},60);
+  [[10,"p10"],[20,"p20"],[100,"p100"]].forEach(([m,id])=>$("#"+id).onclick=()=>{max=m;tour=0;score=0;round()});round()}
+const METEO=[["☀️","Il fait très chaud et il y a du soleil.",["🧢","🕶️","🩳"],["🧣","🧤","🧥"]],["🌧️","Il pleut beaucoup.",["☂️","🥾","🧥"],["🩳","🕶️","👙"]],["❄️","Il neige et il fait très froid.",["🧣","🧤","🧥"],["🩳","👙","🧢"]],["🏖️","On va à la plage.",["👙","🕶️","🧴"],["🧣","🧤","🥾"]],["🌙","C’est l’heure d’aller au lit.",["👕","🧸","🪥"],["🥾","🕶️","🧢"]]];
+function habille(){title("Habille-toi selon la météo");jeuTour({titre:"👕 Habille-toi selon la météo",total:6,
+  make:()=>{const m=METEO[rnd(0,METEO.length-1)],bon=m[2][rnd(0,2)],o=[bon,...m[3].slice().sort(()=>Math.random()-.5).slice(0,2)].sort(()=>Math.random()-.5);
+    return{q:`${m[1]} Que prends-tu ?`,html:`<div class="jbig"><span class="em">${m[0]}</span></div>`,choix:o.map(x=>({h:`<span class="em">${x}</span>`,ok:x===bon,non:"Hmm, ce n’est pas une bonne idée ! Regarde le temps qu’il fait."})),bravo:"Parfait ! Bien choisi !"}},
+  fin:s=>"Bravo ! Tu sais bien t’habiller selon la météo !"})}
+function morpion(){title("Le morpion");let G=Array(9).fill(""),fin=false,lvl=1;
+  const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const win=(g,p)=>L.some(l=>l.every(i=>g[i]===p));
+  const ia=()=>{const libres=G.map((v,i)=>v?null:i).filter(v=>v!==null);if(!libres.length)return;let pick=null;
+    if(lvl>0){for(const p of ["⭕","❌"])for(const i of libres){const g=G.slice();g[i]=p;if(win(g,p)&&pick===null)pick=i}}
+    if(pick===null&&lvl>1&&!G[4])pick=4;if(pick===null)pick=libres[rnd(0,libres.length-1)];G[pick]="⭕"};
+  const draw=()=>{$("#mg").innerHTML=G.map((v,i)=>`<button class="mc" data-i="${i}">${v?`<span class="em">${v}</span>`:""}</button>`).join("");view.querySelectorAll(".mc").forEach(b=>b.onclick=()=>play(+b.dataset.i))};
+  const end=t=>{fin=true;$("#mt").textContent=t;say(t)};
+  const play=i=>{if(fin||G[i])return;G[i]="❌";draw();if(win(G,"❌")){addStar();if(lvl===2)addStar();return end("Bravo ! Tu as gagné ! 🎉")}if(!G.includes(""))return end("Égalité ! Personne n’a gagné.");
+    setTimeout(()=>{ia();draw();if(win(G,"⭕"))return end("L’ordinateur a gagné. Essaie encore !");if(!G.includes(""))end("Égalité ! Personne n’a gagné.")},450)};
+  view.innerHTML=`<h1>❌⭕ Le morpion</h1><div class="panel" style="text-align:center"><p class="q" id="mt">Tu as les ❌. Aligne trois ❌ avant l’ordinateur !</p><div class="mgrid" id="mg"></div>
+   <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn alt" data-l="0">😊 Facile</button><button class="btn alt" data-l="1">🙂 Moyen</button><button class="btn alt" data-l="2">🤓 Difficile</button><button class="btn" id="mr">🔁 Nouvelle partie</button></div></div>`;
+  view.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lvl=+b.dataset.l;G=Array(9).fill("");fin=false;$("#mt").textContent="Niveau "+b.textContent+" : à toi de jouer !";draw()});
+  $("#mr").onclick=()=>{G=Array(9).fill("");fin=false;$("#mt").textContent="À toi de jouer !";draw()};draw();say("Le morpion ! Tu as les croix. Aligne trois croix en ligne, en colonne ou en diagonale !")}
+/*JEUX2-END*/
+/*CORPS-START*/
+/* ===== Mon corps : l'anatomie pour les petits (dehors et dedans) ===== */
+const CORPS_EXT=[
+ ["la tête","tete","La tête porte le visage. À l’intérieur, il y a le cerveau qui commande tout le corps."],
+ ["les cheveux","cheveux","Les cheveux poussent tout le temps, environ un centimètre par mois. Ils protègent la tête du soleil et du froid."],
+ ["les yeux","yeux","Avec les yeux, on voit les couleurs et les formes. Les cils et les paupières les protègent de la poussière."],
+ ["les oreilles","oreilles","Avec les oreilles, on entend. Elles nous aident aussi à garder l’équilibre !"],
+ ["le nez","nez","Avec le nez, on sent les odeurs et on respire. Les petits poils du nez filtrent la poussière."],
+ ["la bouche","bouche","Avec la bouche, on mange, on parle et on sourit. Dedans, il y a la langue qui goûte, et les dents qui croquent. On se brosse les dents matin et soir !"],
+ ["le cou","cou","Le cou tient la tête et la fait tourner. Dedans passent l’air, la nourriture et le sang."],
+ ["les épaules","epaules","Les épaules attachent les bras au corps. Elles bougent dans tous les sens !"],
+ ["les bras","bras","Avec les bras, on porte, on lance, on fait des câlins."],
+ ["le coude","coude","Le coude, c’est l’articulation au milieu du bras. Il permet de plier le bras."],
+ ["les mains","mains","Avec les mains, on attrape, on dessine, on dit bonjour. Avant de manger, on les lave avec du savon !"],
+ ["les doigts","doigts","On a cinq doigts à chaque main : le pouce, l’index, le majeur, l’annulaire et l’auriculaire, le petit doigt."],
+ ["le ventre","ventre","Dans le ventre, il y a l’estomac et les intestins qui digèrent ce qu’on mange."],
+ ["le nombril","nombril","Le nombril, c’est l’endroit où le bébé était relié à sa maman quand il était dans son ventre."],
+ ["les jambes","jambes","Avec les jambes, on marche, on court, on saute. Ce sont les os les plus longs du corps."],
+ ["le genou","genou","Le genou, c’est l’articulation au milieu de la jambe. Il permet de plier la jambe pour s’asseoir ou sauter."],
+ ["les pieds","pieds","Les pieds nous portent toute la journée. Ils nous aident à tenir debout sans tomber."],
+ ["les orteils","orteils","Au bout des pieds, il y a cinq orteils. Le plus gros s’appelle le gros orteil."]];
+const CORPS_INT=[
+ ["le cerveau","cerveau","#ff9ec7","Le cerveau est dans la tête. C’est le chef du corps : il pense, il se souvient, il commande chaque mouvement. Il a besoin de beaucoup de sommeil !"],
+ ["les poumons","poumons","#ff8a8a","Les deux poumons sont dans la poitrine. Quand on respire, ils se gonflent d’air comme des ballons, puis se dégonflent."],
+ ["le cœur","coeur","#e8463b","Le cœur est un muscle gros comme ton poing. Boum boum : il pompe le sang dans tout le corps, jour et nuit, sans jamais s’arrêter."],
+ ["le foie","foie","#a0522d","Le foie est un grand organe qui nettoie le sang et aide à digérer."],
+ ["l’estomac","estomac","#ffb36b","L’estomac est comme une petite poche. Il écrase et mélange la nourriture qu’on avale."],
+ ["les intestins","intestins","#f7c873","Les intestins sont des tuyaux très, très longs, tout enroulés dans le ventre. Ils prennent le bon de la nourriture pour donner de l’énergie au corps."],
+ ["les os","os","#ffffff","Les os forment le squelette. Ils sont solides et tiennent le corps debout. Un adulte a 206 os ! Le lait et le fromage aident les os à être forts."],
+ ["les muscles","muscles","#d9534f","Les muscles tirent sur les os pour faire bouger le corps. Quand on fait du sport, ils deviennent plus forts."],
+ ["le sang","sang","#c0392b","Le sang voyage dans des tuyaux qu’on appelle les veines et les artères. Il apporte l’air et la nourriture à tout le corps."]];
+function corpsFig(dedans){
+  const sk="#c8875a",st="#9a5e38";
+  const out=`<g class="cfig">
+   <path d="M118,210 Q200,188 282,210 L300,240 L268,262 L265,400 L135,400 L132,262 L100,240Z" fill="${dedans?"#e8eef7":"#ffb020"}" stroke="${dedans?"#c8d3e6":"#d98c00"}" stroke-width="3"/>
+   <g stroke="${dedans?"#e1c4b0":sk}" stroke-width="34" stroke-linecap="round" fill="none"><path d="M118,222 L92,318 L84,402"/><path d="M282,222 L308,318 L316,402"/><path d="M172,470 L168,560 L166,640"/><path d="M228,470 L232,560 L234,640"/></g>
+   <circle cx="84" cy="420" r="24" fill="${dedans?"#e1c4b0":sk}"/><circle cx="316" cy="420" r="24" fill="${dedans?"#e1c4b0":sk}"/>
+   ${[-14,-6,2,10].map(d=>`<rect x="${78+d}" y="432" width="7" height="22" rx="3.5" fill="${dedans?"#e1c4b0":sk}"/><rect x="${310+d}" y="432" width="7" height="22" rx="3.5" fill="${dedans?"#e1c4b0":sk}"/>`).join("")}
+   <rect x="${dedans?132:132}" y="398" width="136" height="76" rx="10" fill="${dedans?"#e8eef7":"#2a6fd6"}"/>
+   <ellipse cx="158" cy="664" rx="34" ry="18" fill="${dedans?"#e1c4b0":"#e8463b"}"/><ellipse cx="242" cy="664" rx="34" ry="18" fill="${dedans?"#e1c4b0":"#e8463b"}"/>
+   ${dedans?"":[132,141,150,159,168].map(x=>`<circle cx="${x+(x>150?0:0)}" cy="${672}" r="0"/>`).join("")}
+   <rect x="184" y="170" width="32" height="34" fill="${dedans?"#e1c4b0":sk}"/>
+   <ellipse cx="130" cy="112" rx="14" ry="22" fill="${dedans?"#e1c4b0":sk}"/><ellipse cx="270" cy="112" rx="14" ry="22" fill="${dedans?"#e1c4b0":sk}"/>
+   <circle cx="200" cy="110" r="70" fill="${dedans?"#efd9c9":sk}"/>
+   ${dedans?"":`<path d="M132,100 Q128,32 200,30 Q272,32 268,100 Q250,62 200,60 Q150,62 132,100Z" fill="#1d120c"/>
+   <circle cx="175" cy="108" r="9" fill="#2b1a12"/><circle cx="225" cy="108" r="9" fill="#2b1a12"/><circle cx="178" cy="105" r="3" fill="#fff"/><circle cx="228" cy="105" r="3" fill="#fff"/>
+   <path d="M200,115 Q192,135 204,136" fill="none" stroke="${st}" stroke-width="4" stroke-linecap="round"/>
+   <path d="M178,152 Q200,172 222,152" fill="#7a2e1e"/><path d="M184,154 L216,154" stroke="#fff" stroke-width="5"/>
+   <circle cx="200" cy="350" r="4" fill="#d98c00"/>`}
+  </g>`;
+  if(!dedans)return out;
+  return out+`<g class="corg">
+   <g data-o="sang" fill="none" stroke="#c0392b" stroke-width="3" opacity=".8"><path d="M210,290 Q260,330 300,390M190,290 Q140,330 100,390M200,300 L172,470 L168,600M206,300 L228,470 L232,600"/></g>
+   <g data-o="os" opacity=".9"><rect x="196" y="205" width="8" height="190" rx="4" fill="#fff" stroke="#bbb"/>${[0,1,2,3,4].map(i=>`<path d="M200,${232+i*22} Q${160-i*2},${226+i*22} ${148+i*3},${246+i*22}M200,${232+i*22} Q${240+i*2},${226+i*22} ${252-i*3},${246+i*22}" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`).join("")}<path d="M172,478 L168,640M228,478 L232,640" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g>
+   <path data-o="cerveau" d="M150,95 Q150,55 200,52 Q250,55 250,95 Q250,120 200,118 Q150,120 150,95Z" fill="#ff9ec7" stroke="#d66a9a" stroke-width="3"/><path d="M170,80 Q185,70 195,85 Q205,70 220,82 Q232,72 238,92" fill="none" stroke="#d66a9a" stroke-width="3" pointer-events="none"/>
+   <path data-o="poumons" d="M192,228 Q150,230 148,290 Q150,320 186,312Z M208,228 Q250,230 252,290 Q250,320 214,312Z" fill="#ff8a8a" stroke="#d65a5a" stroke-width="3"/>
+   <path data-o="coeur" d="M212,270 Q212,256 224,256 Q236,256 236,270 Q236,284 214,300 Q192,284 192,270 Q192,256 204,256 Q212,256 212,270Z" fill="#e8463b" stroke="#a82820" stroke-width="2" transform="translate(-6,4)" class="cbeat"/>
+   <path data-o="foie" d="M150,322 Q200,312 214,330 Q190,352 152,346Z" fill="#a0522d" stroke="#6e3518" stroke-width="2"/>
+   <path data-o="estomac" d="M214,322 Q248,318 248,342 Q246,368 218,364 Q208,352 214,322Z" fill="#ffb36b" stroke="#d98a3c" stroke-width="2"/>
+   <path data-o="intestins" d="M160,372 Q200,362 240,372 Q248,390 238,396 Q200,404 162,396 Q152,388 160,372Z" fill="#f7c873" stroke="#d6a84a" stroke-width="2"/><path d="M172,380 Q186,372 200,382 Q214,372 228,382 M176,390 Q200,382 224,390" fill="none" stroke="#d6a84a" stroke-width="3" pointer-events="none"/>
+   <g data-o="muscles"><ellipse cx="96" cy="300" rx="16" ry="34" fill="#d9534f" opacity=".85"/><ellipse cx="304" cy="300" rx="16" ry="34" fill="#d9534f" opacity=".85"/><ellipse cx="168" cy="520" rx="15" ry="34" fill="#d9534f" opacity=".85"/><ellipse cx="232" cy="520" rx="15" ry="34" fill="#d9534f" opacity=".85"/></g>
+
+  </g>`;
+}
+const CORPS_HOT=[["tete",200,110,60],["cheveux",200,52,22],["yeux",200,108,20],["oreilles",130,112,16],["oreilles",270,112,16],["nez",200,128,12],["bouche",200,158,14],["cou",200,188,16],["epaules",122,218,20],["epaules",278,218,20],["bras",102,280,18],["bras",298,280,18],["coude",92,320,15],["coude",308,320,15],["mains",84,415,18],["mains",316,415,18],["doigts",84,448,12],["doigts",316,448,12],["ventre",200,320,40],["nombril",200,352,12],["jambes",170,512,17],["jambes",230,512,17],["genou",168,562,15],["genou",232,562,15],["pieds",158,660,20],["pieds",242,660,20],["orteils",132,672,10],["orteils",268,672,10]];
+function corps(mode){
+  mode=mode||"dehors";title("Mon corps");const dedans=mode==="dedans";
+  view.innerHTML=`<h1>Mon corps 🧍</h1><p class="lead">${dedans?"Regarde à l’intérieur du corps ! Touche un organe pour savoir à quoi il sert.":"Touche une partie du corps pour entendre son nom !"}</p>
+  <div class="hchips">${[["dehors","🧍","Le dehors"],["dedans","🫀","Le dedans"],["jeu","🎯","Le jeu : montre-moi"]].map(([k,e,n])=>`<button class="hchip ${k===mode?"on":""}" data-m="${k}"><span class="em">${e}</span>${n}</button>`).join("")}</div>
+  <div class="cwrap"><svg id="cbody" viewBox="40 20 320 680" class="csvg">${corpsFig(dedans||mode==="dedans")}${!dedans?`<g class="chot">${CORPS_HOT.map(([k,x,y,r])=>`<circle data-p="${k}" cx="${x}" cy="${y}" r="${r}" fill="transparent"/>`).join("")}</g>`:""}<g id="cmark"></g></svg>
+   <div class="cinfo" id="cinfo"><div class="cname" id="cname">${mode==="jeu"?"🎯 Écoute bien…":"👆 Touche le corps"}</div><p id="ctext"></p><div id="cextra"></div></div></div>`;
+  view.querySelectorAll(".hchip").forEach(b=>b.onclick=()=>{cur.arg=b.dataset.m;corps(b.dataset.m)});
+  const mark=(x,y,r)=>{$("#cmark").innerHTML=`<circle cx="${x}" cy="${y}" r="${Math.max(14,r)}" fill="none" stroke="#ff3d7f" stroke-width="5" class="cring"/>`};
+  if(dedans){
+    say("Voici l’intérieur du corps. Touche le cœur, les poumons, le cerveau…");
+    view.querySelectorAll("[data-o]").forEach(g=>g.onclick=e=>{e.stopPropagation();const o=CORPS_INT.find(x=>x[1]===g.dataset.o);view.querySelectorAll("[data-o]").forEach(x=>x.classList.toggle("csel",x===g));
+      $("#cname").innerHTML=`<span class="cdotx" style="background:${o[2]}"></span>${o[0][0].toUpperCase()+o[0].slice(1)}`;$("#ctext").textContent=o[3];say(o[0]+". "+o[3]);
+      $("#cextra").innerHTML=o[1]==="coeur"?`<button class="btn alt" id="cbt">💓 Écouter le cœur</button>`:o[1]==="poumons"?`<button class="btn alt" id="cbt">🌬️ Respire avec moi</button>`:"";
+      if($("#cbt"))$("#cbt").onclick=()=>{if(o[1]==="coeur"){try{const ac=new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<8;i++)[0,.18].forEach(d=>{const t=ac.currentTime+i*.8+d,os=ac.createOscillator(),gn=ac.createGain();os.frequency.value=55;gn.gain.setValueAtTime(.6,t);gn.gain.exponentialRampToValueAtTime(.001,t+.15);os.connect(gn);gn.connect(ac.destination);os.start(t);os.stop(t+.16)})}catch(e){}}
+        else{say("On inspire par le nez… un, deux, trois. On souffle doucement par la bouche… un, deux, trois.");$("#cbody").classList.add("cbreath");setTimeout(()=>$("#cbody")&&$("#cbody").classList.remove("cbreath"),9000)}}});
+    return}
+  const hot=[...view.querySelectorAll(".chot circle")];
+  if(mode==="dehors"){say("Touche une partie du corps !");
+    hot.forEach(c=>c.onclick=e=>{e.stopPropagation();const p=CORPS_EXT.find(x=>x[1]===c.dataset.p);mark(+c.getAttribute("cx"),+c.getAttribute("cy"),+c.getAttribute("r"));$("#cname").textContent=p[0][0].toUpperCase()+p[0].slice(1);$("#ctext").textContent=p[2];say(p[0]+". "+p[2])});return}
+  // jeu
+  let score=0,tour=0,cible=null;
+  const ask=()=>{tour++;if(tour>8){$("#cname").textContent=`🏆 ${score} sur 8 !`;$("#ctext").textContent="Bravo ! Tu connais bien ton corps.";say("Bravo ! Tu as trouvé "+nomFr(score)+" parties du corps sur huit !");$("#cextra").innerHTML=`<button class="btn" id="crj">🔁 Rejouer</button>`;$("#crj").onclick=()=>corps("jeu");return}
+    cible=CORPS_EXT[rnd(0,CORPS_EXT.length-1)];$("#cmark").innerHTML="";$("#cname").textContent=`${tour}/8 : Montre-moi ${cible[0]} !`;$("#ctext").textContent="";say("Montre-moi "+cible[0]+" !")};
+  hot.forEach(c=>c.onclick=e=>{e.stopPropagation();if(!cible)return;const x=+c.getAttribute("cx"),y=+c.getAttribute("cy");
+    if(c.dataset.p===cible[1]){score++;mark(x,y,+c.getAttribute("r"));addStar();cible=null;say("Oui ! C’est "+CORPS_EXT.find(p=>p[1]===c.dataset.p)[0]+" !",()=>setTimeout(ask,300))}
+    else{const p=CORPS_EXT.find(q=>q[1]===c.dataset.p);say("Non, ça, c’est "+p[0]+". Cherche encore "+cible[0]+" !")}});
+  ask();
+}
+/*CORPS-END*/
 /*PARC-START*/
-/* ===== Le parc des copains : Youssouf, Tibile Sara et Kassim jouent au parc ===== */
-const PARC={who:"youssouf",busy:false,home:{youssouf:[500,505],sara:[568,505],kassim:[636,505]},pos:{},raf:0};
+/* ===== Le parc des copains : Youssouf, Tibile Sara, Kassim et Ousmane jouent au parc ===== */
+const PARC={who:"youssouf",busy:false,home:{youssouf:[470,505],sara:[530,505],kassim:[590,505],ousmane:[650,505]},pos:{},raf:0};
 function parcSay(k,t,cb){const p=PERSOS[k]||{};say(t,cb,"fr-FR",.95,p.pitch||1.3)}
 function parc(){
   title("Le parc des copains");
@@ -1021,7 +1233,7 @@ function parc(){
   const duck=(i,x,y,s)=>`<g class="pduck" data-i="${i}" transform="translate(${x},${y}) scale(${s})"><g class="pdb"><ellipse cx="0" cy="0" rx="26" ry="15" fill="${i===2?"#8b5a2b":"#ffd23f"}"/><path d="M-26,-4 Q-36,-14 -30,4Z" fill="${i===2?"#6b4220":"#f2b705"}"/><circle cx="18" cy="-16" r="12" fill="${i===2?"#2f7d3a":"#ffd23f"}"/><circle cx="22" cy="-19" r="2.6" fill="#222"/><path d="M28,-16 L40,-13 L28,-10Z" fill="#ff8c1a"/><path d="M-10,-4 Q4,-14 12,-2" fill="none" stroke="${i===2?"#6b4220":"#f2b705"}" stroke-width="3"/></g></g>`;
   const bird=(i,y,d,c)=>`<g class="pbird" data-i="${i}" style="--d:${d}s;--y:${y}px"><g class="pbw"><ellipse cx="0" cy="0" rx="13" ry="9" fill="${c}"/><circle cx="11" cy="-6" r="7" fill="${c}"/><circle cx="13" cy="-7" r="1.6" fill="#222"/><path d="M17,-6 L24,-4 L17,-2Z" fill="#ff9f1a"/><path class="pwing" d="M-4,-2 Q-10,-20 6,-8Z" fill="#fff" opacity=".85"/></g></g>`;
   const kid=k=>`<g class="pkid" id="pk_${k}" transform="translate(${P.home[k][0]},${P.home[k][1]})">${persoSVG(k).replace("<svg ",`<svg x="-35" y="-99" width="70" height="99" `)}</g>`;
-  view.innerHTML=`<div class="pchoose">${["youssouf","sara","kassim"].map(k=>`<button class="pch ${k===P.who?"on":""}" data-k="${k}">${persoSVG(k)}<b>${PERSOS[k].court}</b></button>`).join("")}</div>
+  view.innerHTML=`<div class="pchoose">${["youssouf","sara","kassim","ousmane"].map(k=>`<button class="pch ${k===P.who?"on":""}" data-k="${k}">${persoSVG(k)}<b>${PERSOS[k].court}</b></button>`).join("")}</div>
   <p class="lead" style="text-align:center">Choisis un enfant, puis touche un jeu du parc !</p>
   <div class="pwrap"><svg id="parc" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet">
    <defs><linearGradient id="psky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec6ff"/><stop offset="1" stop-color="#d4f1ff"/></linearGradient>
@@ -1058,12 +1270,12 @@ function parc(){
    <g id="pducks">${duck(0,760,535,1)}${duck(1,840,555,.8)}${duck(2,900,530,1)}${duck(3,720,560,.6)}${duck(4,950,555,.6)}</g>
    <g id="pbread"></g>
    <g id="pbirds">${bird(0,120,16,"#ff6f61")}${bird(1,170,22,"#ffd23f")}${bird(2,95,28,"#5b8def")}</g>
-   ${["youssouf","sara","kassim"].map(kid).join("")}
+   ${["youssouf","sara","kassim","ousmane"].map(kid).join("")}
   </svg></div>
   <div class="vbar"><button class="btn" id="pq1">🦆 Compte les canards</button><button class="btn" id="pq2">🎨 Les couleurs du parc</button><button class="btn" id="pq3">🍞 Nourris les canards</button></div>
   <div id="pquiz"></div>`;
   const svg=$("#parc");
-  view.querySelectorAll(".pch").forEach(b=>b.onclick=()=>{P.who=b.dataset.k;view.querySelectorAll(".pch").forEach(x=>x.classList.toggle("on",x===b));parcSay(P.who,{youssouf:"C’est moi, Youssouf ! On va jouer !",sara:"Coucou, c’est Sara ! Viens jouer avec moi !",kassim:"Salut, c’est Kassim ! Allez, au parc !"}[P.who])});
+  view.querySelectorAll(".pch").forEach(b=>b.onclick=()=>{P.who=b.dataset.k;view.querySelectorAll(".pch").forEach(x=>x.classList.toggle("on",x===b));parcSay(P.who,{youssouf:"C’est moi, Youssouf ! On va jouer !",sara:"Coucou, c’est Sara ! Viens jouer avec moi !",kassim:"Salut, c’est Kassim ! Allez, au parc !",ousmane:"C’est Ousmane ! On fait la course jusqu’au toboggan ?"}[P.who])});
   svg.querySelectorAll(".pk").forEach(g=>g.onclick=e=>{e.stopPropagation();parcAct(g.dataset.a,e)});
   svg.querySelectorAll(".pduck").forEach(g=>g.onclick=e=>{e.stopPropagation();const b=g.querySelector(".pdb");b.classList.remove("pjump");void b.getBBox();b.classList.add("pjump");say(g.dataset.i==="2"?"Coin coin ! Je suis le canard colvert, j’ai la tête verte !":["Coin coin !","Coin coin, bonjour !","Coin ! Tu as du pain ?","Coin coin coin !"][rnd(0,3)])});
   svg.querySelectorAll(".pbird").forEach(g=>g.onclick=e=>{e.stopPropagation();g.classList.add("pfast");setTimeout(()=>g.classList.remove("pfast"),2500);say(["Cui cui ! Les oiseaux chantent le matin.","Cui cui ! Les oiseaux construisent leur nid dans les arbres.","Cui cui ! Les oiseaux ont des plumes et un bec."][g.dataset.i])});
@@ -1181,30 +1393,32 @@ const PERSOS={
  christel:{n:"Maîtresse Christel",court:"Christel",rate:.9,pitch:1.0},
  sara:{n:"Tibile Sara",court:"Sara",rate:1.0,pitch:1.45},
  kassim:{n:"Kassim",court:"Kassim",rate:1.0,pitch:1.3},
+ ousmane:{n:"Ousmane",court:"Ousmane",rate:.95,pitch:1.15},
  youssouf:{n:"Youssouf",court:"Youssouf",rate:1.0,pitch:1.3}
 };
 function persoSVG(k){
-  const skin={christel:"#f1c7a3",sara:"#8d5a3b",kassim:"#c68a5c",youssouf:"#a96d45"}[k];
-  const shirt={christel:"#8e5cf7",sara:"#ff6fa8",kassim:"#2a9df4",youssouf:"#ffb020"}[k];
-  const hair={christel:"#7a4a22",sara:"#2b1a12",kassim:"#2b1a12",youssouf:"#1d120c"}[k];
+  const skin={christel:"#f1c7a3",sara:"#8d5a3b",kassim:"#c68a5c",youssouf:"#a96d45",ousmane:"#6e4428"}[k];
+  const shirt={christel:"#8e5cf7",sara:"#ff6fa8",kassim:"#2a9df4",youssouf:"#ffb020",ousmane:"#2bb673"}[k];
+  const hair={christel:"#7a4a22",sara:"#2b1a12",kassim:"#2b1a12",youssouf:"#1d120c",ousmane:"#140c08"}[k];
   const hairSvg={
    christel:`<path d="M22,52 Q20,14 60,12 Q100,14 98,52 L98,92 Q90,70 88,46 Q60,40 32,46 Q30,70 22,92Z" fill="${hair}"/>`,
    sara:`<path d="M26,50 Q26,16 60,16 Q94,16 94,50 Q84,30 60,30 Q36,30 26,50Z" fill="${hair}"/><circle cx="22" cy="60" r="11" fill="${hair}"/><circle cx="98" cy="60" r="11" fill="${hair}"/><circle cx="22" cy="60" r="4" fill="#ff6fa8"/><circle cx="98" cy="60" r="4" fill="#ff6fa8"/>`,
    kassim:`<path d="M24,46 Q26,18 60,16 Q94,18 96,46 Q80,32 60,32 Q40,32 24,46Z" fill="${hair}"/><path d="M20,40 Q60,4 100,40 L108,44 Q60,22 26,44Z" fill="#e8463b"/>`,
-   youssouf:`<path d="M26,48 Q28,18 60,17 Q92,18 94,48 Q80,34 60,34 Q40,34 26,48Z" fill="${hair}"/>`}[k];
-  const extra=k==="christel"?`<circle cx="46" cy="62" r="11" fill="none" stroke="#333" stroke-width="3"/><circle cx="74" cy="62" r="11" fill="none" stroke="#333" stroke-width="3"/><line x1="57" y1="62" x2="63" y2="62" stroke="#333" stroke-width="3"/>`:"";
+   youssouf:`<path d="M26,48 Q28,18 60,17 Q92,18 94,48 Q80,34 60,34 Q40,34 26,48Z" fill="${hair}"/>`,
+   ousmane:`<path d="M22,52 Q20,12 60,11 Q100,12 98,52 Q88,30 60,30 Q32,30 22,52Z" fill="${hair}"/>${[30,42,54,66,78,90].map((x,i)=>`<circle cx="${x}" cy="${i%2?20:24}" r="9" fill="${hair}"/>`).join("")}`}[k];
+  const extra=k==="ousmane"?`<path d="M30,118 Q60,140 90,118" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>`:k==="christel"?`<circle cx="46" cy="62" r="11" fill="none" stroke="#333" stroke-width="3"/><circle cx="74" cy="62" r="11" fill="none" stroke="#333" stroke-width="3"/><line x1="57" y1="62" x2="63" y2="62" stroke="#333" stroke-width="3"/>`:"";
   return `<svg viewBox="0 0 120 170" class="pso"><path d="M18,170 Q20,112 60,108 Q100,112 102,170Z" fill="${shirt}"/>${k==="christel"?`<path d="M44,112 L60,132 L76,112" fill="#fff"/>`:""}<rect x="51" y="96" width="18" height="16" fill="${skin}"/><circle cx="60" cy="60" r="38" fill="${skin}"/>${hairSvg}<circle cx="46" cy="62" r="5" fill="#2b1a12"/><circle cx="74" cy="62" r="5" fill="#2b1a12"/><circle cx="47.5" cy="60.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="60.5" r="1.6" fill="#fff"/>${extra}<path d="M46,80 Q60,92 74,80" fill="none" stroke="#7a2e1e" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="76" r="6" fill="#ff8a8a" opacity=".45"/><circle cx="82" cy="76" r="6" fill="#ff8a8a" opacity=".45"/></svg>`;
 }
 let ECOLE={bp:0,jours:0};try{ECOLE=Object.assign(ECOLE,JSON.parse(localStorage.getItem("uy_ecole")||"{}"))}catch(e){}
 const ecoleSave=()=>{try{localStorage.setItem("uy_ecole",JSON.stringify(ECOLE))}catch(e){}};
 function ecole(){
   title("Mon école");
-  view.innerHTML=`<h1>🏫 Mon école</h1><p class="lead">La maîtresse Christel, Tibile Sara et Kassim t’attendent en classe !</p>
-   <div class="panel"><div class="ecfriends">${["christel","sara","kassim"].map(k=>`<div class="ecf">${persoSVG(k)}<b>${PERSOS[k].n}</b></div>`).join("")}</div>
+  view.innerHTML=`<h1>🏫 Mon école</h1><p class="lead">La maîtresse Christel, Tibile Sara, Kassim et Ousmane t’attendent en classe !</p>
+   <div class="panel"><div class="ecfriends">${["christel","sara","kassim","ousmane"].map(k=>`<div class="ecf">${persoSVG(k)}<b>${PERSOS[k].n}</b></div>`).join("")}</div>
    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="ecgo">🔔 Aller en classe</button></div>
    <p style="text-align:center;font-weight:800;margin:12px 0 0">🏅 Mes bons points : ${ECOLE.bp} · 📅 Journées d’école : ${ECOLE.jours}</p></div>`;
   $("#ecgo").onclick=()=>go(classe);
-  say("Bienvenue à l’école ! La maîtresse Christel, Tibile Sara et Kassim t’attendent. Touche la cloche pour aller en classe !");
+  say("Bienvenue à l’école ! La maîtresse Christel, Tibile Sara, Kassim et Ousmane t’attendent. Touche la cloche pour aller en classe !");
 }
 /* --- les activités de la classe --- */
 function ecLecons(){
@@ -1215,7 +1429,7 @@ function ecLecons(){
      q:`Youssouf, quelle image commence par la lettre ${x[0]} ?`,opts:opts.map(o=>`<span class="em" style="font-size:56px">${o[3]}</span>`),ok:opts.indexOf(x),bravo:`Oui ! ${x[2]} commence par ${x[0]}.`,faux:["kassim",`Hmm… moi je pensais à ${oth[0][2]}, mais ça commence par ${oth[0][0]} !`]}});
   L.push(()=>{const ems=["🍎","🐟","⭐","🎈","🐞","🚗","🌸","🍌"],e=ems[rnd(0,7)],n=rnd(3,10);
     return {mat:"🔢 Mathématiques",board:`<div class="bobj">${e.repeat(n)}</div>`,
-     intro:[["christel","Maintenant, les mathématiques ! Regardez bien le tableau."],["kassim","Oh, il y en a beaucoup !"]],
+     intro:[["christel","Maintenant, les mathématiques ! Regardez bien le tableau."],["ousmane","Oh, il y en a beaucoup !"]],
      q:"Youssouf, combien y en a-t-il ?",opts:choices(n,12).map(v=>`<b style="font-size:46px">${v}</b>`),okv:n,vals:null,bravo:`Bravo ! Il y en a ${nomFr(n)}.`,faux:["sara","Compte avec ton doigt, un par un !"]}});
   L.push(()=>{const a=rnd(1,6),b=rnd(1,5);
     return {mat:"➕ Calcul",board:`<div class="bbig">${a} + ${b} = ?</div>`,
@@ -1232,14 +1446,14 @@ function ecLecons(){
   L.push(()=>{const i=rnd(0,6),j=JOURS[i][0],n=JOURS[(i+1)%7][0],oth=JOURS.map(x=>x[0]).filter(x=>x!==n).sort(()=>Math.random()-.5).slice(0,2),opts=[n,...oth].sort(()=>Math.random()-.5);
     return {mat:"📅 Les jours",board:`<div class="bmed">${JOURS.map(x=>x[0]).join(" · ")}</div>`,
      intro:[["christel","Récitons les jours de la semaine tous ensemble : lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche !"],["sara","Mon jour préféré, c’est mercredi !"]],
-     q:`Quel jour vient après ${j} ?`,opts:opts.map(o=>`<b style="font-size:26px">${o}</b>`),ok:opts.indexOf(n),bravo:`Oui ! Après ${j}, c’est ${n}.`,faux:["kassim","Récite les jours dans ta tête !"]}});
+     q:`Quel jour vient après ${j} ?`,opts:opts.map(o=>`<b style="font-size:26px">${o}</b>`),ok:opts.indexOf(n),bravo:`Oui ! Après ${j}, c’est ${n}.`,faux:["ousmane","Récite les jours dans ta tête !"]}});
   L.push(()=>{const s=SONS[rnd(0,SONS.length-1)],w=s[3][rnd(0,3)],oth=SONS.filter(x=>x!==s).sort(()=>Math.random()-.5).slice(0,2).map(x=>x[3][rnd(0,3)]),opts=[w,...oth].sort(()=>Math.random()-.5);
     return {mat:"👂 Les sons",board:`<div class="bbig" style="color:${s[2]}">${s[0]}</div>`,
      intro:[["christel",`Écoutez bien le son ${s[1]}. ${s[3].map(x=>x[1]).slice(0,2).join(", ")}.`],["sara",`${s[1]}, ${s[1]} !`]],
      q:`Dans quel mot entends-tu le son ${s[1]} ?`,opts:opts.map(o=>`<span class="em" style="font-size:52px">${o[0]}</span>`),ok:opts.indexOf(w),bravo:`Bravo ! Dans ${w[1]}, on entend ${s[1]}.`,faux:["kassim","Dis le mot tout doucement pour bien écouter !"]}});
   L.push(()=>{const C=COULEURS.slice(0,6),c=C[rnd(0,5)],ems={rouge:"🍓",bleu:"🌊",vert:"🥦",jaune:"🍌",orange:"🥕",violet:"🍇"},oth=C.filter(x=>x!==c).sort(()=>Math.random()-.5).slice(0,2),opts=[c,...oth].sort(()=>Math.random()-.5);
     return {mat:"🎨 Les couleurs",board:`<div class="em" style="font-size:100px;line-height:1">${ems[c[1]]}</div>`,
-     intro:[["christel","Un peu d’art plastique ! Regardez cette image."],["kassim","Je connais cette couleur !"]],
+     intro:[["christel","Un peu d’art plastique ! Regardez cette image."],["ousmane","Je connais cette couleur !"]],
      q:"De quelle couleur est-ce ?",opts:opts.map(o=>`<span class="cdot" style="background:${o[0]}"></span>`),ok:opts.indexOf(c),bravo:`Oui ! C’est ${c[1]}.`,faux:["sara","Regarde bien l’image !"]}});
   L.push(()=>{const F=["🫁 On respire avec les poumons.","❤️ Le cœur fait circuler le sang.","🦷 On se brosse les dents matin et soir.","🧼 On se lave les mains avant de manger."],G=[["Avec quoi respire-t-on ?","🫁","Les poumons",["Les poumons","Les oreilles","Les genoux"]],["Que fait-on avant de manger ?","🧼","Se laver les mains",["Se laver les mains","Dormir","Chanter"]],["Combien de fois se brosse-t-on les dents ?","🪥","Matin et soir",["Matin et soir","Jamais","Une fois par mois"]]],g=G[rnd(0,2)],opts=g[3].slice().sort(()=>Math.random()-.5);
     return {mat:"🧬 Le corps",board:`<div class="em" style="font-size:100px;line-height:1">${g[1]}</div>`,intro:[["christel","Parlons de notre corps et de la santé."],["sara",F[rnd(0,3)].slice(2)]],
@@ -1251,7 +1465,7 @@ function classe(){
   title("En classe");const plan=ecLecons(),d=new Date(),jour=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"][d.getDay()],mois=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][d.getMonth()];
   let bp=0,step=-1,alive=true;
   view.innerHTML=`<div class="classroom"><div class="cwall"><div class="cboard"><div class="cmat" id="cmat">🏫 L’école</div><div id="cbd" class="cbd"><div class="bmed">${jour} ${d.getDate()} ${mois}</div></div></div><div class="cclock">⏰</div></div>
-   <div class="cpeople"><div class="cp" id="p_christel">${persoSVG("christel")}<b>Christel</b></div><div class="cp" id="p_sara">${persoSVG("sara")}<b>Sara</b></div><div class="cp" id="p_kassim">${persoSVG("kassim")}<b>Kassim</b></div><div class="cp me" id="p_youssouf">${persoSVG("youssouf")}<b>Youssouf</b></div></div>
+   <div class="cpeople"><div class="cp" id="p_christel">${persoSVG("christel")}<b>Christel</b></div><div class="cp" id="p_sara">${persoSVG("sara")}<b>Sara</b></div><div class="cp" id="p_kassim">${persoSVG("kassim")}<b>Kassim</b></div><div class="cp" id="p_ousmane">${persoSVG("ousmane")}<b>Ousmane</b></div><div class="cp me" id="p_youssouf">${persoSVG("youssouf")}<b>Youssouf</b></div></div>
    <div class="cbubble" id="cbub"></div><div id="cans" class="cans"></div><div class="cbp" id="cbp">🏅 0</div></div>`;
   const bub=$("#cbub"),ans=$("#cans");
   const talk=(lines,done)=>{let i=0;const nx=()=>{if(!alive||!bub.isConnected)return;if(i>=lines.length){done&&done();return}const[w,t]=lines[i++],P=PERSOS[w];
@@ -1262,7 +1476,7 @@ function classe(){
     const okIdx=L.ok!=null?L.ok:null;
     ans.querySelectorAll(".cop").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,txt=b.textContent.trim(),good=okIdx!=null?i===okIdx:+txt===L.okv;
       if(good){b.classList.add("ok");ans.querySelectorAll(".cop").forEach(x=>x.onclick=null);bp++;ECOLE.bp++;ecoleSave();addStar();$("#cbp").textContent="🏅 "+bp;$("#p_youssouf").classList.add("hop");setTimeout(()=>$("#p_youssouf")&&$("#p_youssouf").classList.remove("hop"),800);
-        talk([["christel",L.bravo+" Tu gagnes un bon point !"],[rnd(0,1)?"sara":"kassim",["Bravo Youssouf !","Trop fort, Youssouf !","Super, Youssouf !"][rnd(0,2)]]],()=>{ans.innerHTML="";next()})}
+        talk([["christel",L.bravo+" Tu gagnes un bon point !"],[["sara","kassim","ousmane"][rnd(0,2)],["Bravo Youssouf !","Trop fort, Youssouf !","Super, Youssouf !","Waouh, bien joué Youssouf !"][rnd(0,3)]]],()=>{ans.innerHTML="";next()})}
       else{b.classList.add("no");tries++;talk([tries===1?L.faux:["christel","Ce n’est pas grave, réfléchis encore un peu."]],()=>{})}})};
   const run=()=>{step++;if(!alive)return;
     if(step<plan.length){const L=plan[step]();board(L.mat,L.board);talk(L.intro,()=>ask(L,run));if(step===1)return;return}
@@ -1272,43 +1486,95 @@ function classe(){
         ans.innerHTML=opts.map((o,i)=>`<button class="opt cop" data-i="${i}"><span class="em" style="font-size:56px">${o}</span></button>`).join("");
         ans.querySelectorAll(".cop").forEach(b=>b.onclick=()=>{if(opts[+b.dataset.i]===d2[1]){b.classList.add("ok");ans.querySelectorAll(".cop").forEach(x=>x.onclick=null);addStar();talk([["kassim","Bravo ! Tu as trouvé !"],["sara","À moi ! On joue à chat ? Attrape-moi !"],["christel","La récréation est finie, on rentre en classe !"]],()=>{ans.innerHTML="";run()})}else{b.classList.add("no");talk([["sara","Non ! Écoute encore la devinette."]],()=>{})}})});return}
     ECOLE.jours++;ecoleSave();board("👋 À demain !",`<div class="bmed">🏅 ${bp} bon${bp>1?"s":""} point${bp>1?"s":""} aujourd’hui !</div>`);
-    talk([["christel",`La journée d’école est finie ! Tu as gagné ${nomFr(bp)} bon${bp>1?"s":""} point${bp>1?"s":""} aujourd’hui. Je suis très fière de toi, Youssouf !`],["sara","Au revoir Youssouf ! À demain !"],["kassim","Salut Youssouf ! Demain, on joue au ballon !"]],()=>{
+    talk([["christel",`La journée d’école est finie ! Tu as gagné ${nomFr(bp)} bon${bp>1?"s":""} point${bp>1?"s":""} aujourd’hui. Je suis très fière de toi, Youssouf !`],["sara","Au revoir Youssouf ! À demain !"],["kassim","Salut Youssouf ! Demain, on joue au ballon !"],["ousmane","À demain, mon ami !"]],()=>{
       ans.innerHTML=`<button class="btn" id="crep">🔁 Une autre journée</button><button class="btn alt" id="cbye">🏠 Rentrer à la maison</button>`;$("#crep").onclick=()=>{cur.arg=null;classe();heroize()};$("#cbye").onclick=()=>go(home)})};
-  talk([["christel","Bonjour les enfants ! Asseyez-vous."],["sara","Bonjour maîtresse Christel !"],["kassim","Bonjour maîtresse !"],["christel",`Aujourd’hui, nous sommes ${jour} ${d.getDate()} ${mois}. Je fais l’appel. Tibile Sara ?`],["sara","Présente !"],["christel","Kassim ?"],["kassim","Présent !"],["christel","Et Youssouf ?"]],()=>{
+  talk([["christel","Bonjour les enfants ! Asseyez-vous."],["sara","Bonjour maîtresse Christel !"],["kassim","Bonjour maîtresse !"],["ousmane","Bonjour maîtresse ! Bonjour Youssouf !"],["christel",`Aujourd’hui, nous sommes ${jour} ${d.getDate()} ${mois}. Je fais l’appel. Tibile Sara ?`],["sara","Présente !"],["christel","Kassim ?"],["kassim","Présent !"],["christel","Ousmane ?"],["ousmane","Présent, maîtresse !"],["christel","Et Youssouf ?"]],()=>{
     ans.innerHTML=`<button class="btn" id="cpres" style="font-size:26px">✋ Présent !</button>`;$("#cpres").onclick=()=>{ans.innerHTML="";talk([["youssouf","Présent !"],["christel","Très bien, tout le monde est là ! On commence."]],run)}});
   const obs=new MutationObserver(()=>{if(!bub.isConnected){alive=false;obs.disconnect()}});obs.observe(view,{childList:true});
 }
 /* ===================== L'ATELIER DE CUISINE ===================== */
-const RECETTES=[
- {e:"🥗",n:"La salade de fruits",ing:[["🍎","une pomme"],["🍌","une banane"],["🍓","des fraises"],["🍊","une orange"],["🍯","un peu de miel"]],st:[["cut","Avec un adulte, on coupe les fruits en petits morceaux.",["🍎","🍌","🍓"]],["add","Mets tous les fruits dans le saladier.",[0,1,2,3]],["add","Ajoute un peu de miel.",[4]],["mix","Mélange doucement avec la cuillère !"],["cold","On met au frais 10 minutes."]],fin:"La salade de fruits est prête ! Pleine de vitamines !"},
- {e:"🥞",n:"Les crêpes",ing:[["🌾","la farine"],["🥚","les œufs"],["🥛","le lait"],["🧈","un peu de beurre fondu"],["🍬","un peu de sucre"]],st:[["add","Mets la farine et le sucre dans le saladier.",[0,4]],["add","Ajoute les œufs.",[1]],["mix","Mélange bien !"],["add","Verse le lait petit à petit, et le beurre fondu.",[2,3]],["mix","Mélange encore pour qu’il n’y ait pas de grumeaux !"],["cook","Un adulte fait cuire les crêpes dans la poêle chaude."]],fin:"Les crêpes sont prêtes ! Avec de la confiture ou du chocolat, miam !"},
- {e:"🥤",n:"Le smoothie banane-fraise",ing:[["🍌","une banane"],["🍓","des fraises"],["🥛","du lait"],["🍦","un yaourt"]],st:[["cut","Avec un adulte, coupe la banane en rondelles.",["🍌"]],["add","Mets la banane, les fraises, le yaourt et le lait dans le mixeur.",[0,1,3,2]],["mix","Un adulte allume le mixeur : vrrrr !"]],fin:"Le smoothie est prêt ! Tout rose et tout doux !"},
- {e:"🍕",n:"La pizza maison",ing:[["🫓","la pâte à pizza"],["🍅","la sauce tomate"],["🧀","le fromage"],["🍄","les champignons"],["🫒","les olives"]],st:[["add","Étale la pâte, puis la sauce tomate.",[0,1]],["add","Ajoute le fromage, les champignons et les olives.",[2,3,4]],["cook","Un adulte met la pizza au four chaud pendant 15 minutes."]],fin:"La pizza est prête ! Attention, c’est chaud !"},
- {e:"🍰",n:"Le gâteau au yaourt",ing:[["🍦","un pot de yaourt"],["🥚","trois œufs"],["🍬","deux pots de sucre"],["🌾","trois pots de farine"],["🫒","un demi-pot d’huile"]],st:[["add","Verse le yaourt dans le saladier. Garde le pot : il sert à mesurer !",[0]],["add","Ajoute les œufs et le sucre.",[1,2]],["mix","Mélange bien !"],["add","Ajoute la farine et l’huile.",[3,4]],["mix","Mélange encore jusqu’à ce que ce soit tout lisse."],["cook","Un adulte met le gâteau au four pendant 30 minutes."]],fin:"Le gâteau au yaourt est prêt ! C’est le premier gâteau que les enfants apprennent à faire."},
- {e:"🍹",n:"Le jus de bissap",ing:[["🌺","les fleurs de bissap"],["💧","de l’eau"],["🍬","du sucre"],["🌿","de la menthe"]],st:[["add","Mets les fleurs de bissap dans l’eau.",[0,1]],["cook","Un adulte fait chauffer, puis on laisse infuser : l’eau devient toute rouge !"],["add","Ajoute le sucre et la menthe.",[2,3]],["mix","Mélange !"],["cold","On met au frais."]],fin:"Le jus de bissap est prêt ! C’est une boisson du Sénégal, rouge et parfumée."},
- {e:"🍮",n:"Le thiakry",ing:[["🌾","le couscous de mil"],["🥛","le lait caillé"],["🍬","du sucre"],["🍇","des raisins secs"],["🥥","un peu de noix de coco"]],st:[["add","Mets le couscous de mil dans le saladier.",[0]],["add","Ajoute le lait caillé et le sucre.",[1,2]],["mix","Mélange bien !"],["add","Ajoute les raisins secs et la noix de coco.",[3,4]],["cold","On met au frais."]],fin:"Le thiakry est prêt ! C’est un dessert du Sénégal, frais et crémeux."},
- {e:"🥪",n:"Le sandwich",ing:[["🍞","le pain"],["🥬","la salade"],["🍅","la tomate"],["🧀","le fromage"],["🥚","un œuf dur"]],st:[["cut","Avec un adulte, coupe la tomate et l’œuf en rondelles.",["🍅","🥚"]],["add","Pose la salade, la tomate, le fromage et l’œuf sur le pain.",[0,1,2,3,4]]],fin:"Le sandwich est prêt ! Parfait pour un pique-nique."}
-];
+const RCATS=[["tout","🍽️","Tout"],["sucre","🍰","Sucré"],["sale","🥪","Salé"],["monde","🌍","Afrique et monde"],["boisson","🥤","Boissons"]];
+let RCAT="tout";
 function cuisine(){title("L’atelier de cuisine");
-  view.innerHTML=`<h1>👩‍🍳 L’atelier de cuisine</h1><p class="lead">Choisis une recette et cuisine étape par étape ! Pour le couteau et le four, on demande toujours à un adulte.</p><div class="grid">${RECETTES.map((r,i)=>`<button class="tile c${(i%8)+1}" data-i="${i}"><span class="em">${r.e}</span><b>${r.n}</b></button>`).join("")}</div>`;
-  say("Bienvenue dans l’atelier de cuisine ! Qu’est-ce qu’on prépare aujourd’hui ?");view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>go(recette,+b.dataset.i))}
-function recette(i){const r=RECETTES[i];title(r.n);let s=-1;
+  const L=RECETTES.map((r,i)=>[r,i]).filter(([r])=>RCAT==="tout"||r.c===RCAT);
+  let done={};try{done=JSON.parse(localStorage.getItem("uy_cuisine")||"{}")}catch(e){}
+  view.innerHTML=`<h1>👩‍🍳 L’atelier de cuisine</h1><p class="lead">${RECETTES.length} recettes à cuisiner étape par étape : on mélange, on verse, on pétrit, on enfourne ! Pour le couteau, le feu et le four, on demande toujours à un adulte.</p>
+   <button class="btn" id="kplats" style="margin:4px 0 6px">📸 Les vrais plats : France, Sénégal, Mauritanie</button>
+   <div class="hchips">${RCATS.map(([k,e,n])=>`<button class="hchip ${k===RCAT?"on":""}" data-k="${k}"><span class="em">${e}</span>${n}</button>`).join("")}</div>
+   <div class="grid">${L.map(([r,i],j)=>`<button class="tile c${(i%8)+1}" data-i="${i}"><span class="em">${r.e}</span><b>${r.n}</b>${done[r.n]?`<small>⭐ déjà cuisiné</small>`:""}</button>`).join("")}</div>`;
+  say("Bienvenue dans l’atelier de cuisine ! Qu’est-ce qu’on prépare aujourd’hui ?");
+  view.querySelectorAll(".hchip").forEach(b=>b.onclick=()=>{RCAT=b.dataset.k;cuisine()});$("#kplats").onclick=()=>go(plats,"sn");
+  view.querySelectorAll(".tile").forEach(b=>b.onclick=()=>go(recette,+b.dataset.i))}
+function plats(k){k=k||"sn";const P=PLATS[k];title("Les plats du monde");
+  view.innerHTML=`<h1>📸 Les plats du monde</h1><p class="lead">De vraies photos des bons plats de chez nous. Touche une photo pour écouter son histoire !</p>
+   <div class="hchips">${Object.entries(PLATS).map(([c,v])=>`<button class="hchip ${c===k?"on":""}" data-c="${c}">${flag(v.f,"flag")} ${v.n}</button>`).join("")}</div>
+   <div class="pgrid">${P.l.map((d,i)=>`<button class="pcard" data-i="${i}"><img loading="lazy" alt="" src="${d[1]}" onerror="this.style.display='none'"><b>${d[0]}</b><small>${d[4]}</small><i>Photo : ${esc(d[2])} — ${d[3]}, Wikimedia Commons</i></button>`).join("")}</div>`;
+  say("Les plats de "+P.n.replace(/^L[ae] /,"")+" ! Touche une photo.");
+  view.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cur.arg=b.dataset.c;plats(b.dataset.c)});
+  view.querySelectorAll(".pcard").forEach(b=>b.onclick=()=>{const d=P.l[+b.dataset.i];say(d[0]+". "+d[4])})}
+function recette(i){const r=RECETTES[i];title(r.n);let s=-1;const ST=[["wash","D’abord, on se lave les mains avec du savon !"],...r.st];
   view.innerHTML=`<div class="panel kit"><h1 style="color:var(--ink);margin:0">${r.e} ${r.n}</h1><p class="q" id="kst"></p>
    <div class="kingr" id="king">${r.ing.map((g,k)=>`<button class="king" data-k="${k}" disabled><span class="em">${g[0]}</span><small>${esc(g[1])}</small></button>`).join("")}</div>
-   <div class="kzone"><div class="kbowl" id="kbowl"><span class="em kb">🥣</span><div class="kin" id="kin"></div></div></div>
-   <div class="kbar"><span id="kbar"></span></div><div class="row" style="justify-content:center" id="kact"></div></div>`;
-  say("Voici les ingrédients : "+r.ing.map(g=>g[1]).join(", ")+".",()=>next());
-  const st=$("#kst"),act=$("#kact"),bar=$("#kbar");
-  const next=()=>{s++;if(!st.isConnected)return;bar.style.width=Math.round(s/r.st.length*100)+"%";
-    if(s>=r.st.length){$("#kbowl").innerHTML=`<span class="em" style="font-size:130px">${r.e}</span>`;st.textContent="🎉 "+r.fin;act.innerHTML=`<button class="btn" id="kre">🔁 Recommencer</button><button class="btn alt" id="kmn">📖 Autres recettes</button>`;addStar();burst&&burst();say(r.fin+" Bravo petit chef !");$("#kre").onclick=()=>{cur.arg=i;recette(i)};$("#kmn").onclick=()=>go(cuisine);return}
-    const[type,txt,data]=r.st[s];st.textContent=`Étape ${s+1} : ${txt}`;say(txt);act.innerHTML="";
-    if(type==="add"){let left=new Set(data);view.querySelectorAll(".king").forEach(b=>{const k=+b.dataset.k;b.disabled=!left.has(k);b.classList.toggle("glow",left.has(k));
-      b.onclick=()=>{if(!left.has(k))return;left.delete(k);b.disabled=true;b.classList.remove("glow");b.classList.add("used");const e=document.createElement("span");e.className="em kdrop";e.textContent=r.ing[k][0];$("#kin").appendChild(e);say(r.ing[k][1],null,"fr-FR",1);if(!left.size)setTimeout(next,900)}})}
-    else if(type==="mix"){let n=0;act.innerHTML=`<button class="btn" id="kmix">🥄 Tourne la cuillère !</button>`;const go2=()=>{n++;$("#kbowl").style.transform=`rotate(${n%2?-8:8}deg)`;bar.style.width=Math.round((s+n/8)/r.st.length*100)+"%";if(n>=8){$("#kbowl").style.transform="";act.innerHTML="";say("C’est bien mélangé !",()=>next())}};$("#kmix").onclick=go2;$("#kbowl").onclick=go2}
+   <div class="kzone" id="kzone"></div>
+   <div class="kbar"><span id="kbar"></span></div><div class="row" style="justify-content:center;flex-wrap:wrap" id="kact"></div></div>`;
+  const st=$("#kst"),act=$("#kact"),bar=$("#kbar"),zone=$("#kzone");let inBowl=[];
+  const alive=()=>st.isConnected;
+  const prog=f=>{bar.style.width=Math.round((s+f)/ST.length*100)+"%"};
+  const bowl=()=>{zone.innerHTML=`<div class="kbowl" id="kbowl"><svg viewBox="0 0 240 170" class="kbsvg"><ellipse cx="120" cy="58" rx="108" ry="26" fill="#d8e6f7"/><path d="M12,58 Q20,165 120,165 Q220,165 228,58Z" fill="#9cc3ef"/><ellipse cx="120" cy="58" rx="100" ry="21" fill="#f6e7c8" id="kpaste"/></svg><div class="kin" id="kin">${inBowl.map(e=>`<span class="em kdrop">${e}</span>`).join("")}</div><span class="em kspoon" id="kspoon">🥄</span></div>`};
+  const doneStep=(t,cb)=>{act.innerHTML="";say(t||"Bravo !",()=>{if(alive())(cb||next)()})};
+  const timer=(icon,sec,label,end)=>{let t=sec;act.innerHTML=`<div class="kcook"><span class="em" style="font-size:60px">${icon}</span><b id="kt">${t}</b><small>${label}</small></div>`;const tick=()=>{if(!$("#kt"))return;t--;$("#kt").textContent=t;prog(1-t/sec);if(t<=0){end();return}setTimeout(tick,1000)};setTimeout(tick,1000)};
+  const next=()=>{s++;if(!alive())return;prog(0);
+    if(s>=ST.length){zone.innerHTML=`<div class="kfin"><span class="em">${r.e}</span></div>`;st.textContent="🎉 "+r.fin;act.innerHTML=`<button class="btn" id="kre">🔁 Recommencer</button><button class="btn alt" id="kmn">📖 Autres recettes</button>`;addStar();try{const d=JSON.parse(localStorage.getItem("uy_cuisine")||"{}");d[r.n]=1;localStorage.setItem("uy_cuisine",JSON.stringify(d))}catch(e){};say(r.fin+" Bravo petit chef !");$("#kre").onclick=()=>{cur.arg=i;recette(i)};$("#kmn").onclick=()=>go(cuisine);return}
+    const[type,txt,data]=ST[s];st.textContent=`Étape ${s+1} sur ${ST.length} : ${txt}`;say(txt);act.innerHTML="";
+    view.querySelectorAll(".king").forEach(b=>{b.disabled=true;b.classList.remove("glow")});
+    if(type==="wash"){zone.innerHTML=`<div class="kwash" id="kw"><span class="em">🧼</span><div class="kbub" id="kbub"></div></div><p>Frotte tes mains : touche le savon 6 fois !</p>`;let n=0;$("#kw").onclick=()=>{n++;const b=document.createElement("i");b.style.left=rnd(5,85)+"%";b.style.top=rnd(5,70)+"%";$("#kbub").appendChild(b);prog(n/6);if(n===6)doneStep("Les mains sont toutes propres ! On peut cuisiner.",()=>{bowl();next()})}}
+    else if(type==="add"){if(!$("#kbowl"))bowl();let left=new Set(data);view.querySelectorAll(".king").forEach(b=>{const k=+b.dataset.k;b.disabled=!left.has(k);b.classList.toggle("glow",left.has(k));
+      b.onclick=()=>{if(!left.has(k))return;left.delete(k);b.disabled=true;b.classList.remove("glow");b.classList.add("used");inBowl.push(r.ing[k][0]);const e=document.createElement("span");e.className="em kdrop";e.textContent=r.ing[k][0];$("#kin").appendChild(e);say(r.ing[k][1],null,"fr-FR",1);prog(1-left.size/data.length);if(!left.size)setTimeout(next,900)}})}
+    else if(type==="mix"||type==="whisk"){bowl();const fast=type==="whisk";const need=fast?6:4;let ang=0,last=null;const kb=$("#kbowl"),sp=$("#kspoon"),kin=$("#kin");sp.textContent=fast?"🥄":"🥄";
+      act.innerHTML=`<p class="khelp">${fast?"Fouette vite : fais des ronds avec ton doigt sur le saladier !":"Fais tourner ton doigt en rond sur le saladier !"}</p><button class="btn alt" id="kmixb">🔄 Tourner (ou touche ici)</button>`;
+      const add=a=>{ang+=a;const turns=ang/(Math.PI*2);kin.style.transform=`rotate(${ang*57.3}deg)`;prog(Math.min(1,turns/need));$("#kpaste").setAttribute("fill",`hsl(40,${70-Math.min(40,turns*8)}%,${88-Math.min(10,turns*2)}%)`);if(turns>=need){kb.onpointermove=null;kb.onpointerdown=null;kin.style.transform="";doneStep(fast?"C’est bien fouetté, c’est tout mousseux !":"C’est bien mélangé !")}};
+      kb.onpointerdown=e=>{kb.setPointerCapture?.(e.pointerId);last=null};
+      kb.onpointermove=e=>{if(e.buttons===0&&e.pointerType==="mouse")return;const rc=kb.getBoundingClientRect(),x=e.clientX-rc.left-rc.width/2,y=e.clientY-rc.top-rc.height*.45,a=Math.atan2(y,x);sp.style.left=(e.clientX-rc.left)+"px";sp.style.top=(e.clientY-rc.top)+"px";if(last!==null){let d=a-last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;add(Math.abs(d))}last=a};
+      kb.onpointerup=()=>{last=null};$("#kmixb").onclick=()=>add(Math.PI/2)}
+    else if(type==="pour"){if(!$("#kbowl"))bowl();const g=r.ing[data]||["💧","le liquide"];let lv=0,iv=null;
+      act.innerHTML=`<div class="kpour"><span class="em kjug" id="kjug">${g[0]}</span><div class="kmeter"><i id="kmeter"></i><b class="kline"></b></div></div><button class="btn" id="kpb">👇 Appuie longtemps pour verser</button>`;
+      const stop=()=>{clearInterval(iv);iv=null;$("#kjug")&&$("#kjug").classList.remove("tilt")};
+      const start=e=>{e.preventDefault();if(iv)return;$("#kjug").classList.add("tilt");iv=setInterval(()=>{if(!alive())return stop();lv+=3;$("#kmeter").style.height=Math.min(100,lv)+"%";prog(Math.min(1,lv/75));if(lv>=75){stop();$("#kpb").disabled=true;const e2=document.createElement("span");e2.className="em kdrop";e2.textContent=g[0];$("#kin")&&$("#kin").appendChild(e2);doneStep("Stop ! Juste ce qu’il faut.")}},90)};
+      const b=$("#kpb");b.onpointerdown=start;b.onpointerup=stop;b.onpointerleave=stop;b.oncontextmenu=e=>e.preventDefault()}
+    else if(type==="knead"){let n=0;zone.innerHTML=`<div class="kdough" id="kd"></div><p>Appuie sur la pâte 10 fois !</p>`;const d=$("#kd");d.onclick=()=>{n++;d.style.borderRadius=`${40+rnd(0,20)}% ${40+rnd(0,20)}% ${40+rnd(0,20)}% ${40+rnd(0,20)}%`;d.classList.remove("squish");void d.offsetWidth;d.classList.add("squish");prog(n/10);if(n===10){d.style.borderRadius="50%";doneStep("Bravo, la pâte est toute lisse !")}}}
+    else if(type==="spread"){zone.innerHTML=`<canvas id="ksp" width="300" height="300" class="kspread"></canvas><p>Frotte avec ton doigt pour étaler partout !</p>`;const c=$("#ksp"),x=c.getContext("2d");x.fillStyle="#f2d39b";x.beginPath();x.arc(150,150,140,0,7);x.fill();
+      const col=data||"#e8553e";let fin=false;const paint=e=>{if(fin)return;const rc=c.getBoundingClientRect(),px=(e.clientX-rc.left)/rc.width*300,py=(e.clientY-rc.top)/rc.height*300;if((px-150)**2+(py-150)**2>140*140)return;x.fillStyle=col;x.beginPath();x.arc(px,py,26,0,7);x.fill();
+        const d=x.getImageData(0,0,300,300).data;let tot=0,ok=0;for(let k=0;k<d.length;k+=4*37){const p=k/4,X=p%300,Y=Math.floor(p/300);if((X-150)**2+(Y-150)**2<130*130){tot++;const h=col.replace("#","");if(Math.abs(d[k]-parseInt(h.slice(0,2),16))<12&&Math.abs(d[k+1]-parseInt(h.slice(2,4),16))<12)ok++}}
+        prog(Math.min(1,ok/tot/.8));if(ok/tot>.8){fin=true;doneStep("C’est bien étalé partout !")}};
+      c.onpointerdown=e=>{c.setPointerCapture?.(e.pointerId);paint(e)};c.onpointermove=e=>{if(e.buttons||e.pointerType!=="mouse")paint(e)}}
+    else if(type==="shape"){const[em,nb]=data;let n=0;zone.innerHTML=`<div class="ktray" id="ktr">${Array.from({length:nb},(_,k)=>`<button class="kslot" data-k="${k}"></button>`).join("")}</div><p>Touche chaque place pour la remplir !</p>`;
+      zone.querySelectorAll(".kslot").forEach(b=>b.onclick=()=>{if(b.textContent)return;b.innerHTML=`<span class="em">${em}</span>`;n++;prog(n/nb);say(nomFr(n),null,"fr-FR",1.1);if(n===nb)setTimeout(()=>doneStep("Parfait ! Tu en as fait "+nomFr(nb)+"."),700)})}
+    else if(type==="oven"){const[tp,mn]=data;let phase=0,temp=0;
+      zone.innerHTML=`<svg viewBox="0 0 260 230" class="koven" id="kov"><rect x="10" y="10" width="240" height="210" rx="18" fill="#dfe6ee" stroke="#9aa7b6" stroke-width="4"/><rect x="10" y="10" width="240" height="44" rx="18" fill="#c3ccd8"/>
+        <g id="kknob" style="cursor:pointer"><circle cx="210" cy="32" r="16" fill="#fff" stroke="#556" stroke-width="3"/><line id="kkl" x1="210" y1="32" x2="210" y2="18" stroke="#e8463b" stroke-width="4" stroke-linecap="round"/></g>
+        <rect x="30" y="20" width="90" height="26" rx="6" fill="#1d2433"/><text id="ktemp" x="75" y="39" fill="#7dff9b" font-size="18" font-family="monospace" text-anchor="middle">0°C</text>
+        <rect x="32" y="70" width="196" height="132" rx="10" fill="#2b2f3a"/><rect id="kglow" x="40" y="78" width="180" height="116" rx="8" fill="#ff9a3c" opacity="0"/>
+        <g id="kdish" opacity="0"><ellipse cx="130" cy="170" rx="62" ry="10" fill="#8a5a2b"/><text x="130" y="165" font-size="58" text-anchor="middle">${r.e}</text></g>
+        <g id="kdoor" style="cursor:pointer;transition:transform .5s;transform-origin:130px 205px"><rect x="32" y="70" width="196" height="132" rx="10" fill="#7d8aa0" opacity=".55" stroke="#556" stroke-width="3"/><rect x="60" y="80" width="140" height="8" rx="4" fill="#556"/></g></svg>
+        <p id="kovh" class="khelp">1. Tourne le bouton pour allumer le four !</p>`;
+      const h=$("#kovh");$("#kknob").onclick=()=>{if(phase!==0)return;phase=1;let t=0;const up=setInterval(()=>{if(!alive())return clearInterval(up);t+=10;temp=Math.min(tp,t);$("#ktemp").textContent=temp+"°C";$("#kkl").setAttribute("transform",`rotate(${temp/tp*220} 210 32)`);prog(temp/tp*.3);if(temp>=tp){clearInterval(up);phase=2;h.textContent="2. Le four est chaud ! Touche la porte pour l’ouvrir.";say("Le four est chaud : "+nomFr(tp)+" degrés ! Ouvre la porte.")}},60)};
+      $("#kdoor").onclick=()=>{if(phase===2){phase=3;$("#kdoor").style.transform="scaleY(.12)";h.textContent="3. Touche le plat pour le mettre dans le four.";say("Touche le plat pour l’enfourner. Attention, c’est un adulte qui le pose !");act.innerHTML=`<button class="king glow" id="kdb"><span class="em">${r.e}</span><small>le plat</small></button>`;$("#kdb").onclick=()=>{phase=4;act.innerHTML="";$("#kdish").setAttribute("opacity",1);h.textContent="4. Ferme la porte !";say("Maintenant, ferme la porte.")}}
+        else if(phase===4){phase=5;$("#kdoor").style.transform="";$("#kglow").style.transition="opacity 1s";$("#kglow").setAttribute("opacity",.45);h.textContent=`5. Ça cuit ! (${mn} minutes en vrai)`;say("Ça cuit ! En vrai, ça dure "+nomFr(mn)+" minutes. On regarde par la vitre.");
+          timer("⏲️",6,`${mn} min en vrai`,()=>{if(!alive())return;$("#kglow").setAttribute("opacity",0);h.textContent="Ding ! C’est cuit !";act.innerHTML=`<button class="btn" id="kgl">🧤 Un adulte sort le plat avec les gants</button>`;say("Ding ! C’est cuit ! C’est très chaud : c’est un adulte qui sort le plat, avec les gants.");$("#kgl").onclick=()=>doneStep("Ça sent bon !")})}}}
+    else if(type==="pan"){const[em,flips]=data;let n=0,ready=false;zone.innerHTML=`<div class="kpan"><span class="em kfire">🔥</span><div class="kpanb"><span class="em kpfood" id="kpf">${em}</span></div><div class="kpanh"></div></div><p id="kph" class="khelp">Attends que ça dore…</p>`;
+      const cycle=()=>{if(!alive())return;ready=false;$("#kph").textContent="Attends que ça dore…";setTimeout(()=>{if(!alive())return;ready=true;$("#kph").textContent="C’est doré ! Touche la poêle pour retourner !";say("C’est doré ! Retourne !");$("#kpf").classList.add("gold")},2600)};
+      zone.querySelector(".kpan").onclick=()=>{if(!ready){say("Pas encore, attends un peu !");return}ready=false;n++;const f=$("#kpf");f.classList.remove("flip","gold");void f.offsetWidth;f.classList.add("flip");prog(n/flips);if(n>=flips)setTimeout(()=>doneStep("Parfait, c’est bien cuit !"),900);else setTimeout(cycle,900)};cycle()}
+    else if(type==="boil"){zone.innerHTML=`<div class="kpot"><div class="kbubbles">${"<i></i>".repeat(8)}</div><div class="kpotb"></div><span class="em kfire">🔥</span></div>`;timer("⏲️",5,`${data} min en vrai`,()=>doneStep("C’est cuit !"))}
+    else if(type==="mixer"){zone.innerHTML=`<div class="kblend" id="kbl"><div class="kjar"><div class="kliq" id="kliq"></div></div><div class="kbase"></div></div>`;let p=0,iv=null;act.innerHTML=`<button class="btn" id="kbb">👇 Appuie longtemps : vrrrr !</button>`;
+      const stop=()=>{clearInterval(iv);iv=null;$("#kbl")&&$("#kbl").classList.remove("shake")};
+      $("#kbb").onpointerdown=e=>{e.preventDefault();if(iv)return;$("#kbl").classList.add("shake");iv=setInterval(()=>{if(!alive())return stop();p+=4;$("#kliq").style.filter=`hue-rotate(${p*2}deg)`;prog(Math.min(1,p/100));if(p>=100){stop();$("#kbb").disabled=true;doneStep("C’est tout lisse !")}},100)};$("#kbb").onpointerup=stop;$("#kbb").onpointerleave=stop}
+    else if(type==="cold"){const cg=data==="congel";zone.innerHTML=`<div class="kfridge"><span class="em">${cg?"🧊":"❄️"}</span><b>${cg?"Congélateur":"Frigo"}</b></div>`;timer(cg?"🧊":"❄️",5,cg?"quelques heures en vrai":"un moment en vrai",()=>doneStep(cg?"C’est tout glacé !":"C’est bien frais !"))}
+    else if(type==="wait"){zone.innerHTML=`<div class="kfridge"><span class="em">⏳</span><b>On attend…</b></div>`;timer("⏳",5,`${data} min en vrai`,()=>doneStep("C’est prêt pour la suite !"))}
     else if(type==="cut"){let left=data.slice();act.innerHTML=`<div class="row">${data.map((e,k)=>`<button class="kcut" data-k="${k}"><span class="em">${e}</span><small>🔪 × 3</small></button>`).join("")}</div>`;
-      act.querySelectorAll(".kcut").forEach(b=>{let c=0;b.onclick=()=>{c++;b.style.clipPath=`inset(0 ${c*20}% 0 0)`;say("tchac",null,"fr-FR",1.2);if(c>=3){b.disabled=true;b.style.opacity=.3;left.pop();if(!left.length)setTimeout(next,700)}}})}
-    else if(type==="cook"||type==="cold"){let t=5;act.innerHTML=`<div class="kcook"><span class="em" style="font-size:60px">${type==="cook"?"🔥":"🧊"}</span><b id="kt">${t}</b></div>`;const tick=()=>{if(!$("#kt"))return;t--;$("#kt").textContent=t;if(t<=0){say(type==="cook"?"Ding ! C’est cuit !":"C’est bien frais !",()=>next());return}setTimeout(tick,1000)};setTimeout(tick,1000)}
+      act.querySelectorAll(".kcut").forEach(b=>{let c=0;b.onclick=()=>{c++;b.style.clipPath=`inset(0 ${c*20}% 0 0)`;say("tchac",null,"fr-FR",1.2);if(c>=3){b.disabled=true;b.style.opacity=.3;left.pop();prog(1-left.length/data.length);if(!left.length)setTimeout(next,700)}}})}
+    else setTimeout(next,1500);
   };
+  say("Voici les ingrédients : "+r.ing.map(g=>g[1]).join(", ")+".",()=>next());
 }
 /* ===================== NOUVEAUX JEUX ===================== */
 function ombres(){title("Le jeu des ombres");let score=0;
@@ -1323,20 +1589,79 @@ function intrus(){title("Trouve l’intrus");let score=0;
     const three=seg(CAT[a][0]).sort(()=>Math.random()-.5).slice(0,3),odd=seg(CAT[b][0])[rnd(0,7)],items=[...three,odd].sort(()=>Math.random()-.5);
     view.innerHTML=`<div class="panel" style="text-align:center"><p class="q">Lequel n’est pas comme les autres ?</p><div class="opts" style="grid-template-columns:repeat(2,1fr)">${items.map((p,i)=>`<button class="opt" data-i="${i}"><span class="em" style="font-size:70px">${p}</span></button>`).join("")}</div><p>Score : ${score} ⭐</p></div>`;
     say("Trouve l’intrus ! Lequel n’est pas comme les autres ?");view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(items[+b.dataset.i]===odd){b.classList.add("ok");score++;addStar();say(`Bravo ! Les autres sont des ${CAT[a][1]}, mais pas lui !`,()=>{if(cur&&cur.fn===intrus)setTimeout(q,400)})}else{b.classList.add("no");say("Non, celui-là va avec les autres !")}})};q()}
-function labyrinthe(lv){title("Le labyrinthe");const N=lv===1?9:6,W=[];for(let i=0;i<N*N;i++)W.push([1,1,1,1]);
-  const seen=new Set([0]),stack=[0];while(stack.length){const c=stack[stack.length-1],x=c%N,y=Math.floor(c/N),nb=[];if(y>0&&!seen.has(c-N))nb.push([c-N,0,2]);if(x<N-1&&!seen.has(c+1))nb.push([c+1,1,3]);if(y<N-1&&!seen.has(c+N))nb.push([c+N,2,0]);if(x>0&&!seen.has(c-1))nb.push([c-1,3,1]);
-    if(!nb.length){stack.pop();continue}const[n,d,o]=nb[rnd(0,nb.length-1)];W[c][d]=0;W[n][o]=0;seen.add(n);stack.push(n)}
-  let pos=0;const S=300/N;
+/* ===== Le labyrinthe : 10 niveaux de plus en plus difficiles ===== */
+const LABLV=[
+ {n:5,a:"dfs",t:"Aide la souris à trouver le fromage."},
+ {n:6,a:"dfs",t:"Le labyrinthe grandit !"},
+ {n:7,a:"prim",far:1,t:"Plus de chemins qui ne mènent nulle part. Réfléchis avant d’avancer !"},
+ {n:8,a:"prim",far:1,key:1,t:"Le fromage est enfermé : trouve d’abord la clé 🔑 !"},
+ {n:9,a:"prim",far:1,key:1,t:"Clé d’abord, fromage ensuite. Le chemin est plus long !"},
+ {n:9,a:"prim",far:1,fr:3,t:"Ramasse les 3 fraises 🍓, puis va au fromage."},
+ {n:10,a:"prim",far:1,key:1,fr:2,t:"La clé 🔑 et 2 fraises 🍓 avant le fromage !"},
+ {n:9,a:"prim",far:1,fog:2,t:"Il fait nuit ! Tu ne vois qu’autour de la souris. Souviens-toi du chemin."},
+ {n:11,a:"prim",far:1,fog:2,key:1,t:"La nuit, avec une clé à trouver. Courage !"},
+ {n:12,a:"prim",far:1,fog:2,key:1,fr:2,t:"Le grand défi : la nuit, la clé et 2 fraises !"}];
+function labMax(){try{return Math.max(1,Math.min(10,+localStorage.getItem("uy_labniv")||1))}catch(e){return 1}}
+function labyrinthe(lv){
+  if(!lv){title("Le labyrinthe");const mx=labMax();
+    view.innerHTML=`<h1>Le labyrinthe 🐭</h1><p class="lead">10 niveaux, du plus facile au plus difficile. Réussis un niveau pour ouvrir le suivant !</p><div class="labniv">${LABLV.map((L,i)=>`<button class="lbn ${i+1<=mx?"":"lock"}" data-l="${i+1}"><b>${i+1}</b><small>${i+1<=mx?(L.fog?"🌙":L.key?"🔑":L.fr?"🍓":"🧀"):"🔒"}</small></button>`).join("")}</div>`;
+    say("Le labyrinthe ! Choisis un niveau. Plus le numéro est grand, plus c’est difficile.");
+    view.querySelectorAll(".lbn").forEach(b=>b.onclick=()=>{const l=+b.dataset.l;if(l>labMax())return say("Ce niveau est encore fermé. Réussis d’abord le niveau "+nomFr(labMax())+" !");go(labyrinthe,l)});return}
+  const L=LABLV[lv-1],N=L.n;title("Labyrinthe – niveau "+lv);
+  // ---- fabrication du labyrinthe ----
+  const W=[];for(let i=0;i<N*N;i++)W.push([1,1,1,1]);
+  const nbrs=c=>{const x=c%N,y=Math.floor(c/N),r=[];if(y>0)r.push([c-N,0,2]);if(x<N-1)r.push([c+1,1,3]);if(y<N-1)r.push([c+N,2,0]);if(x>0)r.push([c-1,3,1]);return r};
+  const seen=new Set([0]);
+  if(L.a==="dfs"){const st=[0];while(st.length){const c=st[st.length-1],nb=nbrs(c).filter(n=>!seen.has(n[0]));if(!nb.length){st.pop();continue}const[n,d,o]=nb[rnd(0,nb.length-1)];W[c][d]=0;W[n][o]=0;seen.add(n);st.push(n)}}
+  else{const fr=[];const addF=c=>nbrs(c).forEach(n=>{if(!seen.has(n[0]))fr.push([c,...n])});addF(0);
+    while(fr.length){const k=rnd(0,fr.length-1),[c,n,d,o]=fr.splice(k,1)[0];if(seen.has(n))continue;W[c][d]=0;W[n][o]=0;seen.add(n);addF(n)}}
+  const open=c=>nbrs(c).filter(([n,d])=>!W[c][d]);
+  const bfs=s=>{const D=new Array(N*N).fill(-1),P=new Array(N*N).fill(-1);D[s]=0;const q=[s];while(q.length){const c=q.shift();for(const[n]of open(c))if(D[n]<0){D[n]=D[c]+1;P[n]=c;q.push(n)}}return{D,P}};
+  // départ et arrivée
+  let start=0,goal=N*N-1;
+  if(L.far){start=[0,N-1,N*(N-1),N*N-1][rnd(0,3)];let D=bfs(start).D;goal=D.indexOf(Math.max(...D));D=bfs(goal).D;start=D.indexOf(Math.max(...D));goal=bfs(start).D.reduce((b,v,i,a)=>v>a[b]?i:b,0)}
+  // objets : clé et fraises dans des impasses loin du chemin direct
+  const Ds=bfs(start).D,Dg=bfs(goal).D,dead=[];for(let c=0;c<N*N;c++)if(c!==start&&c!==goal&&open(c).length===1)dead.push(c);
+  dead.sort((a,b)=>(Ds[b]+Dg[b])-(Ds[a]+Dg[a]));
+  const pick=()=>{const c=dead.splice(rnd(0,Math.min(3,dead.length-1)),1)[0];return c===undefined?rnd(1,N*N-2):c};
+  const key=L.key?pick():-1,fraises=new Set();for(let i=0;i<(L.fr||0);i++)fraises.add(pick());
+  let pos=start,hasKey=!L.key,pas=0,done=false,hint=null;const vu=new Set();
+  const reveal=()=>{if(!L.fog)return;const x=pos%N,y=Math.floor(pos/N);for(let dy=-L.fog;dy<=L.fog;dy++)for(let dx=-L.fog;dx<=L.fog;dx++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<N&&Y<N)vu.add(Y*N+X)}};
+  const S=300/N,cx=c=>(c%N)*S+S/2,cy=c=>Math.floor(c/N)*S+S/2,ic=(e,c,k=.78)=>`<text x="${cx(c)}" y="${cy(c)+S*.3}" text-anchor="middle" font-size="${S*k}">${e}</text>`;
   const draw=()=>{let s="";for(let c=0;c<N*N;c++){const x=(c%N)*S,y=Math.floor(c/N)*S,w=W[c];if(w[0])s+=`M${x},${y}h${S}`;if(w[1])s+=`M${x+S},${y}v${S}`;if(w[2])s+=`M${x},${y+S}h${S}`;if(w[3])s+=`M${x},${y}v${S}`}
-    const px=(pos%N)*S,py=Math.floor(pos/N)*S;
-    $("#lab").innerHTML=`<rect width="300" height="300" fill="#fff8e1"/><path d="${s}" stroke="#7a5326" stroke-width="4" stroke-linecap="round"/><text x="${300-S/2}" y="${300-S/2+S*.3}" text-anchor="middle" font-size="${S*.75}">🧀</text><text x="${px+S/2}" y="${py+S/2+S*.3}" text-anchor="middle" font-size="${S*.75}">🐭</text>`};
-  view.innerHTML=`<div class="panel" style="text-align:center"><p class="q">Aide la souris à trouver le fromage !</p><svg id="lab" viewBox="-3 -3 306 306" class="colsvg"></svg>
+    let fog="";if(L.fog){for(let c=0;c<N*N;c++)if(!vu.has(c))fog+=`<rect x="${(c%N)*S-.5}" y="${Math.floor(c/N)*S-.5}" width="${S+1}" height="${S+1}" fill="#1b2350"/>`}
+    let hp="";if(hint)hp=`<polyline points="${hint.map(c=>cx(c)+","+cy(c)).join(" ")}" fill="none" stroke="#ff9f1a" stroke-width="${S*.22}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${S*.1} ${S*.35}" opacity=".9"/>`;
+    $("#lab").innerHTML=`<rect width="300" height="300" fill="#fff8e1"/>${hp}<path d="${s}" stroke="#7a5326" stroke-width="${Math.max(2.2,4-N*.12)}" stroke-linecap="round"/>`+
+     (key>=0&&!hasKey?ic("🔑",key):"")+[...fraises].map(f=>ic("🍓",f,.7)).join("")+ic("🧀",goal)+(L.key&&!hasKey?ic("🔒",goal,.42).replace(`y="${cy(goal)+S*.3}"`,`y="${cy(goal)+S*.45}"`):"")+fog+ic("🐭",pos)};
+  const besoin=()=>{const m=[];if(!hasKey)m.push("la clé");if(fraises.size)m.push(fraises.size===1?"une fraise":nomFr(fraises.size)+" fraises");return m};
+  const statut=()=>{const b=$("#labst");if(b)b.innerHTML=`👣 ${pas} pas${L.key?` · ${hasKey?"🔑 ✅":"🔑 à trouver"}`:""}${L.fr?` · 🍓 ${(L.fr-fraises.size)}/${L.fr}`:""}`};
+  const arrive=()=>{
+    if(pos===key&&!hasKey){hasKey=true;say("Super ! Tu as la clé ! Maintenant, va ouvrir le fromage.");return false}
+    if(fraises.has(pos)){fraises.delete(pos);say(fraises.size?"Miam, une fraise ! Encore "+nomFr(fraises.size)+".":"Toutes les fraises sont ramassées !");return false}
+    if(pos===goal){const m=besoin();if(m.length){say("Le fromage est fermé ! Il te manque encore "+m.join(" et ")+".");return false}
+      done=true;addStar();if(lv>=8)addStar();const nx=Math.min(10,lv+1);try{if(labMax()<nx&&lv<10)localStorage.setItem("uy_labniv",nx)}catch(e){}
+      $("#fb").innerHTML=`🎉 Bravo ! Niveau ${lv} réussi en ${pas} pas !`+(lv<10?` <button class="btn" id="labnx">Niveau ${lv+1} ➡️</button>`:` 🏆 Tu es le champion du labyrinthe !`);
+      if($("#labnx"))$("#labnx").onclick=()=>go(labyrinthe,lv+1);
+      say(lv<10?"Bravo ! La souris a trouvé le fromage ! Le niveau "+nomFr(lv+1)+" est ouvert !":"Incroyable ! Tu as réussi le dixième niveau ! Tu es le champion du labyrinthe !");return false}
+    return true};
+  // glisse : la souris avance tout droit jusqu’au prochain carrefour
+  const mv=d=>{if(done)return;if(W[pos][d]){say("Boum, un mur !",null,"fr-FR",1.1);return}
+    hint=null;let guard=0;do{pos+=[-N,1,N,-1][d];pas++;reveal();if(!arrive())break;const o=open(pos);if(o.length!==2||W[pos][d])break}while(++guard<N*N);
+    statut();draw()};
+  view.innerHTML=`<div class="panel" style="text-align:center"><p class="q">Niveau ${lv} : ${L.t}</p><p id="labst" class="labst"></p><svg id="lab" viewBox="-3 -3 306 306" class="colsvg"></svg>
    <div class="labpad"><button data-d="0">⬆️</button><div><button data-d="3">⬅️</button><button data-d="1">➡️</button></div><button data-d="2">⬇️</button></div>
-   <div class="row" style="justify-content:center"><button class="btn alt" id="lab1">😊 Petit</button><button class="btn alt" id="lab2">🤓 Grand</button></div><div class="fb" id="fb"></div></div>`;
-  const mv=d=>{if(W[pos][d])return say("Boum, un mur !",null,"fr-FR",1.1);pos+=[-N,1,N,-1][d];draw();if(pos===N*N-1){addStar();$("#fb").textContent="🎉 La souris a trouvé le fromage !";say("Bravo ! La souris a trouvé le fromage !")}};
+   <div class="row" style="justify-content:center;flex-wrap:wrap;gap:10px"><button class="btn alt" id="labh">💡 Un indice</button><button class="btn alt" id="labr">🔁 Nouveau labyrinthe</button><button class="btn alt" id="labm">🗺️ Les niveaux</button></div><div class="fb" id="fb"></div></div>`;
   view.querySelectorAll(".labpad button").forEach(b=>b.onclick=()=>mv(+b.dataset.d));
-  $("#lab").onclick=e=>{const r=$("#lab").getBoundingClientRect(),cx=(e.clientX-r.left)/r.width*N,cy=(e.clientY-r.top)/r.height*N,px=pos%N+.5,py=Math.floor(pos/N)+.5,dx=cx-px,dy=cy-py;mv(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))};
-  $("#lab1").onclick=()=>{cur.arg=0;labyrinthe(0)};$("#lab2").onclick=()=>{cur.arg=1;labyrinthe(1)};draw();say("Aide la petite souris à trouver le fromage ! Touche les flèches, ou touche à côté de la souris.")}
+  $("#lab").onclick=e=>{const r=$("#lab").getBoundingClientRect(),X=(e.clientX-r.left)/r.width*N,Y=(e.clientY-r.top)/r.height*N,px=pos%N+.5,py=Math.floor(pos/N)+.5,dx=X-px,dy=Y-py;mv(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))};
+  const kd=e=>{if(!document.getElementById("lab")||window.__labkd!==kd){document.removeEventListener("keydown",kd);return}const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(d!==undefined){e.preventDefault();mv(d)}};
+  if(window.__labkd)document.removeEventListener("keydown",window.__labkd);window.__labkd=kd;document.addEventListener("keydown",kd);
+  let nbH=0;$("#labh").onclick=()=>{if(done)return;nbH++;const tgt=!hasKey?key:fraises.size?[...fraises][0]:goal,P=bfs(pos).P,path=[];let c=tgt;while(c!==-1&&c!==pos){path.unshift(c);c=P[c]}path.unshift(pos);
+    hint=path.slice(0,Math.min(path.length,lv<=3?path.length:Math.max(4,Math.ceil(path.length/3))));draw();say(lv<=3?"Voici le chemin !":"Voici le début du chemin. À toi de trouver la suite !");
+    setTimeout(()=>{if(document.getElementById("lab")){hint=null;draw()}},lv<=3?3500:2500)};
+  $("#labr").onclick=()=>labyrinthe(lv);$("#labm").onclick=()=>go(labyrinthe,0);
+  reveal();statut();draw();
+  say("Niveau "+nomFr(lv)+". "+L.t.replace(/[🔑🍓]/gu,"")+" Touche les flèches : la souris avance jusqu’au prochain croisement.");
+}
 function simon(){title("Le jeu de Simon");const C=[["#ff4d4d",262,"rouge"],["#2a7de1",330,"bleu"],["#2bb673",392,"vert"],["#ffd93c",523,"jaune"]];let seq=[],k=0,lock=true,ac=null;
   view.innerHTML=`<div class="panel" style="text-align:center"><p class="q" id="sq">Regarde et écoute, puis répète !</p><div class="simon">${C.map((c,i)=>`<button class="sp" data-i="${i}" style="background:${c[0]}"></button>`).join("")}</div><p>Niveau : <b id="slv">0</b></p><button class="btn" id="sgo">▶️ Commencer</button></div>`;
   const beep=f=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.45);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch(e){}};
@@ -1389,6 +1714,7 @@ const MUS=(()=>{
   function load(){try{if(!a){a=new Audio();a.preload="auto";a.onended=next;a.onerror=()=>setTimeout(next,4000)}a.src=LIST[idx];a.volume=vol;if(on)a.play().catch(()=>{started=false})}catch(e){}}
   function start(e){if(e&&e.target&&e.target.closest&&e.target.closest("#bMus"))return;if(started||!on)return;started=true;if(!a)load();else a.play().catch(()=>{started=false})}
   function busy(){
+    if(document.body.classList.contains("plmode"))return 2;
     if(Date.now()<until)return 1;
     try{if(!NATIVE&&window.speechSynthesis&&speechSynthesis.speaking)return 1}catch(e){}
     try{if(curAudio&&!curAudio.paused)return 2}catch(e){}
@@ -1410,7 +1736,7 @@ const MUS=(()=>{
 })();
 $("#bMus").onclick=e=>{e.stopPropagation();MUS.toggle()};
 
-function hush(){try{if(NATIVE)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){};stopAudio()}
+function hush(){try{if(NATIVE)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){};stopAudio();document.querySelectorAll("iframe.plf").forEach(f=>{try{const w=f.contentWindow;w.hush&&w.hush();if(!NATIVE)w.speechSynthesis.cancel()}catch(e){}})}
 $("#bSnd").textContent=sound?"🔊":"🔇";
 $("#bSnd").onclick=()=>{sound=!sound;$("#bSnd").textContent=sound?"🔊":"🔇";try{localStorage.setItem("uy_snd",sound?"1":"0")}catch(e){};if(!sound)hush();else say("J’ai retrouvé ma voix !")};
 /* ---------- fête ---------- */
@@ -1426,7 +1752,7 @@ let stack=[];let timers=[];
 function clearT(){timers.forEach(clearTimeout);timers=[]}
 const EMRE=/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍(?:\p{Extended_Pictographic}|\p{Regional_Indicator})|\p{Emoji_Modifier}|\p{Regional_Indicator})*)\s*|\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator})*)\s*$/u;
 function heroize(){
-  try{const n=cur&&cur.fn&&cur.fn.name;document.body.classList.toggle("nodock",["dessin","globe","explorer","coloriage","points","courseJeu","ecrTrace","labyrinthe","puzzle","ballons","tresorEtape","vidPlay"].includes(n))}catch(e){}
+  try{const n=cur&&cur.fn&&cur.fn.name;document.body.classList.toggle("plmode",n==="contes");document.body.classList.toggle("nodock",["contes","dessin","globe","explorer","coloriage","points","courseJeu","ecrTrace","labyrinthe","puzzle","ballons","tresorEtape","vidPlay"].includes(n))}catch(e){}
   const h1=view.firstElementChild;if(!h1||h1.tagName!=="H1")return;
   let txt=h1.textContent.trim(),icon="";
   const m1=txt.match(/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})[\p{Extended_Pictographic}\p{Regional_Indicator}️‍\p{Emoji_Modifier}]*)\s+/u);
@@ -1452,10 +1778,10 @@ function bindTiles(list,fn){view.querySelectorAll(".tile").forEach(b=>b.onclick=
 
 /* ================= ACCUEIL ================= */
 const SECTIONS=[
- {e:"🏫",n:"Mon école",k:"apprendre",s:"Avec Christel, Sara et Kassim",c:"c3",go:()=>go(ecole)},
+ {e:"🏫",n:"Mon école",k:"apprendre",s:"Avec Christel, Sara, Kassim et Ousmane",c:"c3",go:()=>go(ecole)},
  {e:"🛝",n:"Le parc des copains",k:"jouer",s:"Toboggans, balançoire, lac et canards",c:"c2",go:()=>go(parc)},
  {e:"👩‍🍳",n:"L’atelier de cuisine",k:"creer",s:"Crêpes, pizza, bissap…",c:"c4",go:()=>go(cuisine)},
- {e:"🎮",n:"Les jeux",k:"jouer",s:"Coloriage, puzzle, course, trésor…",c:"c1",go:()=>go(jeux)},
+ {e:"🎮",n:"Les jeux",k:"jouer",s:"19 jeux : labyrinthe, morpion, pêche…",c:"c1",go:()=>go(jeux)},
  {e:"🎥",n:"Le cinéma des découvertes",k:"regarder",s:"40 vraies vidéos pour apprendre",c:"c7",go:()=>go(videos)},
  {e:"🌐",n:"Le globe 3D",k:"decouvrir",s:"Voyage sur la vraie Terre !",c:"c6",go:()=>go(globe)},
  {e:"🛰️",n:"Explorer jusqu’aux rues",k:"decouvrir",s:"Villes, maisons, monuments",c:"c3",go:()=>go(explorer)},
@@ -1467,9 +1793,10 @@ const SECTIONS=[
  {e:"📖",n:"Apprendre à lire",k:"apprendre",s:"Mots, phrases, petites histoires",c:"c2",go:()=>go(lire)},
  {e:"📘",n:"Grammaire et conjugaison",k:"apprendre",s:"Le petit Bescherelle",c:"c8",go:()=>go(bescherelle)},
  {e:"🌕",n:"La Lune",k:"decouvrir",s:"Tout savoir sur la Lune",c:"c5",go:()=>go(lune)},
- {e:"🌙",n:"Petite Lune",k:"regarder",s:"Histoires du soir",c:"c3",go:()=>go(contes)},
+ {e:"🌙",n:"Petite Lune",k:"regarder",s:"Les 1000 histoires du soir",c:"c3",go:()=>go(contes)},
  {e:"🦁",n:"Les animaux",k:"decouvrir",s:"Savane, océan, forêt…",c:"c2",go:()=>go(animaux)},
  {e:"🚀",n:"L’espace",k:"decouvrir",s:"Le Soleil et les planètes",c:"c7",go:()=>go(espace)},
+ {e:"🧍",n:"Mon corps",k:"apprendre",s:"Les parties du corps, le cœur, les os…",c:"c4",go:()=>go(corps)},
  {e:"🔬",n:"Les sciences",k:"apprendre",s:"Physique, biologie, géographie",c:"c6",go:()=>go(sciences)},
  {e:"🍎",n:"Les aliments",k:"apprendre",s:"Fruits, légumes, bien manger",c:"c2",go:()=>go(aliments)},
  {e:"🎬",n:"Dessins animés",k:"regarder",s:"Histoires qui bougent",c:"c4",go:()=>go(cartoons)},
@@ -2299,7 +2626,14 @@ function lune(){
 }
 
 /* ================= PETITE LUNE : HISTOIRES DU SOIR ================= */
+window.__plSay=(t,cb,r,pi)=>say(t,cb,"fr-FR",r||.85,pi||1.05);window.__plHush=()=>hush();
 function contes(){
+  title("Petite Lune");document.body.classList.add("plmode");
+  view.innerHTML=`<div class="plwrap"><iframe class="plf" src="petitelune/index.html" title="Les 1000 histoires de Petite Lune" allow="autoplay"></iframe></div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn alt" id="plold">🌙 Les autres histoires de l’univers</button></div>`;
+  $("#plold").onclick=()=>go(contesUnivers);
+}
+function contesUnivers(){
   title("Petite Lune");
   view.innerHTML=`<div class="panel" style="background:linear-gradient(180deg,#141d4d,#2b2f74);color:#fff;text-align:center"><div style="font-size:90px" class="fl">🌙</div><h1>Les histoires de Petite Lune</h1><p style="font-size:20px;color:#d6dcff">Des histoires douces à écouter avant de dormir.</p></div>
   <div class="grid covers" style="margin-top:18px">${CONTES.map((c,i)=>`<button class="tile cover" data-i="${i}">${CONTE_ART[i]()}<b>${c.n}</b><small>${c.p.length} pages</small></button>`).join("")}</div>`;
@@ -2317,7 +2651,7 @@ function conte(i){
     if(auto)say(p[1],()=>{if(!auto||me!==sid||!cur||cur.fn!==conte)return;if(k<C.p.length-1)timers.push(setTimeout(()=>{k++;show()},1400));else fin()},"fr-FR",.78);
   };
   const fin=()=>{clearT();view.innerHTML=`<div class="panel night" style="text-align:center"><div class="pic">😴</div><p class="ctext">Fin. Fais de beaux rêves… 🌙</p><div class="row" style="justify-content:center"><button class="btn" id="re">🔁 Relire</button><button class="btn alt" id="ot">📚 Une autre histoire</button></div></div>`;
-    say("Fin. Fais de beaux rêves.",null,"fr-FR",.75);addStar();$("#re").onclick=()=>{k=0;auto=true;show()};$("#ot").onclick=()=>go(contes)};
+    say("Fin. Fais de beaux rêves.",null,"fr-FR",.75);addStar();$("#re").onclick=()=>{k=0;auto=true;show()};$("#ot").onclick=()=>go(contesUnivers)};
   show();
 }
 
