@@ -16,6 +16,12 @@ Changer aussi `CACHE` dans sw.js (univers-vNN) pour la version web.
 - L’explorateur « comme Google Earth » (MapLibre, carte/) est entre /*EXPLORER-START*/ et /*EXPLORER-END*/ (copie dans outils/explorer-source.js). Il utilise internet : OpenFreeMap, satellite Esri, Wikipédia, Nominatim. Les monuments racontés sont dans monuments.js (MONU).
 - L’espace de jeux est entre /*JEUX-START*/ et /*JEUX-END*/ (copie dans outils/jeux-source.js). Attention : course() existe déjà (cours de langue), le jeu de course s’appelle courseJeu().
 - L’école virtuelle (maîtresse Christel, Tibile Sara, Kassim), l’atelier de cuisine et les jeux ombres/intrus/labyrinthe/Simon sont entre /*ECOLE-START*/ et /*ECOLE-END*/ (copie dans outils/ecole-source.js). say() accepte un 5e paramètre : la hauteur de voix (pitch) de chaque personnage.
+- Le parc des copains (Youssouf, Tibile Sara, Kassim : toboggans, balançoire, bascule, tourniquet, bac à sable, lac et canards) est entre /*PARC-START*/ et /*PARC-END*/ (copie dans outils/parc-source.js).
+- Le cinéma des découvertes (40 vidéos libres Wikimedia Commons, lues en streaming) : données dans videos.js (VIDEOS), code entre /*VIDEOS-START*/ et /*VIDEOS-END*/ (copie dans outils/videos-source.js). Progression : localStorage uy_videos.
+- Musique d'ambiance : MUS (musique/chanson1-4.mp3, les chansons de Youssouf adoucies). Elle se baisse toute seule pendant say() et se coupe pendant les vidéos. Bouton 🎵 (#bMus), volume dans Réglages parents (uy_musvol), on/off uy_musique.
+- Emojis : svgOf() renvoie une <img> (URL blob mise en cache) au lieu d'un gros SVG en ligne : c'est ce qui rend l'appli fluide. Ne pas revenir aux SVG en ligne.
+- Accueil : catégories (champ k de SECTIONS : jouer, apprendre, decouvrir, creer, regarder), cartes « À la une », bouton « Continuer » (uy_last), barre de navigation #dock (cachée sur les écrans plein écran via body.nodock dans heroize()).
+- Version PC : pc/ n'est pas dans ce dépôt. Le lanceur PC « Gardien de Youssouf » (contrôle parental : temps par jour, horaires, pauses, historique, code parent) est dans outils/lanceur-verrouille.ps1.
 - planetes/*.jpg : textures Solar System Scope (CC BY 4.0), affichées en 3D par planet3D().
 - geolib.js (d3-geo + topojson), globe-data.js (frontières, noms FR), three-lite.js (three.js), globe/*.jpg (images NASA Blue Marble).
 - La navigation se fait avec go(fonction, argument). La voix se fait avec say(texte, callback, "fr-FR", vitesse). Les étoiles se donnent avec addStar().

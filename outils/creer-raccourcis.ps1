@@ -13,4 +13,6 @@ foreach ($p in $places) {
   $l.TargetPath = $edge; $l.Arguments = $argsApp; $l.IconLocation = (Join-Path $Dest "univers.ico"); $l.WorkingDirectory = $Dest; $l.Description = "L'univers de Youssouf (fenêtre normale)"; $l.Save()
   $l = $ws.CreateShortcut((Join-Path $p "L'univers de Youssouf - VERROUILLÉ.lnk"))
   $l.TargetPath = $ps; $l.Arguments = $argsLock; $l.IconLocation = (Join-Path $Dest "univers-verrou.ico"); $l.WorkingDirectory = $Dest; $l.WindowStyle = 7; $l.Description = "L'univers de Youssouf en mode verrouillé (sortie : Ctrl+Maj+Q + code parent)"; $l.Save()
+  $l = $ws.CreateShortcut((Join-Path $p "Espace parent - Gardien de Youssouf.lnk"))
+  $l.TargetPath = $ps; $l.Arguments = $argsLock + " -Parent"; $l.IconLocation = (Join-Path $Dest "univers-verrou.ico"); $l.WorkingDirectory = $Dest; $l.WindowStyle = 7; $l.Description = "Réglages du contrôle parental : temps par jour, horaires, pauses, historique"; $l.Save()
 }

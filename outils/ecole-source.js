@@ -1,3 +1,4 @@
+/*ECOLE-START*/
 /* ===================== L'ÉCOLE VIRTUELLE : maîtresse Christel, Tibile Sara, Kassim ===================== */
 const PERSOS={
  christel:{n:"Maîtresse Christel",court:"Christel",rate:.9,pitch:1.0},
@@ -72,7 +73,7 @@ const DEVINETTES=[["Je suis jaune, je brille dans le ciel et je réchauffe la Te
 function classe(){
   title("En classe");const plan=ecLecons(),d=new Date(),jour=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"][d.getDay()],mois=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][d.getMonth()];
   let bp=0,step=-1,alive=true;
-  view.innerHTML=`<div class="classroom"><div class="cwall"><div class="cboard"><div class="cmat" id="cmat">🏫 L’école</div><div id="cbd" class="cbd"><div class="bmed">${jour} ${d.getDate()} ${mois}</div></div></div><div class="cclock">🕘</div></div>
+  view.innerHTML=`<div class="classroom"><div class="cwall"><div class="cboard"><div class="cmat" id="cmat">🏫 L’école</div><div id="cbd" class="cbd"><div class="bmed">${jour} ${d.getDate()} ${mois}</div></div></div><div class="cclock">⏰</div></div>
    <div class="cpeople"><div class="cp" id="p_christel">${persoSVG("christel")}<b>Christel</b></div><div class="cp" id="p_sara">${persoSVG("sara")}<b>Sara</b></div><div class="cp" id="p_kassim">${persoSVG("kassim")}<b>Kassim</b></div><div class="cp me" id="p_youssouf">${persoSVG("youssouf")}<b>Youssouf</b></div></div>
    <div class="cbubble" id="cbub"></div><div id="cans" class="cans"></div><div class="cbp" id="cbp">🏅 0</div></div>`;
   const bub=$("#cbub"),ans=$("#cans");
@@ -168,3 +169,5 @@ function simon(){title("Le jeu de Simon");const C=[["#ff4d4d",262,"rouge"],["#2a
   $("#sgo").onclick=()=>{seq=[];$("#sgo").hidden=true;more()};
   view.querySelectorAll(".sp").forEach(b=>b.onclick=()=>{if(lock)return;const i=+b.dataset.i;flash(i);if(i!==seq[k]){lock=true;$("#sq").textContent="Oups ! Tu es allé jusqu’au niveau "+seq.length+".";say("Oups ! Tu as retenu "+nomFr(seq.length-1)+" couleurs ! On recommence ?");if(seq.length>3)addStar();$("#sgo").hidden=false;$("#sgo").textContent="🔁 Rejouer";return}k++;if(k===seq.length){lock=true;if(seq.length%3===0){addStar();say("Bravo !")}setTimeout(more,800)}});
   say("Le jeu de Simon ! Regarde les couleurs qui s’allument, puis touche-les dans le même ordre.")}
+
+/*ECOLE-END*/

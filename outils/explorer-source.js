@@ -1,4 +1,4 @@
-
+/*EXPLORER-START*/
 /* ===================== EXPLORATEUR (comme Google Earth) — carte du monde jusqu'aux rues ===================== */
 /* Données : OpenFreeMap / OpenMapTiles / OpenStreetMap (routes, bâtiments, noms), Esri World Imagery (satellite),
    relief AWS Terrain Tiles, Wikipédia (histoires des lieux), Nominatim (recherche d'adresses). Tout est gratuit et sans publicité. */
@@ -28,7 +28,7 @@ function explorer(arg){
   $("#eglobe").onclick=()=>go(globe);
   if(!navigator.onLine){$("#exm").innerHTML="📶 Pour zoomer jusqu’aux maisons et aux rues, la tablette doit être connectée à internet.<br><br>Sans internet, tu peux utiliser le globe 3D.";say("Pour explorer de près, il faut internet. Tu peux utiliser le globe 3D en attendant.");return}
   say("Bienvenue dans l’explorateur ! Zoome avec deux doigts pour voir les villes, les rues et même les maisons. Touche un monument pour écouter son histoire.");
-  loadScript("carte/maplibre-gl.js").then(()=>fetch("https://tiles.openfreemap.org/styles/liberty").then(r=>r.json())).then(st=>expRun(st,start)).catch(e=>{console.error(e);$("#exm").innerHTML="😕 La carte n’a pas pu se charger. Vérifie internet et réessaie."});
+  loadScript("carte/maplibre-gl.js").then(()=>fetch("https://tiles.openfreemap.org/styles/liberty").then(r=>r.json())).then(st=>expRun(st,start)).catch(e=>{console.error(e);const m=$("#exm");if(m)m.innerHTML="😕 La carte n’a pas pu se charger. Vérifie internet et réessaie."});
 }
 function expRun(st,start){
   const ML=maplibregl,el=$("#exmap");if(!el)return;
@@ -131,3 +131,4 @@ function planet3D(box,tex,opt={}){
     const loop=()=>{if(!box.isConnected){ren.dispose();return}ball.rotation.y+=spin;ren.render(sc,cam);requestAnimationFrame(loop)};loop()}).catch(()=>{});
 }
 
+/*EXPLORER-END*/

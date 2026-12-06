@@ -17,6 +17,49 @@
 @font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(fonts/baloo-2-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Noto Naskh Arabic";font-weight:600;font-display:swap;src:url(fonts/noto-naskh-arabic-arabic-600-normal.woff2) format("woff2")}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.vcard{background:#fff;border-radius:22px;padding:10px;box-shadow:0 6px 0 #c7d6f2,0 12px 22px rgba(20,50,120,.12);display:flex;flex-direction:column;gap:8px;font-size:20px;text-align:center}
+.vth{position:relative;display:block;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#7fb6ff,#b78bff)}
+.vth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vem{position:absolute;left:8px;bottom:6px;width:44px;height:44px;font-size:40px;line-height:44px}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:28px;line-height:58px}
+.vok{position:absolute;right:8px;top:6px;width:34px;height:34px}
+.vbox{position:relative;background:#000;border-radius:22px;overflow:hidden;aspect-ratio:16/9;max-height:62vh;margin:0 auto 12px}
+.vbox video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.vmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:800;text-align:center;padding:20px}
+.vmsg[hidden]{display:none}
+.vbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}
+.vfact p{font-size:22px;line-height:1.45}
+.vcred{font-size:13px;color:#fff;opacity:.7;text-align:center;margin-top:18px}
+.pchoose{display:flex;gap:12px;justify-content:center;margin:6px 0}
+.pch{background:#fff;border-radius:20px;padding:6px 14px 8px;display:flex;flex-direction:column;align-items:center;box-shadow:0 5px 0 #c7d6f2;border:4px solid transparent;font-size:18px}
+.pch .pso{width:60px;height:85px}.pch.on{border-color:#ffb020;background:#fff6dc}
+.pwrap{border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#6ec6ff}
+#parc{display:block;width:100%;height:auto;touch-action:manipulation}
+#parc .pk{cursor:pointer}#parc .pk:active{filter:brightness(1.1)}
+#parc .plbl{font:800 17px Baloo2,sans-serif;fill:#24304f;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:5px}
+.pcloud{animation:pcl var(--d) linear infinite}@keyframes pcl{from{transform:translateX(-120px)}to{transform:translateX(1120px)}}
+.pbird{animation:pbf var(--d) linear infinite;cursor:pointer}.pbird.pfast{animation-duration:4s}
+@keyframes pbf{from{transform:translate(-60px,var(--y))}50%{transform:translate(500px,calc(var(--y) - 30px))}to{transform:translate(1060px,var(--y))}}
+.pwing{animation:pwg .35s ease-in-out infinite alternate;transform-origin:0 -2px;transform-box:fill-box}@keyframes pwg{to{transform:scaleY(-1)}}
+.pduck{cursor:pointer}.pdb.pjump{animation:pdj .6s ease}@keyframes pdj{40%{transform:translateY(-22px)}}
+.psun{animation:psn 3s ease-in-out infinite alternate;transform-origin:900px 80px}@keyframes psn{to{transform:scale(1.15)}}
+.hav{width:84px;height:118px;margin-bottom:-6px}.hav .pso{width:100%;height:100%}
+.hcont{margin-top:14px;display:inline-flex;align-items:center;gap:12px;background:rgba(255,255,255,.95);color:#24304f;border-radius:22px;padding:8px 18px 8px 10px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.hcont .em{width:46px;height:46px;font-size:42px}.hcont small{display:block;font-size:14px;opacity:.7;text-align:left}.hcont b{font-size:19px}.hgo{width:38px;height:38px;border-radius:50%;background:#ffb020;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px}
+.hune{display:flex;gap:16px;overflow-x:auto;padding:4px 4px 16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.hcard{flex:0 0 min(78%,300px);scroll-snap-align:start;border-radius:28px;padding:18px;min-height:170px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;text-align:left;box-shadow:0 8px 0 rgba(0,0,0,.12),0 14px 26px rgba(0,0,0,.18);position:relative;overflow:hidden}
+.hcard .em{position:absolute;right:12px;top:10px;width:92px;height:92px;font-size:84px}.hcard b{font-size:23px;line-height:1.1;max-width:75%}.hcard small{font-size:15px;opacity:.85;max-width:80%}
+.hchips{display:flex;gap:10px;overflow-x:auto;padding:14px 4px 16px;-webkit-overflow-scrolling:touch}
+.hchip{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:#3b2a7a;border-radius:999px;padding:9px 18px 9px 10px;font-weight:800;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.hchip .em{width:30px;height:30px;font-size:26px}.hchip.on{background:#7a3ff2;color:#fff;box-shadow:0 4px 0 #4b1fb0}
+#dock{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:4px;background:rgba(255,255,255,.96);border-radius:999px;padding:6px 10px;box-shadow:0 8px 28px rgba(10,20,60,.35);z-index:50}
+#dock button{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:2px 6px;border-radius:999px;color:#3b2a7a}
+#dock .em{width:34px;height:34px;font-size:30px}#dock small{font-size:12px;font-weight:800}
+#dock button:active{background:#efe6ff}
+body{padding-bottom:96px}body.nodock #dock{display:none}body.nodock{padding-bottom:0}
+@media (max-width:900px){.hav{display:none}}
+@media (max-width:420px){#dock button{min-width:52px}#dock .em{width:28px;height:28px}#dock small{font-size:11px}.hcard{min-height:140px}}
 </style>
 <style>
 /* VOICE: joyeux, tendre, pour un enfant de 5 ans — tout se lit à voix haute
@@ -62,6 +105,7 @@ h1{font-size:clamp(32px,5vw,52px)} h2{font-size:clamp(26px,3.6vw,38px)}
   <button class="hb" id="bBack" aria-label="Retour">⬅️</button>
   <div id="ttl">L'univers de Youssouf</div>
   <div id="stars">⭐ 0</div>
+  <button class="hb" id="bMus" aria-label="Musique">🎵</button>
   <button class="hb" id="bSnd" aria-label="Voix">🔊</button>
   <button class="hb" id="bLock" aria-label="Verrouiller">🔓</button>
 </header>
@@ -169,7 +213,7 @@ body.recm::after{content:"🎙️ Mode enregistrement : touche un mot pour enreg
 .cart{position:relative;max-width:640px;margin:0 auto}.cart .ill{border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .cbadge{position:absolute;right:-6px;bottom:-14px;font-size:54px;background:#fff;border-radius:50%;width:84px;height:84px;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .emo{display:inline-block;width:1.12em;height:1.12em;vertical-align:-.2em;line-height:0}
-.emo svg{width:100%;height:100%;display:block;overflow:visible}
+.emo svg{width:100%;height:100%;display:block;overflow:visible}.emo img.emoi{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .emoflag{border-radius:3px}
 .tile .em .emo,.fact .em .emo,.opt .em .emo{filter:drop-shadow(0 4px 4px rgba(0,0,0,.18))}
 .tile{position:relative;overflow:hidden;background-image:radial-gradient(circle at 85% 12%,rgba(255,255,255,.75) 0 18%,transparent 19%),radial-gradient(circle at 10% 100%,rgba(255,255,255,.35) 0 22%,transparent 23%)}
@@ -349,6 +393,7 @@ body.locked #bLock{opacity:.35}
 <script src="villes.js"></script>
 <script src="illus.js"></script>
 <script src="emo.js"></script>
+<script src="videos.js"></script>
 <script>
 /* Remplace tous les emojis par des illustrations vectorielles, partout dans l'appli */
 {
@@ -356,7 +401,13 @@ body.locked #bLock{opacity:.35}
  const keys=Object.keys(EMO).concat(Object.keys(FLAGMAP)).sort((a,b)=>b.length-a.length);
  const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
  const RE=new RegExp("("+keys.map(k=>reEsc(k)+"\ufe0f?").join("|")+")","gu");
- const svgOf=ch=>{const c=ch.replace(/\ufe0f$/,"");if(FLAGMAP[c])return `<svg viewBox="0 0 60 40" class="emoflag">${FLAGS[FLAGMAP[c]]}</svg>`;const e=EMO[c]||EMO[c+"\ufe0f"];return e?`<svg viewBox="0 0 ${e[1]} ${e[2]}">${e[0]}</svg>`:null};
+ /* Fluidité : chaque emoji devient une petite image mise en cache (au lieu d'un gros SVG recopié partout) */
+ const EURL={};
+ const emoUrl=c=>{if(EURL[c])return EURL[c];const e=EMO[c];if(!e)return null;
+   const src=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${e[1]} ${e[2]}">${e[0]}</svg>`;
+   try{return EURL[c]=URL.createObjectURL(new Blob([src],{type:"image/svg+xml"}))}catch(_){return EURL[c]="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(src)}};
+ const emoKey=ch=>{const c=ch.replace(/\ufe0f$/,"");return EMO[c]?c:EMO[c+"\ufe0f"]?c+"\ufe0f":null};
+ const svgOf=ch=>{const c=ch.replace(/\ufe0f$/,"");if(FLAGMAP[c])return `<svg viewBox="0 0 60 40" class="emoflag">${FLAGS[FLAGMAP[c]]}</svg>`;const k=emoKey(ch);return k?`<img class="emoi" src="${emoUrl(k)}" alt="" draggable="false" decoding="async">`:null};
  const SKIP=new Set(["SCRIPT","STYLE","TEXTAREA","INPUT","SELECT","OPTION","TITLE"]);
  function fixText(n){const t=n.nodeValue;RE.lastIndex=0;if(!RE.test(t))return;RE.lastIndex=0;
    const frag=document.createElement("span");frag.innerHTML=t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(RE,m=>{const s=svgOf(m);return s?`<span class="emo" role="img" aria-label="">${s}</span>`:m});
@@ -366,7 +417,9 @@ body.locked #bLock{opacity:.35}
    let x=parseFloat(t.getAttribute("x")||0),y=parseFloat(t.getAttribute("y")||0);const anc=t.getAttribute("text-anchor")||"";
    if(anc==="middle")x-=fs/2;y-=fs*.88;
    const g=document.createElementNS("http://www.w3.org/2000/svg","g");for(const a of ["class","style","transform"])if(t.getAttribute(a))g.setAttribute(a,t.getAttribute(a));
-   g.innerHTML=s.replace("<svg ",`<svg x="${x}" y="${y}" width="${fs}" height="${fs}" `);t.replaceWith(g)}
+   const k=emoKey(m[0]);
+   if(k){const im=document.createElementNS("http://www.w3.org/2000/svg","image");im.setAttribute("href",emoUrl(k));im.setAttribute("x",x);im.setAttribute("y",y);im.setAttribute("width",fs);im.setAttribute("height",fs);g.appendChild(im)}
+   else g.innerHTML=s.replace("<svg ",`<svg x="${x}" y="${y}" width="${fs}" height="${fs}" `);t.replaceWith(g)}
  function walk(root){if(root.nodeType===3){if(root.parentNode&&!SKIP.has(root.parentNode.nodeName)&&root.parentNode.namespaceURI!=="http://www.w3.org/2000/svg")fixText(root);return}
    if(root.nodeType!==1||SKIP.has(root.nodeName))return;
    if(root.namespaceURI==="http://www.w3.org/2000/svg"){root.querySelectorAll?.("text").forEach(fixSvgText);if(root.nodeName==="text")fixSvgText(root);return}
@@ -690,7 +743,7 @@ function explorer(arg){
   $("#eglobe").onclick=()=>go(globe);
   if(!navigator.onLine){$("#exm").innerHTML="📶 Pour zoomer jusqu’aux maisons et aux rues, la tablette doit être connectée à internet.<br><br>Sans internet, tu peux utiliser le globe 3D.";say("Pour explorer de près, il faut internet. Tu peux utiliser le globe 3D en attendant.");return}
   say("Bienvenue dans l’explorateur ! Zoome avec deux doigts pour voir les villes, les rues et même les maisons. Touche un monument pour écouter son histoire.");
-  loadScript("carte/maplibre-gl.js").then(()=>fetch("https://tiles.openfreemap.org/styles/liberty").then(r=>r.json())).then(st=>expRun(st,start)).catch(e=>{console.error(e);$("#exm").innerHTML="😕 La carte n’a pas pu se charger. Vérifie internet et réessaie."});
+  loadScript("carte/maplibre-gl.js").then(()=>fetch("https://tiles.openfreemap.org/styles/liberty").then(r=>r.json())).then(st=>expRun(st,start)).catch(e=>{console.error(e);const m=$("#exm");if(m)m.innerHTML="😕 La carte n’a pas pu se charger. Vérifie internet et réessaie."});
 }
 function expRun(st,start){
   const ML=maplibregl,el=$("#exmap");if(!el)return;
@@ -958,6 +1011,167 @@ function tresorEtape(k){const s=TRESOR[k],Q=s.q();title(s.n);
     else{b.classList.add("no");say("Essaie encore !")}})}
 
 /*JEUX-END*/
+/*PARC-START*/
+/* ===== Le parc des copains : Youssouf, Tibile Sara et Kassim jouent au parc ===== */
+const PARC={who:"youssouf",busy:false,home:{youssouf:[500,505],sara:[568,505],kassim:[636,505]},pos:{},raf:0};
+function parcSay(k,t,cb){const p=PERSOS[k]||{};say(t,cb,"fr-FR",.95,p.pitch||1.3)}
+function parc(){
+  title("Le parc des copains");
+  const P=PARC;P.busy=false;P.pos={};for(const k in P.home)P.pos[k]=[...P.home[k]];
+  const duck=(i,x,y,s)=>`<g class="pduck" data-i="${i}" transform="translate(${x},${y}) scale(${s})"><g class="pdb"><ellipse cx="0" cy="0" rx="26" ry="15" fill="${i===2?"#8b5a2b":"#ffd23f"}"/><path d="M-26,-4 Q-36,-14 -30,4Z" fill="${i===2?"#6b4220":"#f2b705"}"/><circle cx="18" cy="-16" r="12" fill="${i===2?"#2f7d3a":"#ffd23f"}"/><circle cx="22" cy="-19" r="2.6" fill="#222"/><path d="M28,-16 L40,-13 L28,-10Z" fill="#ff8c1a"/><path d="M-10,-4 Q4,-14 12,-2" fill="none" stroke="${i===2?"#6b4220":"#f2b705"}" stroke-width="3"/></g></g>`;
+  const bird=(i,y,d,c)=>`<g class="pbird" data-i="${i}" style="--d:${d}s;--y:${y}px"><g class="pbw"><ellipse cx="0" cy="0" rx="13" ry="9" fill="${c}"/><circle cx="11" cy="-6" r="7" fill="${c}"/><circle cx="13" cy="-7" r="1.6" fill="#222"/><path d="M17,-6 L24,-4 L17,-2Z" fill="#ff9f1a"/><path class="pwing" d="M-4,-2 Q-10,-20 6,-8Z" fill="#fff" opacity=".85"/></g></g>`;
+  const kid=k=>`<g class="pkid" id="pk_${k}" transform="translate(${P.home[k][0]},${P.home[k][1]})">${persoSVG(k).replace("<svg ",`<svg x="-35" y="-99" width="70" height="99" `)}</g>`;
+  view.innerHTML=`<div class="pchoose">${["youssouf","sara","kassim"].map(k=>`<button class="pch ${k===P.who?"on":""}" data-k="${k}">${persoSVG(k)}<b>${PERSOS[k].court}</b></button>`).join("")}</div>
+  <p class="lead" style="text-align:center">Choisis un enfant, puis touche un jeu du parc !</p>
+  <div class="pwrap"><svg id="parc" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet">
+   <defs><linearGradient id="psky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec6ff"/><stop offset="1" stop-color="#d4f1ff"/></linearGradient>
+    <linearGradient id="pgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdc5e"/><stop offset="1" stop-color="#4fae3b"/></linearGradient>
+    <radialGradient id="plk" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#7fd8ff"/><stop offset="1" stop-color="#2a8fd6"/></radialGradient></defs>
+   <rect width="1000" height="620" fill="url(#psky)"/>
+   <g class="pk" data-a="soleil"><circle cx="900" cy="80" r="48" fill="#ffd93b"/><circle cx="900" cy="80" r="62" fill="#ffd93b" opacity=".25" class="psun"/></g>
+   <g class="pcloud" style="--d:60s"><ellipse cx="0" cy="70" rx="60" ry="22" fill="#fff"/><ellipse cx="35" cy="56" rx="38" ry="22" fill="#fff"/></g>
+   <g class="pcloud" style="--d:85s;animation-delay:-40s"><ellipse cx="0" cy="130" rx="70" ry="22" fill="#fff" opacity=".9"/><ellipse cx="-30" cy="116" rx="36" ry="20" fill="#fff" opacity=".9"/></g>
+   <path d="M0,300 Q180,220 380,290 Q560,230 760,285 Q900,245 1000,280 L1000,620 L0,620Z" fill="#a8e27a"/>
+   <path d="M0,340 Q250,300 500,330 Q760,300 1000,330 L1000,620 L0,620Z" fill="url(#pgr)"/>
+   ${[[30,300,1],[960,310,1.1],[400,250,.7],[700,255,.75]].map(([x,y,s])=>`<g class="pk" data-a="arbre" transform="translate(${x},${y}) scale(${s})"><rect x="-9" y="-10" width="18" height="70" rx="6" fill="#8b5a2b"/><circle cx="0" cy="-40" r="44" fill="#3fa34d"/><circle cx="-26" cy="-20" r="28" fill="#4cb85a"/><circle cx="26" cy="-22" r="28" fill="#36923f"/><circle cx="-10" cy="-50" r="5" fill="#ff5a5a"/><circle cx="18" cy="-30" r="5" fill="#ff5a5a"/></g>`).join("")}
+   <!-- grand toboggan -->
+   <g class="pk" data-a="tobo1"><rect x="78" y="230" width="10" height="210" fill="#e8463b"/><rect x="122" y="230" width="10" height="210" fill="#e8463b"/>${[0,1,2,3,4,5].map(i=>`<rect x="86" y="${260+i*30}" width="38" height="6" fill="#ffd23f"/>`).join("")}
+    <rect x="72" y="222" width="100" height="14" rx="5" fill="#2a9df4"/><path d="M78,222 L105,190 L132,222" fill="#ff6fa8"/>
+    <path id="ps1" d="M165,232 Q210,240 240,330 Q262,420 330,440" fill="none" stroke="#ffb020" stroke-width="26" stroke-linecap="round"/><path d="M165,232 Q210,240 240,330 Q262,420 330,440" fill="none" stroke="#ffd96a" stroke-width="12" stroke-linecap="round"/>
+    <rect x="160" y="236" width="8" height="204" fill="#e8463b"/><text x="105" y="180" class="plbl">Grand toboggan</text></g>
+   <!-- balançoire -->
+   <g class="pk" data-a="balancoire"><path d="M345,445 L385,250 L425,445 M455,445 L495,250 L535,445" stroke="#8e5cf7" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="375" y="243" width="130" height="14" rx="6" fill="#6a3fd0"/>
+    <g id="pswing"><line x1="425" y1="255" x2="425" y2="400" stroke="#555" stroke-width="3"/><line x1="465" y1="255" x2="465" y2="400" stroke="#555" stroke-width="3"/><rect x="415" y="398" width="60" height="12" rx="5" fill="#ff6fa8"/></g><text x="440" y="236" class="plbl">Balançoire</text></g>
+   <!-- toboggan vague -->
+   <g class="pk" data-a="tobo2"><rect x="562" y="300" width="9" height="140" fill="#2a9df4"/><rect x="598" y="300" width="9" height="140" fill="#2a9df4"/>${[0,1,2,3].map(i=>`<rect x="569" y="${325+i*28}" width="32" height="6" fill="#fff"/>`).join("")}
+    <rect x="556" y="292" width="70" height="12" rx="5" fill="#ffb020"/>
+    <path id="ps2" d="M626,300 Q660,330 680,360 Q700,330 720,380 Q740,420 790,440" fill="none" stroke="#3fc1a5" stroke-width="22" stroke-linecap="round"/><path d="M626,300 Q660,330 680,360 Q700,330 720,380 Q740,420 790,440" fill="none" stroke="#8ff0d8" stroke-width="9" stroke-linecap="round"/><text x="660" y="282" class="plbl">Toboggan vague</text></g>
+   <!-- tourniquet -->
+   <g class="pk" data-a="tourniquet"><rect x="875" y="380" width="10" height="60" fill="#777"/><ellipse cx="880" cy="440" rx="70" ry="18" fill="#ffd23f" stroke="#e8463b" stroke-width="6"/><g id="ptour"><line x1="820" y1="440" x2="940" y2="440" stroke="#e8463b" stroke-width="5"/><line x1="880" y1="425" x2="880" y2="455" stroke="#e8463b" stroke-width="5"/></g><path d="M830,410 L930,410" stroke="#2a9df4" stroke-width="8" stroke-linecap="round"/><text x="880" y="372" class="plbl">Tourniquet</text></g>
+   <!-- bac à sable -->
+   <g class="pk" data-a="sable"><rect x="40" y="480" width="210" height="100" rx="18" fill="#c98a3d"/><rect x="52" y="490" width="186" height="80" rx="14" fill="#f5d48a"/><g id="pcastle" transform="translate(145,560) scale(0)"><rect x="-30" y="-40" width="60" height="40" fill="#e0b25c"/><rect x="-40" y="-55" width="18" height="55" fill="#d9a84f"/><rect x="22" y="-55" width="18" height="55" fill="#d9a84f"/><path d="M-6,-40 L0,-62 L6,-40" fill="#e0b25c"/><path d="M0,-62 L0,-80 L16,-74 L0,-70" fill="#e8463b" stroke="#555" stroke-width="2"/></g><circle cx="80" cy="540" r="10" fill="#ff6fa8"/><rect x="200" y="510" width="16" height="22" rx="3" fill="#2a9df4"/><text x="145" y="600" class="plbl">Bac à sable</text></g>
+   <!-- bascule -->
+   <g class="pk" data-a="bascule"><path d="M410,580 L430,545 L450,580Z" fill="#8e5cf7"/><g id="pplank"><rect x="310" y="538" width="240" height="12" rx="6" fill="#ff8c1a"/><rect x="318" y="522" width="8" height="18" fill="#555"/><rect x="534" y="522" width="8" height="18" fill="#555"/></g><text x="430" y="605" class="plbl">Bascule</text></g>
+   <!-- lac -->
+   <g class="pk" data-a="lac"><ellipse cx="820" cy="545" rx="175" ry="62" fill="#6b4f2a" opacity=".35"/><ellipse id="plake" cx="820" cy="540" rx="165" ry="55" fill="url(#plk)"/><path d="M700,535 q15,-6 30,0 M860,560 q15,-6 30,0 M780,520 q12,-5 24,0" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>
+    <g fill="#3a8f3a"><path d="M655,545 q-6,-40 4,-60 q4,30 2,60z"/><path d="M665,548 q2,-46 14,-58 q-4,32 -8,58z"/><path d="M980,540 q-6,-40 4,-60 q4,30 2,60z"/></g><text x="820" y="612" class="plbl">Le lac</text></g>
+   <g id="pducks">${duck(0,760,535,1)}${duck(1,840,555,.8)}${duck(2,900,530,1)}${duck(3,720,560,.6)}${duck(4,950,555,.6)}</g>
+   <g id="pbread"></g>
+   <g id="pbirds">${bird(0,120,16,"#ff6f61")}${bird(1,170,22,"#ffd23f")}${bird(2,95,28,"#5b8def")}</g>
+   ${["youssouf","sara","kassim"].map(kid).join("")}
+  </svg></div>
+  <div class="vbar"><button class="btn" id="pq1">🦆 Compte les canards</button><button class="btn" id="pq2">🎨 Les couleurs du parc</button><button class="btn" id="pq3">🍞 Nourris les canards</button></div>
+  <div id="pquiz"></div>`;
+  const svg=$("#parc");
+  view.querySelectorAll(".pch").forEach(b=>b.onclick=()=>{P.who=b.dataset.k;view.querySelectorAll(".pch").forEach(x=>x.classList.toggle("on",x===b));parcSay(P.who,{youssouf:"C’est moi, Youssouf ! On va jouer !",sara:"Coucou, c’est Sara ! Viens jouer avec moi !",kassim:"Salut, c’est Kassim ! Allez, au parc !"}[P.who])});
+  svg.querySelectorAll(".pk").forEach(g=>g.onclick=e=>{e.stopPropagation();parcAct(g.dataset.a,e)});
+  svg.querySelectorAll(".pduck").forEach(g=>g.onclick=e=>{e.stopPropagation();const b=g.querySelector(".pdb");b.classList.remove("pjump");void b.getBBox();b.classList.add("pjump");say(g.dataset.i==="2"?"Coin coin ! Je suis le canard colvert, j’ai la tête verte !":["Coin coin !","Coin coin, bonjour !","Coin ! Tu as du pain ?","Coin coin coin !"][rnd(0,3)])});
+  svg.querySelectorAll(".pbird").forEach(g=>g.onclick=e=>{e.stopPropagation();g.classList.add("pfast");setTimeout(()=>g.classList.remove("pfast"),2500);say(["Cui cui ! Les oiseaux chantent le matin.","Cui cui ! Les oiseaux construisent leur nid dans les arbres.","Cui cui ! Les oiseaux ont des plumes et un bec."][g.dataset.i])});
+  $("#pq1").onclick=()=>parcQuiz(1);$("#pq2").onclick=()=>parcQuiz(2);$("#pq3").onclick=()=>parcAct("lac",null,true);
+  parcSay("youssouf","Bienvenue au parc ! Il y a des toboggans, une balançoire, un tourniquet, une bascule, un bac à sable et un petit lac avec des canards.");
+  parcDucks();
+}
+function parcKid(k){return document.getElementById("pk_"+k)}
+function parcMove(k,to,ms=700){return new Promise(res=>{const el=parcKid(k);if(!el)return res();const from=[...PARC.pos[k]],t0=performance.now();
+  const st=t=>{if(!document.getElementById("parc"))return res();let f=Math.min(1,(t-t0)/ms);const e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;const x=from[0]+(to[0]-from[0])*e,y=from[1]+(to[1]-from[1])*e-Math.abs(Math.sin(f*Math.PI*4))*8*(1-f);
+   PARC.pos[k]=[x,y];el.setAttribute("transform",`translate(${x},${y})`);f<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)})}
+function parcPath(k,id,ms){return new Promise(res=>{const p=document.getElementById(id),el=parcKid(k);if(!p||!el)return res();const L=p.getTotalLength(),t0=performance.now();
+  const st=t=>{if(!document.getElementById("parc"))return res();const f=Math.min(1,(t-t0)/ms),e=f*f*(1.6-.6*f),pt=p.getPointAtLength(L*Math.min(1,e));PARC.pos[k]=[pt.x,pt.y+12];el.setAttribute("transform",`translate(${pt.x},${pt.y+12})`);f<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)})}
+function parcAnim(ms,fn){return new Promise(res=>{const t0=performance.now();const st=t=>{if(!document.getElementById("parc"))return res();const f=Math.min(1,(t-t0)/ms);fn(f,(t-t0)/1000);f<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)})}
+const PARC_TXT={
+ tobo1:["Je monte l’échelle… un, deux, trois… et je glisse ! Wouhou !","Le grand toboggan va très vite ! On glisse parce que la pente descend.","Encore une fois ! J’adore le grand toboggan !"],
+ tobo2:["Le toboggan vague fait des bosses ! Hop, hop, hop !","Ça chatouille le ventre quand on passe sur les bosses !"],
+ balancoire:["Je me balance ! En avant, en arrière, de plus en plus haut !","Pour aller plus haut, je tends les jambes en avant !"],
+ tourniquet:["Le tourniquet tourne, tourne, tourne ! J’ai la tête qui tourne !","On se tient bien fort aux barres quand ça tourne."],
+ bascule:["Quand je monte, mon copain descend ! C’est la bascule !","Monte, descend ! Le plus lourd descend, le plus léger monte."],
+ sable:["Je fais un château de sable avec mon seau et ma pelle !","Regarde mon beau château ! Il a deux tours et un drapeau."],
+ soleil:["Le soleil nous chauffe et nous éclaire. Il ne faut jamais le regarder en face !"],
+ arbre:["Les arbres nous donnent de l’ombre et de l’air pur. Les oiseaux y font leur nid."]};
+async function parcAct(a,ev,bread){
+  const P=PARC;if(P.busy)return;const k=P.who,txt=PARC_TXT[a],line=txt?txt[rnd(0,txt.length-1)]:"";
+  if(a==="soleil"||a==="arbre"){parcSay(k,line);return}
+  P.busy=true;try{
+  if(a==="tobo1"){parcSay(k,line);await parcMove(k,[105,440]);await parcMove(k,[105,232],1300);await parcMove(k,[168,232],300);await parcPath(k,"ps1",1400);await parcMove(k,[350,470],300)}
+  else if(a==="tobo2"){parcSay(k,line);await parcMove(k,[585,440]);await parcMove(k,[585,302],1000);await parcMove(k,[628,302],300);await parcPath(k,"ps2",1800);await parcMove(k,[800,470],300)}
+  else if(a==="balancoire"){parcSay(k,line);await parcMove(k,[445,410]);const sw=document.getElementById("pswing");
+   await parcAnim(5000,(f,s)=>{const ang=Math.sin(s*2.4)*Math.min(32,8+s*8)*(f>.85?(1-f)/.15:1),r=ang*Math.PI/180;sw.setAttribute("transform",`rotate(${ang} 445 255)`);const x=445+Math.sin(r)*150,y=255+Math.cos(r)*150+8;P.pos[k]=[x,y];parcKid(k).setAttribute("transform",`translate(${x},${y})`)});sw.removeAttribute("transform")}
+  else if(a==="tourniquet"){parcSay(k,line);await parcMove(k,[880,438]);const tr=document.getElementById("ptour");
+   await parcAnim(4000,(f,s)=>{const x=880+Math.sin(s*5)*48;tr.setAttribute("transform",`translate(880,440) scale(${Math.cos(s*5)},1) translate(-880,-440)`);P.pos[k]=[x,438];parcKid(k).setAttribute("transform",`translate(${x},438)`)})}
+  else if(a==="bascule"){const o=k==="sara"?"kassim":"sara";parcSay(k,line);await Promise.all([parcMove(k,[322,536]),parcMove(o,[538,536])]);const pl=document.getElementById("pplank");
+   await parcAnim(5000,(f,s)=>{const ang=Math.sin(s*2.2)*12,r=ang*Math.PI/180;pl.setAttribute("transform",`rotate(${ang} 430 544)`);const a1=[430-108*Math.cos(r),536-108*Math.sin(r)],a2=[430+108*Math.cos(r),536+108*Math.sin(r)];P.pos[k]=a1;P.pos[o]=a2;parcKid(k).setAttribute("transform",`translate(${a1})`);parcKid(o).setAttribute("transform",`translate(${a2})`)});
+   pl.removeAttribute("transform");await parcMove(o,P.home[o],600)}
+  else if(a==="sable"){parcSay(k,line);await parcMove(k,[100,560]);const c=document.getElementById("pcastle");await parcAnim(2500,f=>{const s=Math.min(1,f*1.2);c.setAttribute("transform",`translate(145,560) scale(${s})`)});if(Math.random()<.5)addStar()}
+  else if(a==="lac"){
+   let pt=[760+rnd(0,120),535+rnd(-10,15)];if(ev&&!bread){const s=$("#parc"),m=s.getScreenCTM();if(m){const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse());if(q.x>660)pt=[q.x,Math.max(505,Math.min(575,q.y))]}}
+   parcSay(k,bread?"Je donne des petits morceaux de pain aux canards. Pas trop, sinon ils ont mal au ventre !":"Regarde le lac ! Les canards nagent avec leurs pattes palmées.");
+   await parcMove(k,[650,505]);const g=document.getElementById("pbread");g.innerHTML=[0,1,2].map(i=>`<circle cx="${pt[0]+i*12-12}" cy="${pt[1]+(i%2)*6}" r="5" fill="#d9a05b"/>`).join("");
+   view.querySelectorAll(".pduck").forEach((d,i)=>{d.dataset.tx=pt[0]+(i-2)*30;d.dataset.ty=pt[1]+((i%2)?14:-6)});
+   await parcAnim(3500,()=>{});g.innerHTML="";view.querySelectorAll(".pduck").forEach(d=>{delete d.dataset.tx});if(bread)addStar()}
+  await parcMove(k,P.home[k],900);
+  }finally{P.busy=false}
+}
+function parcDucks(){const ds=[...view.querySelectorAll(".pduck")].map((d,i)=>({d,x:+d.getAttribute("transform").match(/translate\(([\d.]+),([\d.]+)\)/)[1],y:+d.getAttribute("transform").match(/translate\(([\d.]+),([\d.]+)\)/)[2],s:+d.getAttribute("transform").match(/scale\(([\d.]+)\)/)[1],dir:i%2?1:-1,ph:i}));
+  const st=t=>{if(!document.getElementById("parc"))return;ds.forEach(o=>{if(o.d.dataset.tx){o.x+=(+o.d.dataset.tx-o.x)*.03;o.y+=(+o.d.dataset.ty-o.y)*.03;o.dir=(+o.d.dataset.tx>o.x)?1:-1}else{o.x+=o.dir*.35*o.s;if(o.x>950)o.dir=-1;if(o.x<700)o.dir=1;
+    const dx=(o.x-820)/165;o.y=Math.max(510,Math.min(570,o.y+Math.sin(t/900+o.ph)*.08));if(dx*dx>.9)o.dir=dx>0?-1:1}
+   o.d.setAttribute("transform",`translate(${o.x},${o.y+Math.sin(t/400+o.ph)*1.5}) scale(${o.s*o.dir},${o.s})`)});requestAnimationFrame(st)};requestAnimationFrame(st)}
+function parcQuiz(n){const box=$("#pquiz");let q,ans,opts;
+  if(n===1){ans=view.querySelectorAll(".pduck").length;q="Combien de canards nagent sur le lac ?";opts=[ans-1,ans,ans+1,ans+2].sort(()=>Math.random()-.5).slice(0,3);if(!opts.includes(ans))opts[0]=ans;opts=opts.sort(()=>Math.random()-.5).map(String);ans=String(ans)}
+  else{const Q=[["De quelle couleur est la balançoire ?","violette",["rouge","verte"]],["De quelle couleur est le soleil ?","jaune",["bleu","violet"]],["De quelle couleur est l’eau du lac ?","bleue",["rose","noire"]],["De quelle couleur est la tête du canard colvert ?","verte",["rouge","blanche"]],["De quelle couleur sont les feuilles des arbres ?","vertes",["bleues","orange"]]][rnd(0,4)];q=Q[0];ans=Q[1];opts=[Q[1],...Q[2]].sort(()=>Math.random()-.5)}
+  box.innerHTML=`<h2>❓ ${q}</h2><div class="opts">${opts.map(o=>`<button class="opt" data-o="${esc(o)}">${o}</button>`).join("")}</div>`;
+  parcSay("sara",q);let ok=false;
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(ok)return;if(b.dataset.o===ans){ok=true;b.classList.add("ok");addStar();parcSay("kassim","Bravo ! C’est "+ans+" !")}else{b.classList.add("no");parcSay("kassim","Non, regarde bien le parc !")}});
+  box.scrollIntoView({behavior:"smooth",block:"center"})}
+/*PARC-END*/
+/*VIDEOS-START*/
+/* ===== Le cinéma des découvertes : vidéos libres Wikimedia Commons ===== */
+const VBASE="https://upload.wikimedia.org/wikipedia/commons/";
+const vSrc=v=>VBASE+"transcoded/"+v[2]+"/"+v[3]+"/"+v[3]+"."+(v[8]||"480p")+".vp9.webm";
+const vPoster=v=>VBASE+"thumb/"+v[2]+"/"+v[3]+"/480px-"+v[3]+".jpg";
+function vSeen(){try{return JSON.parse(localStorage.uy_videos||"[]")}catch(e){return []}}
+function vMark(k){const a=vSeen();if(!a.includes(k)){a.push(k);try{localStorage.uy_videos=JSON.stringify(a)}catch(e){}}}
+function videos(){
+  title("Le cinéma des découvertes");
+  const seen=vSeen(),tot=VIDEOS.reduce((n,c)=>n+c.v.length,0);
+  const L=VIDEOS.map((c,i)=>({e:c.e,n:c.n,s:c.v.filter((_,j)=>seen.includes(i+"-"+j)).length+" / "+c.v.length+" vues",c:c.c}));
+  view.innerHTML=`<h1>Le cinéma des découvertes 🎥</h1><p class="lead">De vraies vidéos pour apprendre le monde. Tu as déjà vu ${seen.length} vidéos sur ${tot}.</p>`+tiles(L);
+  say("Bienvenue au cinéma des découvertes ! Choisis un thème.");
+  bindTiles(L,(t,i)=>go(vidCat,i));
+}
+function vidCat(ci){
+  const C=VIDEOS[ci],seen=vSeen();title(C.n);
+  view.innerHTML=`<h1>${C.n} ${C.e}</h1><p class="lead">Touche une vidéo pour la regarder.</p><div class="vgrid">`+C.v.map((v,j)=>`<button class="vcard" data-j="${j}"><span class="vth"><img loading="lazy" alt="" src="${vPoster(v)}" onerror="this.remove()"><span class="vem">${v[0]}</span>${seen.includes(ci+"-"+j)?'<span class="vok">✅</span>':""}<span class="vplay">▶</span></span><b>${v[1]}</b></button>`).join("")+"</div>";
+  say(C.n+". Choisis une vidéo !");
+  view.querySelectorAll(".vcard").forEach(b=>b.onclick=()=>go(vidPlay,[ci,+b.dataset.j]));
+}
+function vidPlay([ci,j]){
+  const C=VIDEOS[ci],v=C.v[j];title(v[1]);
+  const q=v[5],opts=[q[1],q[2],q[3]].sort(()=>Math.random()-.5);
+  view.innerHTML=`<h1>${v[1]} ${v[0]}</h1>
+  <div class="vbox"><video id="vv" playsinline preload="metadata" poster="${vPoster(v)}" src="${vSrc(v)}"></video>
+   <div class="vmsg" id="vmsg" hidden>📶 Il faut internet pour voir cette vidéo.</div></div>
+  <div class="vbar"><button class="btn" id="vpl">▶ Regarder</button><button class="btn" id="vsnd">🔇 Son</button><button class="btn" id="vexp">🗣️ Écouter</button></div>
+  <div class="fact vfact"><p>${v[4]}</p></div>
+  <h2>❓ ${q[0]}</h2><div class="opts">${opts.map(o=>`<button class="opt" data-o="${esc(o)}">${o}</button>`).join("")}</div>
+  <div class="vbar"><button class="btn" id="vnext">${j+1<C.v.length?"Vidéo suivante ⏭️":"Autres thèmes 🎥"}</button></div>
+  <p class="vcred">Vidéo : ${esc(v[6])} — ${v[7]}, Wikimedia Commons</p>`;
+  const V=$("#vv");V.muted=true;let answered=false;
+  const playBtn=$("#vpl");
+  const upd=()=>{playBtn.textContent=V.paused?"▶ Regarder":"⏸ Pause";$("#vsnd").textContent=V.muted?"🔇 Son":"🔊 Son"};
+  playBtn.onclick=()=>{if(V.paused){hush();V.play().catch(()=>{})}else V.pause()};
+  V.onclick=()=>playBtn.onclick();
+  $("#vsnd").onclick=()=>{V.muted=!V.muted;upd()};
+  V.onplay=V.onpause=V.onvolumechange=upd;
+  V.onended=()=>{vMark(ci+"-"+j);upd();if(!answered)say("Bravo ! Maintenant, réponds à la question. "+q[0])};
+  V.onerror=()=>{$("#vmsg").hidden=false};
+  V.ontimeupdate=()=>{if(V.currentTime>8)vMark(ci+"-"+j)};
+  $("#vexp").onclick=()=>{V.pause();say(v[4])};
+  view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(answered)return;
+    if(b.dataset.o===q[1]){answered=true;b.classList.add("ok");addStar();V.pause();say("Bravo ! C’est "+q[1]+" !")}
+    else{b.classList.add("no");say("Non, essaie encore !")}});
+  $("#vnext").onclick=()=>{V.pause();j+1<C.v.length?go(vidPlay,[ci,j+1]):go(videos)};
+  say(v[1]+". "+v[4],()=>{if(cur&&cur.fn===vidPlay&&V.paused&&!V.ended)V.play().catch(()=>{})});
+}
+/*VIDEOS-END*/
 /*ECOLE-START*/
 /* ===================== L'ÉCOLE VIRTUELLE : maîtresse Christel, Tibile Sara, Kassim ===================== */
 const PERSOS={
@@ -1147,8 +1361,9 @@ function bestVoice(lang){const p=lang.slice(0,2).toLowerCase();const list=voices
   const chosen=vpref[p]&&list.find(v=>v.name===vpref[p]);if(chosen)return chosen;
   return list.sort((a,b)=>vscore(b)-vscore(a)+((b.lang||"").toLowerCase().startsWith(lang.toLowerCase())?1:0)-((a.lang||"").toLowerCase().startsWith(lang.toLowerCase())?1:0))[0]}
 const NATIVE=!!window.AndroidTTS;const ncb={};let nid=0;
-window.__ttsDone=id=>{const f=ncb[id];delete ncb[id];if(f)f()};
+window.__ttsDone=id=>{try{MUS.free()}catch(e){};const f=ncb[id];delete ncb[id];if(f)f()};
 function say(t,cb,lang="fr-FR",rate=.88,pitch){
+  try{MUS.duck(String(t).length)}catch(e){}
   if(NATIVE&&sound){try{stopAudio();const id="u"+(++nid);if(cb){let done=false;const f=()=>{if(!done){done=true;cb()}};ncb[id]=f;setTimeout(f,t.length*110+5000)}
     AndroidTTS.speak(id,String(t),lang,rate*(vpref.rate||1),pitch||vpref.pitch||1.05,vpref[lang.slice(0,2)]||"");}catch(e){if(cb)setTimeout(cb,3000)}return}
   if(!sound||!("speechSynthesis" in window)){if(cb)setTimeout(cb,Math.max(3500,t.length*70));return}
@@ -1161,6 +1376,37 @@ function say(t,cb,lang="fr-FR",rate=.88,pitch){
   }catch(e){if(cb)setTimeout(cb,4000)}
 }
 let curAudio=null;function stopAudio(){try{if(curAudio){curAudio.pause();curAudio=null}}catch(e){}}
+/* ===== Musique d'ambiance : les chansons de Youssouf, très douces, qui se baissent dès qu'on parle ===== */
+const MUS=(()=>{
+  const LIST=["musique/chanson1.mp3","musique/chanson2.mp3","musique/chanson3.mp3","musique/chanson4.mp3"];
+  let on=true;try{on=localStorage.getItem("uy_musique")!=="0"}catch(e){}
+  let a=null,idx=Math.floor(Math.random()*LIST.length),started=false,until=0,vol=0;
+  const BASE=()=>{let v=.16;try{const x=parseFloat(localStorage.getItem("uy_musvol"));if(x>=0&&x<=1)v=x}catch(e){};return v};
+  function next(){idx=(idx+1)%LIST.length;load()}
+  function load(){try{if(!a){a=new Audio();a.preload="auto";a.onended=next;a.onerror=()=>setTimeout(next,4000)}a.src=LIST[idx];a.volume=vol;if(on)a.play().catch(()=>{started=false})}catch(e){}}
+  function start(e){if(e&&e.target&&e.target.closest&&e.target.closest("#bMus"))return;if(started||!on)return;started=true;if(!a)load();else a.play().catch(()=>{started=false})}
+  function busy(){
+    if(Date.now()<until)return 1;
+    try{if(!NATIVE&&window.speechSynthesis&&speechSynthesis.speaking)return 1}catch(e){}
+    try{if(curAudio&&!curAudio.paused)return 2}catch(e){}
+    for(const m of document.querySelectorAll("video,audio"))if(m!==a&&!m.paused&&!m.muted&&m.volume>0)return 2;
+    return 0}
+  setInterval(()=>{if(!a||!on||document.hidden)return;
+    const b=busy(),target=b===2?0:b===1?BASE()*.18:BASE();
+    vol+=Math.sign(target-vol)*Math.min(Math.abs(target-vol),target<vol?.06:.012);a.volume=Math.max(0,Math.min(1,vol))},120);
+  document.addEventListener("visibilitychange",()=>{if(!a)return;if(document.hidden)a.pause();else if(on&&started)a.play().catch(()=>{})});
+  ["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,start,{passive:true}));
+  const btn=()=>{const b=document.getElementById("bMus");if(b){b.textContent=on?"🎵":"🔕";b.style.opacity=on?1:.6}};
+  setTimeout(btn,0);
+  return{
+    duck(n){until=Math.max(until,Date.now()+Math.min(30000,n*85+900))},
+    free(){until=Date.now()+300},
+    toggle(){on=!on;try{localStorage.setItem("uy_musique",on?"1":"0")}catch(e){};btn();if(on){started=false;start()}else if(a)a.pause()},
+    get on(){return on}
+  };
+})();
+$("#bMus").onclick=e=>{e.stopPropagation();MUS.toggle()};
+
 function hush(){try{if(NATIVE)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){};stopAudio()}
 $("#bSnd").textContent=sound?"🔊":"🔇";
 $("#bSnd").onclick=()=>{sound=!sound;$("#bSnd").textContent=sound?"🔊":"🔇";try{localStorage.setItem("uy_snd",sound?"1":"0")}catch(e){};if(!sound)hush();else say("J’ai retrouvé ma voix !")};
@@ -1177,6 +1423,7 @@ let stack=[];let timers=[];
 function clearT(){timers.forEach(clearTimeout);timers=[]}
 const EMRE=/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍(?:\p{Extended_Pictographic}|\p{Regional_Indicator})|\p{Emoji_Modifier}|\p{Regional_Indicator})*)\s*|\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator})*)\s*$/u;
 function heroize(){
+  try{const n=cur&&cur.fn&&cur.fn.name;document.body.classList.toggle("nodock",["dessin","globe","explorer","coloriage","points","courseJeu","ecrTrace","labyrinthe","puzzle","ballons","tresorEtape","vidPlay"].includes(n))}catch(e){}
   const h1=view.firstElementChild;if(!h1||h1.tagName!=="H1")return;
   let txt=h1.textContent.trim(),icon="";
   const m1=txt.match(/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})[\p{Extended_Pictographic}\p{Regional_Indicator}️‍\p{Emoji_Modifier}]*)\s+/u);
@@ -1194,7 +1441,7 @@ let UPD=false;window.__updateReady=()=>{UPD=true};
 function go(fn,arg,push=true){if(UPD&&fn===home){UPD=false;location.reload();return}clearT();hush();if(push&&cur)stack.push(cur);cur={fn,arg};fn(arg);heroize();replay();window.scrollTo(0,0)}
 function replay(){view.style.animation="none";void view.offsetWidth;view.style.animation=""}
 let cur=null;
-$("#bHome").onclick=()=>{stack=[];go(home,null,false)};
+$("#bHome").onclick=()=>{stack=[];HCAT="tout";go(home,null,false)};
 $("#bBack").onclick=()=>{const p=stack.pop();if(p){clearT();hush();cur=p;p.fn(p.arg);heroize();replay();window.scrollTo(0,0)}else go(home,null,false)};
 function title(t){$("#ttl").textContent=t}
 function tiles(list,cls="grid"){return `<div class="${cls}">`+list.map((t,i)=>`<button class="tile ${t.c||""}" data-i="${i}"><span class="em">${t.e}</span><b>${t.n}</b>${t.s?`<small>${t.s}</small>`:""}</button>`).join("")+"</div>"}
@@ -1202,29 +1449,31 @@ function bindTiles(list,fn){view.querySelectorAll(".tile").forEach(b=>b.onclick=
 
 /* ================= ACCUEIL ================= */
 const SECTIONS=[
- {e:"🏫",n:"Mon école",s:"Avec Christel, Sara et Kassim",c:"c3",go:()=>go(ecole)},
- {e:"👩‍🍳",n:"L’atelier de cuisine",s:"Crêpes, pizza, bissap…",c:"c4",go:()=>go(cuisine)},
- {e:"🎮",n:"Les jeux",s:"Coloriage, puzzle, course, trésor…",c:"c1",go:()=>go(jeux)},
- {e:"🌐",n:"Le globe 3D",s:"Voyage sur la vraie Terre !",c:"c6",go:()=>go(globe)},
- {e:"🛰️",n:"Explorer jusqu’aux rues",s:"Villes, maisons, monuments",c:"c3",go:()=>go(explorer)},
- {e:"🌍",n:"Le tour du monde",s:"Tous les pays, drapeaux, monuments",c:"c5",go:()=>go(monde)},
- {e:"🇫🇷",n:"La France",s:"Symboles, régions, villes",c:"c4",go:()=>go(france)},
- {e:"🇪🇺",n:"L’Europe",s:"Pays, capitales, l’Union",c:"c6",go:()=>go(europe)},
- {e:"📜",n:"L’histoire du monde",s:"Du Big Bang à aujourd’hui",c:"c1",go:()=>go(histoire)},
- {e:"🗣️",n:"Les langues",s:"Français, arabe, anglais, wolof, soninké",c:"c3",go:()=>go(langues)},
- {e:"📖",n:"Apprendre à lire",s:"Mots, phrases, petites histoires",c:"c2",go:()=>go(lire)},
- {e:"📘",n:"Grammaire et conjugaison",s:"Le petit Bescherelle",c:"c8",go:()=>go(bescherelle)},
- {e:"🌕",n:"La Lune",s:"Tout savoir sur la Lune",c:"c5",go:()=>go(lune)},
- {e:"🌙",n:"Petite Lune",s:"Histoires du soir",c:"c3",go:()=>go(contes)},
- {e:"🦁",n:"Les animaux",s:"Savane, océan, forêt…",c:"c2",go:()=>go(animaux)},
- {e:"🚀",n:"L’espace",s:"Le Soleil et les planètes",c:"c7",go:()=>go(espace)},
- {e:"🔬",n:"Les sciences",s:"Physique, biologie, géographie",c:"c6",go:()=>go(sciences)},
- {e:"🍎",n:"Les aliments",s:"Fruits, légumes, bien manger",c:"c2",go:()=>go(aliments)},
- {e:"🎬",n:"Dessins animés",s:"Histoires qui bougent",c:"c4",go:()=>go(cartoons)},
- {e:"❓",n:"Les quiz",s:"Culture, drapeaux, capitales",c:"c1",go:()=>go(quizMenu)},
- {e:"🔢",n:"Les maths",s:"Nombres jusqu’à 100, calculs, l’heure",c:"c8",go:()=>go(calcul)},
- {e:"🎨",n:"Atelier dessin",s:"Dessine ce que tu veux",c:"c7",go:()=>go(dessin)},
- {e:"🔎",n:"Chercher",s:"Le grand dictionnaire",c:"c2",go:()=>go(recherche)}
+ {e:"🏫",n:"Mon école",k:"apprendre",s:"Avec Christel, Sara et Kassim",c:"c3",go:()=>go(ecole)},
+ {e:"🛝",n:"Le parc des copains",k:"jouer",s:"Toboggans, balançoire, lac et canards",c:"c2",go:()=>go(parc)},
+ {e:"👩‍🍳",n:"L’atelier de cuisine",k:"creer",s:"Crêpes, pizza, bissap…",c:"c4",go:()=>go(cuisine)},
+ {e:"🎮",n:"Les jeux",k:"jouer",s:"Coloriage, puzzle, course, trésor…",c:"c1",go:()=>go(jeux)},
+ {e:"🎥",n:"Le cinéma des découvertes",k:"regarder",s:"40 vraies vidéos pour apprendre",c:"c7",go:()=>go(videos)},
+ {e:"🌐",n:"Le globe 3D",k:"decouvrir",s:"Voyage sur la vraie Terre !",c:"c6",go:()=>go(globe)},
+ {e:"🛰️",n:"Explorer jusqu’aux rues",k:"decouvrir",s:"Villes, maisons, monuments",c:"c3",go:()=>go(explorer)},
+ {e:"🌍",n:"Le tour du monde",k:"decouvrir",s:"Tous les pays, drapeaux, monuments",c:"c5",go:()=>go(monde)},
+ {e:"🇫🇷",n:"La France",k:"decouvrir",s:"Symboles, régions, villes",c:"c4",go:()=>go(france)},
+ {e:"🇪🇺",n:"L’Europe",k:"decouvrir",s:"Pays, capitales, l’Union",c:"c6",go:()=>go(europe)},
+ {e:"📜",n:"L’histoire du monde",k:"decouvrir",s:"Du Big Bang à aujourd’hui",c:"c1",go:()=>go(histoire)},
+ {e:"🗣️",n:"Les langues",k:"apprendre",s:"Français, arabe, anglais, wolof, soninké",c:"c3",go:()=>go(langues)},
+ {e:"📖",n:"Apprendre à lire",k:"apprendre",s:"Mots, phrases, petites histoires",c:"c2",go:()=>go(lire)},
+ {e:"📘",n:"Grammaire et conjugaison",k:"apprendre",s:"Le petit Bescherelle",c:"c8",go:()=>go(bescherelle)},
+ {e:"🌕",n:"La Lune",k:"decouvrir",s:"Tout savoir sur la Lune",c:"c5",go:()=>go(lune)},
+ {e:"🌙",n:"Petite Lune",k:"regarder",s:"Histoires du soir",c:"c3",go:()=>go(contes)},
+ {e:"🦁",n:"Les animaux",k:"decouvrir",s:"Savane, océan, forêt…",c:"c2",go:()=>go(animaux)},
+ {e:"🚀",n:"L’espace",k:"decouvrir",s:"Le Soleil et les planètes",c:"c7",go:()=>go(espace)},
+ {e:"🔬",n:"Les sciences",k:"apprendre",s:"Physique, biologie, géographie",c:"c6",go:()=>go(sciences)},
+ {e:"🍎",n:"Les aliments",k:"apprendre",s:"Fruits, légumes, bien manger",c:"c2",go:()=>go(aliments)},
+ {e:"🎬",n:"Dessins animés",k:"regarder",s:"Histoires qui bougent",c:"c4",go:()=>go(cartoons)},
+ {e:"❓",n:"Les quiz",k:"jouer",s:"Culture, drapeaux, capitales",c:"c1",go:()=>go(quizMenu)},
+ {e:"🔢",n:"Les maths",k:"apprendre",s:"Nombres jusqu’à 100, calculs, l’heure",c:"c8",go:()=>go(calcul)},
+ {e:"🎨",n:"Atelier dessin",k:"creer",s:"Dessine ce que tu veux",c:"c7",go:()=>go(dessin)},
+ {e:"🔎",n:"Chercher",k:"decouvrir",s:"Le grand dictionnaire",c:"c2",go:()=>go(recherche)}
 ];
 function savaisTu(){
   const pool=[...PAYS.map(p=>[p.mo[0],p.sv]),...HIST.map(h=>[h.e,h.sv]),...LUNE.map(l=>[l[0],l[2]])];
@@ -1246,17 +1495,33 @@ function homeScene(){
    ${E("🦒",120,392,90)}${E("🐘",250,402,74)}${E("🌴",400,392,96,"sw")}${E("🐪",520,404,70)}${E("🏰",780,398,70)}${E("🗼",1000,400,90)}${E("🌳",1130,400,80,"sw")}
   </svg>`;
 }
-function home(){
-  title("L'univers de Youssouf");
-  const sv=savaisTu();const L=SECTIONS;
+const HCATS=[["tout","✨","Tout"],["jouer","🎮","Jouer"],["apprendre","📚","Apprendre"],["decouvrir","🌍","Découvrir"],["creer","🎨","Créer"],["regarder","🎧","Regarder et écouter"]];
+let HCAT="tout";
+function home(cat){
+  title("L'univers de Youssouf");if(typeof cat==="string")HCAT=cat;
+  const sv=savaisTu();
   const hour=new Date().getHours(),hi=hour<12?"Bonjour":hour<18?"Bon après-midi":"Bonsoir";
-  view.innerHTML=`<div class="homehero">${homeScene()}<div class="txt"><h1>${hi} Youssouf ! 👋</h1><p>Où veux-tu partir à l’aventure aujourd’hui ?</p></div></div>
+  let last=null;try{last=SECTIONS.find(x=>x.n===localStorage.getItem("uy_last"))}catch(e){}
+  const UNE=["Le parc des copains","Mon école","Le cinéma des découvertes","Les jeux","Le globe 3D"].map(n=>SECTIONS.find(x=>x.n===n)).filter(Boolean);
+  const L=HCAT==="tout"?SECTIONS:SECTIONS.filter(x=>x.k===HCAT);
+  view.innerHTML=`<div class="homehero">${homeScene()}<div class="txt"><div class="hav">${persoSVG("youssouf")}</div><h1>${hi} Youssouf ! 👋</h1><p>Où veux-tu partir à l’aventure aujourd’hui ?</p>${last?`<button class="hcont" id="hcont"><span class="em">${last.e}</span><span><small>Continuer</small><b>${last.n}</b></span><span class="hgo">▶</span></button>`:""}</div></div>
+  <div class="sect">⭐ À la une</div>
+  <div class="hune">${UNE.map((t,i)=>`<button class="hcard ${t.c}" data-u="${i}"><span class="em">${t.e}</span><b>${t.n}</b><small>${t.s}</small></button>`).join("")}</div>
   <button class="svt" id="svt"><span class="em">${sv[0]}</span><div><b>✨ Le savais-tu ?</b><span class="t">${sv[1]}</span></div></button>
-  <div class="sect">🧭 Découvrir le monde</div>${tiles(L.slice(0,12),"grid big")}
-  <div class="sect" style="margin-top:22px">🔭 Explorer et s’amuser</div>${tiles(L.slice(12),"grid big")}`;
+  <div class="hchips">${HCATS.map(([k,e,n])=>`<button class="hchip ${k===HCAT?"on":""}" data-k="${k}"><span class="em">${e}</span>${n}</button>`).join("")}</div>
+  <div id="hgrid">${tiles(L,"grid big")}</div>`;
   $("#svt").onclick=()=>say("Le savais-tu ? "+sv[1]);
-  view.querySelectorAll(".tile").forEach((b,i)=>{b.dataset.i=i;b.onclick=()=>L[i].go()});
+  const open=t=>{try{localStorage.setItem("uy_last",t.n)}catch(e){};t.go()};
+  if(last)$("#hcont").onclick=()=>open(last);
+  view.querySelectorAll(".hcard").forEach(b=>b.onclick=()=>open(UNE[+b.dataset.u]));
+  view.querySelectorAll(".hchip").forEach(b=>b.onclick=()=>{HCAT=b.dataset.k;view.querySelectorAll(".hchip").forEach(x=>x.classList.toggle("on",x===b));const L2=HCAT==="tout"?SECTIONS:SECTIONS.filter(x=>x.k===HCAT);$("#hgrid").innerHTML=tiles(L2,"grid big");bindH(L2);const c=HCATS.find(c=>c[0]===HCAT);say(c[2])});
+  const bindH=LL=>$("#hgrid").querySelectorAll(".tile").forEach((b,i)=>b.onclick=()=>open(LL[i]));bindH(L);
 }
+/* Barre de navigation en bas, comme sur les tablettes enfants */
+(()=>{const d=document.createElement("nav");d.id="dock";
+  const B=[["🏠","Accueil",()=>{stack=[];HCAT="tout";go(home,null,false)}],["🎮","Jouer",()=>go(jeux)],["📚","Apprendre",()=>{stack=[];go(home,"apprendre",false)}],["🎥","Vidéos",()=>go(videos)],["🎨","Créer",()=>go(dessin)]];
+  d.innerHTML=B.map((b,i)=>`<button data-i="${i}"><span class="em">${b[0]}</span><small>${b[1]}</small></button>`).join("");
+  document.body.appendChild(d);d.querySelectorAll("button").forEach(b=>b.onclick=()=>B[+b.dataset.i][2]())})();
 
 /* ================= DRAPEAUX (données dans data.js) ================= */
 const flag=(k,cls="flag")=>{if(FLAGS[k])return `<svg class="${cls}" viewBox="0 0 60 40" aria-hidden="true">${FLAGS[k]}</svg>`;const d=DRAPEAUX[k==="uk"?"gb":k];return d?d.replace("<svg ",`<svg class="${cls}" preserveAspectRatio="none" aria-hidden="true" `):`<span class="${cls}"></span>`};
@@ -2599,6 +2864,8 @@ function reglages(){
   <p>${(()=>{try{return AndroidApp.isHome()}catch(e){return false}})()?"✅ L’univers de Youssouf est l’écran d’accueil de la tablette : le bouton Accueil (le rond) ramène toujours ici.":"Fais de L’univers de Youssouf l’écran d’accueil : le bouton Accueil (le rond) ramènera toujours ici, et Youssouf ne verra plus les autres applis."}</p>
   <ol style="font-size:17px;line-height:1.5"><li>Touche le bouton ci-dessous, puis choisis <b>L’univers de Youssouf</b> comme « Appli d’écran d’accueil ».</li><li>Active aussi le mode enfant (🔓 → Activer) : l’appli est épinglée et on ne peut plus changer d’appli.</li><li>Pour retrouver l’ancien écran d’accueil : déverrouille avec la multiplication, reviens ici et rechoisis l’ancien accueil (par exemple « Pixel Launcher » ou « Lenovo »).</li></ol>
   <button class="btn" id="hs">📱 Choisir l’écran d’accueil</button>`:""}
+  <h2 style="color:var(--ink)">🎵 La musique d’ambiance</h2><p>Les chansons de Youssouf jouent tout doucement. Elles baissent toutes seules quand le narrateur parle, et s’arrêtent pendant les vidéos. Le bouton 🎵 en haut les coupe ou les remet.</p>
+  <div class="row" style="margin:8px 0"><b style="width:90px">Volume</b><input type="range" id="mv" min="0" max="0.5" step="0.02" value="${(()=>{const x=parseFloat(localStorage.getItem("uy_musvol"));return x>=0?x:.16})()}" style="width:220px;accent-color:#2a6fd6"></div>
   <h2 style="color:var(--ink)">🎙️ Ta propre voix</h2><p>Aucun appareil ne sait bien prononcer le wolof et le soninké, et l’arabe n’est pas toujours juste. Active le mode enregistrement, puis va dans une leçon et <b>touche un mot</b> pour enregistrer ta prononciation. L’appli jouera ta voix à la place de la voix de l’appareil.</p>
   <button class="btn" id="rm">${recMode?"⏹️ Arrêter le mode enregistrement":"🎙️ Activer le mode enregistrement"}</button> <span style="font-weight:700">${AUD.size} mot${AUD.size>1?"s":""} enregistré${AUD.size>1?"s":""}</span></div>`;
   view.querySelectorAll(".vsel").forEach(s=>s.onchange=()=>{vpref[s.dataset.p]=s.value;try{localStorage.setItem("uy_voice",JSON.stringify(vpref))}catch(e){}});
@@ -2606,6 +2873,7 @@ function reglages(){
   view.querySelectorAll(".vt").forEach(b=>b.onclick=()=>say(T[b.dataset.p],null,b.dataset.p==="fr"?"fr-FR":b.dataset.p==="ar"?"ar-SA":"en-GB"));
   const sv=()=>{vpref.rate=+$("#vr").value;vpref.pitch=+$("#vp").value;try{localStorage.setItem("uy_voice",JSON.stringify(vpref))}catch(e){}};
   $("#vr").onchange=()=>{sv();say("Voici ma nouvelle vitesse.")};$("#vp").onchange=()=>{sv();say("Voici ma nouvelle voix.")};
+  $("#mv").oninput=()=>{try{localStorage.setItem("uy_musvol",$("#mv").value)}catch(e){}};
   if($("#hs"))$("#hs").onclick=()=>{try{AndroidApp.homeSettings()}catch(e){}};
   $("#rm").onclick=()=>{recMode=!recMode;document.body.classList.toggle("recm",recMode);reglages();if(recMode)say("Mode enregistrement activé. Va dans une leçon et touche un mot.")};
 }

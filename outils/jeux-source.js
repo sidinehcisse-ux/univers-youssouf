@@ -1,3 +1,4 @@
+/*JEUX-START*/
 /* ===================== L'ESPACE DE JEUX ===================== */
 const JEUX=[
  {e:"🎨",n:"Coloriage magique",s:"Touche une couleur, puis une partie du dessin",c:"c4",go:()=>go(colorMenu)},
@@ -7,7 +8,11 @@ const JEUX=[
  {e:"🧩",n:"Puzzle",s:"Remets les morceaux en place",c:"c8",go:()=>go(puzzleMenu)},
  {e:"🎈",n:"Éclate les ballons",s:"Trouve le bon ballon",c:"c3",go:()=>go(ballons)},
  {e:"🏃",n:"La course de Youssouf",s:"Saute par-dessus les cailloux !",c:"c1",go:()=>go(courseJeu)},
- {e:"🗺️",n:"La chasse au trésor",s:"Une grande aventure autour du monde",c:"c6",go:()=>go(tresor)}
+ {e:"🗺️",n:"La chasse au trésor",s:"Une grande aventure autour du monde",c:"c6",go:()=>go(tresor)},
+ {e:"🌑",n:"Le jeu des ombres",s:"À qui est cette ombre ?",c:"c2",go:()=>go(ombres)},
+ {e:"🔍",n:"Trouve l’intrus",s:"Lequel n’est pas pareil ?",c:"c4",go:()=>go(intrus)},
+ {e:"🐭",n:"Le labyrinthe",s:"Aide la souris",c:"c7",go:()=>go(labyrinthe,0)},
+ {e:"🎵",n:"Le jeu de Simon",s:"Répète les couleurs",c:"c5",go:()=>go(simon)}
 ];
 function jeux(){
   title("Les jeux");
@@ -156,3 +161,4 @@ function tresorEtape(k){const s=TRESOR[k],Q=s.q();title(s.n);
       say(fin?"Bravo ! Le coffre s’ouvre ! Il est plein d’or et de pierres précieuses ! Tu es un grand aventurier !":"Bravo ! En route pour l’étape suivante !",()=>{if(cur&&cur.fn===tresorEtape){cur={fn:tresor,arg:null};tresor();heroize()}})}
     else{b.classList.add("no");say("Essaie encore !")}})}
 
+/*JEUX-END*/

@@ -1,29 +1,214 @@
-﻿param([string]$Dest = "$env:LOCALAPPDATA\UniversYoussouf")
-# L'univers de Youssouf — MODE VERROUILLÉ pour Windows
-# Plein écran, touches de sortie bloquées (Windows, Alt+Tab, Alt+F4, Ctrl+Échap…),
-# relance automatique si l'appli est fermée. Pour sortir : Ctrl + Maj + Q, puis le code parent.
+﻿param([string]$Dest = "$env:LOCALAPPDATA\UniversYoussouf", [switch]$Parent)
+# ==================================================================================
+#  LE GARDIEN DE YOUSSOUF — contrôle parental de « L'univers de Youssouf » sur Windows
+#  - Mode enfant plein écran : l'enfant ne peut pas sortir (touches Windows, Alt+Tab, Alt+F4… bloquées)
+#  - Temps d'écran par jour (différent chaque jour de la semaine) + bonus du parent
+#  - Horaires autorisés (ex. 8 h 00 → 19 h 30), pauses obligatoires pour les yeux
+#  - Compteur visible, annonces vocales « il te reste 5 minutes », écran de fin
+#  - Historique jour par jour, code parent, lancement au démarrage de Windows
+#  Pour le parent : Ctrl + Maj + Q (ou le bouton « Espace parent » de l'écran de fin) puis le code.
+# ==================================================================================
 $ErrorActionPreference = "SilentlyContinue"
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, Microsoft.VisualBasic
-
-# ---------- Une seule fois à la fois ----------
-$mutex = New-Object System.Threading.Mutex($false, "UniversYoussoufVerrouille")
-if (-not $mutex.WaitOne(0)) { exit }
+[Windows.Forms.Application]::EnableVisualStyles()
 
 $cfgPath = Join-Path $Dest "verrou.json"
+$regPath = Join-Path $Dest "gardien.json"
+$jrnPath = Join-Path $Dest "journal.json"
+$runKey  = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+$me      = $MyInvocation.MyCommand.Path
 function Get-Hash([string]$s) { $b = [Text.Encoding]::UTF8.GetBytes("uy-" + $s); ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))) -replace "-","" }
 
+# ---------- Une seule fois à la fois (sauf l'espace parent seul) ----------
+if (-not $Parent) {
+  $mutex = New-Object System.Threading.Mutex($false, "UniversYoussoufVerrouille")
+  if (-not $mutex.WaitOne(0)) { exit }
+}
+
 # ---------- Code parent (choisi au premier lancement) ----------
-if (-not (Test-Path $cfgPath)) {
+function New-Pin {
   while ($true) {
-    $p1 = [Microsoft.VisualBasic.Interaction]::InputBox("Choisis le CODE PARENT (4 chiffres ou plus).`n`nIl servira à sortir du mode verrouillé avec Ctrl + Maj + Q.", "L'univers de Youssouf - Code parent", "")
-    if ($p1 -eq "") { exit }
+    $p1 = [Microsoft.VisualBasic.Interaction]::InputBox("Choisis le CODE PARENT (4 chiffres ou plus).`n`nIl sert à ouvrir l'espace parent avec Ctrl + Maj + Q.", "Le gardien de Youssouf - Code parent", "")
+    if ($p1 -eq "") { return $false }
     if ($p1.Length -lt 4) { [Windows.Forms.MessageBox]::Show("Le code doit avoir au moins 4 caractères.") | Out-Null; continue }
-    $p2 = [Microsoft.VisualBasic.Interaction]::InputBox("Retape le code parent pour confirmer.", "L'univers de Youssouf - Code parent", "")
-    if ($p1 -eq $p2) { @{ pin = (Get-Hash $p1) } | ConvertTo-Json | Set-Content -Path $cfgPath -Encoding UTF8; break }
+    $p2 = [Microsoft.VisualBasic.Interaction]::InputBox("Retape le code parent pour confirmer.", "Le gardien de Youssouf - Code parent", "")
+    if ($p1 -eq $p2) { @{ pin = (Get-Hash $p1) } | ConvertTo-Json | Set-Content -Path $cfgPath -Encoding UTF8; return $true }
     [Windows.Forms.MessageBox]::Show("Les deux codes ne sont pas pareils. Recommence.") | Out-Null
   }
 }
+if (-not (Test-Path $cfgPath)) { if (-not (New-Pin)) { exit } }
 $cfg = Get-Content $cfgPath -Raw | ConvertFrom-Json
+
+# ---------- Règles et journal ----------
+# jours : minutes autorisées, dans l'ordre Dimanche, Lundi, Mardi, Mercredi, Jeudi, Vendredi, Samedi
+function Default-Rules { [ordered]@{ actif = $true; jours = @(90,45,45,90,45,45,90); debut = "08:00"; fin = "19:30"; pauseToutes = 30; pauseDuree = 5 } }
+function Load-Rules {
+  $d = Default-Rules
+  if (Test-Path $regPath) {
+    $o = Get-Content $regPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($k in @($d.Keys)) { if ($null -ne $o.$k) { $d[$k] = $o.$k } }
+  }
+  $d.jours = @($d.jours | ForEach-Object { [int]$_ }); $d.pauseToutes = [int]$d.pauseToutes; $d.pauseDuree = [int]$d.pauseDuree; $d.actif = [bool]$d.actif
+  $d
+}
+function Save-Rules { $script:R | ConvertTo-Json -Depth 4 | Set-Content $regPath -Encoding UTF8; $script:rulesStamp = (Get-Item $regPath).LastWriteTimeUtc }
+function Load-Journal {
+  $h = @{}
+  if (Test-Path $jrnPath) {
+    $o = Get-Content $jrnPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($p in $o.PSObject.Properties) { $h[$p.Name] = @{ sec = [double]$p.Value.sec; bonus = [int]$p.Value.bonus; bloque = [bool]$p.Value.bloque } }
+  }
+  $h
+}
+function Save-Journal {
+  $o = [ordered]@{}
+  foreach ($k in ($script:J.Keys | Sort-Object | Select-Object -Last 90)) { $d = $script:J[$k]; $o[$k] = [ordered]@{ sec = [int]$d.sec; bonus = $d.bonus; bloque = $d.bloque } }
+  $o | ConvertTo-Json -Depth 4 | Set-Content $jrnPath -Encoding UTF8
+  $script:jrnStamp = (Get-Item $jrnPath).LastWriteTimeUtc
+}
+function Today { (Get-Date).ToString("yyyy-MM-dd") }
+function Day([string]$k) { if (-not $script:J.ContainsKey($k)) { $script:J[$k] = @{ sec = 0.0; bonus = 0; bloque = $false } }; $script:J[$k] }
+function Limit-Min { [int]$script:R.jours[[int](Get-Date).DayOfWeek] + (Day (Today)).bonus }
+function Remaining-Sec { if (-not $script:R.actif) { return 999999 }; (Limit-Min) * 60 - (Day (Today)).sec }
+function In-Hours { if (-not $script:R.actif) { return $true }; $n = (Get-Date).ToString("HH:mm"); ($n -ge $script:R.debut) -and ($n -lt $script:R.fin) }
+function Fmt-Min([double]$s) { if ($s -lt 0) { $s = 0 }; $m = [math]::Ceiling($s / 60); if ($m -ge 60) { "{0} h {1:00}" -f [math]::Floor($m / 60), ($m % 60) } else { "$m min" } }
+$script:R = Load-Rules; $script:J = Load-Journal
+if (-not (Test-Path $regPath)) { Save-Rules }
+$script:rulesStamp = (Get-Item $regPath).LastWriteTimeUtc
+$script:jrnStamp = if (Test-Path $jrnPath) { (Get-Item $jrnPath).LastWriteTimeUtc } else { [datetime]::MinValue }
+
+# ---------- Voix ----------
+$script:tts = $null
+try { Add-Type -AssemblyName System.Speech; $script:tts = New-Object System.Speech.Synthesis.SpeechSynthesizer
+  $fr = $script:tts.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like "fr*" } | Select-Object -First 1
+  if ($fr) { $script:tts.SelectVoice($fr.VoiceInfo.Name) }; $script:tts.Rate = -1 } catch {}
+function Speak([string]$t) { try { if ($script:tts) { $script:tts.SpeakAsyncCancelAll(); [void]$script:tts.SpeakAsync($t) } } catch {} }
+
+# ---------- Fenêtre « code parent » ----------
+function Ask-Code {
+  $dlg = New-Object Windows.Forms.Form
+  $dlg.Text = "Espace parent"; $dlg.TopMost = $true; $dlg.StartPosition = "CenterScreen"; $dlg.Size = New-Object Drawing.Size(400,200); $dlg.FormBorderStyle = "FixedDialog"; $dlg.MaximizeBox = $false; $dlg.MinimizeBox = $false
+  $lb = New-Object Windows.Forms.Label; $lb.Text = "Tape le code parent :"; $lb.SetBounds(16,14,360,22); $lb.Font = New-Object Drawing.Font("Segoe UI",11); $dlg.Controls.Add($lb)
+  $tb = New-Object Windows.Forms.TextBox; $tb.UseSystemPasswordChar = $true; $tb.SetBounds(16,44,350,30); $tb.Font = New-Object Drawing.Font("Segoe UI",14); $dlg.Controls.Add($tb)
+  $ok = New-Object Windows.Forms.Button; $ok.Text = "Entrer"; $ok.SetBounds(176,100,92,36); $ok.DialogResult = "OK"; $dlg.Controls.Add($ok); $dlg.AcceptButton = $ok
+  $no = New-Object Windows.Forms.Button; $no.Text = "Annuler"; $no.SetBounds(274,100,92,36); $no.DialogResult = "Cancel"; $dlg.Controls.Add($no); $dlg.CancelButton = $no
+  $dlg.Add_Shown({ $dlg.Activate(); $tb.Focus() })
+  $r = $dlg.ShowDialog()
+  if ($r -ne "OK") { return $false }
+  $cfg = Get-Content $cfgPath -Raw | ConvertFrom-Json
+  if ((Get-Hash $tb.Text) -eq $cfg.pin) { return $true }
+  [Windows.Forms.MessageBox]::Show("Code incorrect.","Le gardien de Youssouf") | Out-Null; return $false
+}
+
+# ---------- Espace parent ----------
+function Show-Parent([bool]$standalone) {
+  $script:J = Load-Journal; $script:R = Load-Rules
+  $f = New-Object Windows.Forms.Form
+  $f.Text = "Le gardien de Youssouf — Espace parent"; $f.TopMost = $true; $f.StartPosition = "CenterScreen"; $f.Size = New-Object Drawing.Size(640,560)
+  $f.FormBorderStyle = "FixedDialog"; $f.MaximizeBox = $false; $f.Font = New-Object Drawing.Font("Segoe UI",10.5)
+  $tabs = New-Object Windows.Forms.TabControl; $tabs.SetBounds(10,10,605,440); $f.Controls.Add($tabs)
+  $big = New-Object Drawing.Font("Segoe UI",13,[Drawing.FontStyle]::Bold)
+
+  # --- Aujourd'hui ---
+  $t1 = New-Object Windows.Forms.TabPage; $t1.Text = "Aujourd'hui"; $tabs.TabPages.Add($t1)
+  $info = New-Object Windows.Forms.Label; $info.SetBounds(16,16,560,110); $info.Font = $big; $t1.Controls.Add($info)
+  $refresh = {
+    $d = Day (Today); $lim = Limit-Min
+    $etat = if ($d.bloque) { "Bloqué pour aujourd'hui" } elseif (-not $script:R.actif) { "Limites désactivées" } elseif (-not (In-Hours)) { "En dehors des horaires ($($script:R.debut) - $($script:R.fin))" } else { "Autorisé" }
+    $info.Text = "Temps utilisé aujourd'hui : $(Fmt-Min $d.sec)`nLimite du jour : $lim min" + $(if ($d.bonus -ne 0) { " (dont bonus $($d.bonus) min)" } else { "" }) + "`nTemps restant : $(Fmt-Min (Remaining-Sec))`nÉtat : $etat"
+  }
+  & $refresh
+  $x = 16
+  foreach ($n in 15,30,60) {
+    $b = New-Object Windows.Forms.Button; $b.Text = "+ $n min"; $b.SetBounds($x,140,110,44); $b.Tag = $n
+    $b.Add_Click({ param($s) (Day (Today)).bonus += [int]$s.Tag; & $refresh }); $t1.Controls.Add($b); $x += 120
+  }
+  $bz = New-Object Windows.Forms.Button; $bz.Text = "Annuler les bonus"; $bz.SetBounds($x,140,150,44); $bz.Add_Click({ (Day (Today)).bonus = 0; & $refresh }); $t1.Controls.Add($bz)
+  $bb = New-Object Windows.Forms.Button; $bb.SetBounds(16,200,250,48)
+  $setB = { $bb.Text = if ((Day (Today)).bloque) { "Débloquer pour aujourd'hui" } else { "Bloquer l'écran pour aujourd'hui" } }; & $setB
+  $bb.Add_Click({ $d = Day (Today); $d.bloque = -not $d.bloque; & $setB; & $refresh }); $t1.Controls.Add($bb)
+  $br = New-Object Windows.Forms.Button; $br.Text = "Remettre le compteur du jour à zéro"; $br.SetBounds(280,200,290,48); $br.Add_Click({ (Day (Today)).sec = 0; & $refresh }); $t1.Controls.Add($br)
+  $tip = New-Object Windows.Forms.Label; $tip.SetBounds(16,268,560,120); $tip.ForeColor = [Drawing.Color]::DimGray
+  $tip.Text = "Les bonus et le blocage ne valent que pour aujourd'hui.`nRaccourci parent dans l'appli : Ctrl + Maj + Q.`nLe compteur ne tourne que lorsque l'appli est ouverte en mode enfant."
+  $t1.Controls.Add($tip)
+
+  # --- Règles ---
+  $t2 = New-Object Windows.Forms.TabPage; $t2.Text = "Règles"; $tabs.TabPages.Add($t2)
+  $cA = New-Object Windows.Forms.CheckBox; $cA.Text = "Activer les limites de temps et d'horaires"; $cA.Checked = $script:R.actif; $cA.SetBounds(16,12,400,26); $t2.Controls.Add($cA)
+  $lj = New-Object Windows.Forms.Label; $lj.Text = "Temps autorisé par jour (minutes) :"; $lj.Font = $big; $lj.SetBounds(16,46,500,26); $t2.Controls.Add($lj)
+  $noms = @("Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"); $idx = @(1,2,3,4,5,6,0); $nums = @{}
+  for ($i = 0; $i -lt 7; $i++) {
+    $col = [math]::Floor($i / 4); $row = $i % 4
+    $l = New-Object Windows.Forms.Label; $l.Text = $noms[$i]; $l.SetBounds((20 + $col * 280),(82 + $row * 36),100,26); $t2.Controls.Add($l)
+    $nu = New-Object Windows.Forms.NumericUpDown; $nu.Minimum = 0; $nu.Maximum = 600; $nu.Increment = 5; $nu.Value = [int]$script:R.jours[$idx[$i]]; $nu.SetBounds((125 + $col * 280),(80 + $row * 36),80,26); $t2.Controls.Add($nu); $nums[$idx[$i]] = $nu
+  }
+  $lh = New-Object Windows.Forms.Label; $lh.Text = "Horaires autorisés :"; $lh.Font = $big; $lh.SetBounds(16,232,300,26); $t2.Controls.Add($lh)
+  $mk = { param($v) $p = New-Object Windows.Forms.DateTimePicker; $p.Format = "Custom"; $p.CustomFormat = "HH:mm"; $p.ShowUpDown = $true; $p.Value = [datetime]::ParseExact($v,"HH:mm",$null); $p }
+  $l1 = New-Object Windows.Forms.Label; $l1.Text = "de"; $l1.SetBounds(20,268,30,26); $t2.Controls.Add($l1)
+  $pd = & $mk $script:R.debut; $pd.SetBounds(55,266,80,26); $t2.Controls.Add($pd)
+  $l2 = New-Object Windows.Forms.Label; $l2.Text = "à"; $l2.SetBounds(145,268,20,26); $t2.Controls.Add($l2)
+  $pf = & $mk $script:R.fin; $pf.SetBounds(170,266,80,26); $t2.Controls.Add($pf)
+  $lp = New-Object Windows.Forms.Label; $lp.Text = "Pause pour les yeux :"; $lp.Font = $big; $lp.SetBounds(16,308,300,26); $t2.Controls.Add($lp)
+  $l3 = New-Object Windows.Forms.Label; $l3.Text = "toutes les"; $l3.SetBounds(20,344,80,26); $t2.Controls.Add($l3)
+  $np = New-Object Windows.Forms.NumericUpDown; $np.Minimum = 0; $np.Maximum = 180; $np.Increment = 5; $np.Value = $script:R.pauseToutes; $np.SetBounds(100,342,60,26); $t2.Controls.Add($np)
+  $l4 = New-Object Windows.Forms.Label; $l4.Text = "min, pendant"; $l4.SetBounds(166,344,95,26); $t2.Controls.Add($l4)
+  $nd = New-Object Windows.Forms.NumericUpDown; $nd.Minimum = 1; $nd.Maximum = 30; $nd.Value = [math]::Max(1,$script:R.pauseDuree); $nd.SetBounds(262,342,50,26); $t2.Controls.Add($nd)
+  $l5 = New-Object Windows.Forms.Label; $l5.Text = "min   (0 = pas de pause)"; $l5.SetBounds(318,344,240,26); $t2.Controls.Add($l5)
+
+  # --- Historique ---
+  $t3 = New-Object Windows.Forms.TabPage; $t3.Text = "Historique"; $tabs.TabPages.Add($t3)
+  $lv = New-Object Windows.Forms.ListView; $lv.View = "Details"; $lv.FullRowSelect = $true; $lv.SetBounds(10,10,575,350)
+  [void]$lv.Columns.Add("Jour",170); [void]$lv.Columns.Add("Temps",90); [void]$lv.Columns.Add("",290)
+  $tot = 0
+  for ($i = 0; $i -lt 14; $i++) {
+    $dt = (Get-Date).Date.AddDays(-$i); $k = $dt.ToString("yyyy-MM-dd"); $s = 0; if ($script:J.ContainsKey($k)) { $s = $script:J[$k].sec }
+    if ($i -lt 7) { $tot += $s }
+    $it = New-Object Windows.Forms.ListViewItem($dt.ToString("dddd d MMMM")); [void]$it.SubItems.Add($(Fmt-Min $s)); [void]$it.SubItems.Add(("■" * [math]::Min(40,[math]::Ceiling($s / 300)))); [void]$lv.Items.Add($it)
+  }
+  $t3.Controls.Add($lv)
+  $lt = New-Object Windows.Forms.Label; $lt.Text = "Total des 7 derniers jours : $(Fmt-Min $tot)    (un carré = 5 minutes)"; $lt.Font = $big; $lt.SetBounds(10,368,575,30); $t3.Controls.Add($lt)
+
+  # --- Sécurité ---
+  $t4 = New-Object Windows.Forms.TabPage; $t4.Text = "Sécurité"; $tabs.TabPages.Add($t4)
+  $lc = New-Object Windows.Forms.Label; $lc.Text = "Changer le code parent :"; $lc.Font = $big; $lc.SetBounds(16,14,400,26); $t4.Controls.Add($lc)
+  $c1 = New-Object Windows.Forms.TextBox; $c1.UseSystemPasswordChar = $true; $c1.SetBounds(20,50,170,28); $t4.Controls.Add($c1)
+  $c2 = New-Object Windows.Forms.TextBox; $c2.UseSystemPasswordChar = $true; $c2.SetBounds(200,50,170,28); $t4.Controls.Add($c2)
+  $bc = New-Object Windows.Forms.Button; $bc.Text = "Changer"; $bc.SetBounds(380,48,100,30); $t4.Controls.Add($bc)
+  $bc.Add_Click({
+    if ($c1.Text.Length -lt 4) { [Windows.Forms.MessageBox]::Show("Le code doit avoir au moins 4 caractères.") | Out-Null; return }
+    if ($c1.Text -ne $c2.Text) { [Windows.Forms.MessageBox]::Show("Les deux codes ne sont pas pareils.") | Out-Null; return }
+    @{ pin = (Get-Hash $c1.Text) } | ConvertTo-Json | Set-Content -Path $cfgPath -Encoding UTF8; $c1.Text = ""; $c2.Text = ""
+    [Windows.Forms.MessageBox]::Show("Nouveau code enregistré.") | Out-Null })
+  $lc2 = New-Object Windows.Forms.Label; $lc2.Text = "(nouveau code, puis le même pour confirmer)"; $lc2.ForeColor = [Drawing.Color]::DimGray; $lc2.SetBounds(20,82,460,22); $t4.Controls.Add($lc2)
+  $cs = New-Object Windows.Forms.CheckBox; $cs.Text = "Ouvrir le mode enfant automatiquement au démarrage de Windows"; $cs.SetBounds(16,124,560,26)
+  $cs.Checked = [bool](Get-ItemProperty -Path $runKey -Name "GardienYoussouf" -ErrorAction SilentlyContinue); $t4.Controls.Add($cs)
+  $lt2 = New-Object Windows.Forms.Label; $lt2.ForeColor = [Drawing.Color]::DimGray; $lt2.SetBounds(16,156,560,100)
+  $lt2.Text = "Conseil : pour une protection maximale, crée une session Windows « Youssouf » (compte enfant, sans droits d'administrateur) et coche cette case dans cette session. Youssouf arrivera directement dans son univers."
+  $t4.Controls.Add($lt2)
+  if (-not $standalone) {
+    $bq = New-Object Windows.Forms.Button; $bq.Text = "Quitter le mode enfant (rendre l'ordinateur)"; $bq.SetBounds(16,280,360,48); $bq.ForeColor = [Drawing.Color]::DarkRed
+    $bq.Add_Click({ $f.Tag = "quit"; $f.DialogResult = "OK"; $f.Close() }); $t4.Controls.Add($bq)
+  }
+
+  # --- Boutons du bas ---
+  $save = New-Object Windows.Forms.Button; $save.Text = "Enregistrer"; $save.SetBounds(380,462,115,40); $f.Controls.Add($save)
+  $cancel = New-Object Windows.Forms.Button; $cancel.Text = "Fermer"; $cancel.SetBounds(500,462,115,40); $cancel.DialogResult = "Cancel"; $f.Controls.Add($cancel); $f.CancelButton = $cancel
+  $save.Add_Click({
+    $script:R.actif = $cA.Checked
+    $script:R.jours = @(0..6 | ForEach-Object { [int]$nums[$_].Value })
+    $script:R.debut = $pd.Value.ToString("HH:mm"); $script:R.fin = $pf.Value.ToString("HH:mm")
+    $script:R.pauseToutes = [int]$np.Value; $script:R.pauseDuree = [int]$nd.Value
+    Save-Rules; Save-Journal
+    $cmd = "`"$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$me`" -Dest `"$Dest`""
+    if ($cs.Checked) { New-ItemProperty -Path $runKey -Name "GardienYoussouf" -Value $cmd -PropertyType String -Force | Out-Null } else { Remove-ItemProperty -Path $runKey -Name "GardienYoussouf" -ErrorAction SilentlyContinue }
+    $f.Tag = "ok"; $f.DialogResult = "OK"; $f.Close() })
+  $f.Add_Shown({ $f.Activate() })
+  [void]$f.ShowDialog()
+  if ($f.Tag -eq "quit") { Save-Journal; return "quit" }
+  return "ok"
+}
+
+if ($Parent) { if (Ask-Code) { Show-Parent $true | Out-Null }; exit }
 
 # ---------- Mise à jour automatique depuis GitHub (si internet) ----------
 try {
@@ -37,11 +222,11 @@ try {
     foreach ($p in $remote.files.PSObject.Properties) {
       $name = $p.Name; $want = $p.Value
       if ($name -like "*..*") { continue }
-      $f = Join-Path $Dest ($name -replace "/","\")
-      if ((Test-Path $f) -and ((Get-FileHash $f -Algorithm SHA1).Hash.ToLower() -eq $want)) { continue }
-      $tmp = "$f.nouveau"; New-Item -ItemType Directory -Force -Path (Split-Path $f) | Out-Null
+      $fl = Join-Path $Dest ($name -replace "/","\")
+      if ((Test-Path $fl) -and ((Get-FileHash $fl -Algorithm SHA1).Hash.ToLower() -eq $want)) { continue }
+      $tmp = "$fl.nouveau"; New-Item -ItemType Directory -Force -Path (Split-Path $fl) | Out-Null
       Invoke-WebRequest -Uri ($base + ($name -replace " ","%20") + "?v=" + $want) -OutFile $tmp -UseBasicParsing -TimeoutSec 120
-      if ((Get-FileHash $tmp -Algorithm SHA1).Hash.ToLower() -eq $want) { Move-Item $tmp $f -Force } else { Remove-Item $tmp -Force; $ok = $false }
+      if ((Get-FileHash $tmp -Algorithm SHA1).Hash.ToLower() -eq $want) { Move-Item $tmp $fl -Force } else { Remove-Item $tmp -Force; $ok = $false }
     }
     if ($ok) { $remote | ConvertTo-Json -Depth 5 | Set-Content $lv -Encoding UTF8 }
   }
@@ -88,6 +273,7 @@ public static class KioskHook {
 }
 "@
 
+
 # ---------- Lancement de l'appli en plein écran ----------
 $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 $profileDir = Join-Path $Dest "profil"
@@ -95,51 +281,137 @@ $page = "file:///" + ($Dest -replace '\\','/') + "/index.html?pc=verrou"
 function Stop-Edge { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$profileDir*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force } }
 function Start-Edge {
   Stop-Edge
-  $args2 = "--kiosk `"$page`" --edge-kiosk-type=fullscreen --user-data-dir=`"$profileDir`" --no-first-run --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --disable-features=Translate,msUndersideButton --overscroll-history-navigation=0"
-  Start-Process -FilePath $edge -ArgumentList $args2 -PassThru
+  $a2 = "--kiosk `"$page`" --edge-kiosk-type=fullscreen --user-data-dir=`"$profileDir`" --no-first-run --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --disable-features=Translate,msUndersideButton --overscroll-history-navigation=0"
+  Start-Process -FilePath $edge -ArgumentList $a2 -PassThru
 }
 function Our-Pids { @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$profileDir*" } | ForEach-Object { [uint32]$_.ProcessId }) }
 
-# Gestionnaire des tâches désactivé pendant le mode verrouillé (rétabli à la sortie)
+# Gestionnaire des tâches désactivé pendant le mode enfant (rétabli à la sortie)
 $polKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\System"
 function Set-TaskMgr([bool]$off) { if ($off) { New-Item -Path $polKey -Force | Out-Null; Set-ItemProperty -Path $polKey -Name DisableTaskMgr -Value 1 -Type DWord } else { Remove-ItemProperty -Path $polKey -Name DisableTaskMgr -ErrorAction SilentlyContinue } }
+
+# ---------- Écran de fin / pause / nuit (plein écran, au-dessus de tout) ----------
+$lock = New-Object Windows.Forms.Form
+$lock.FormBorderStyle = "None"; $lock.WindowState = "Maximized"; $lock.TopMost = $true; $lock.ShowInTaskbar = $false
+$lock.BackColor = [Drawing.Color]::FromArgb(24,32,90); $lock.StartPosition = "Manual"
+$lkTitle = New-Object Windows.Forms.Label; $lkTitle.ForeColor = [Drawing.Color]::White; $lkTitle.Font = New-Object Drawing.Font("Segoe UI",48,[Drawing.FontStyle]::Bold); $lkTitle.TextAlign = "MiddleCenter"; $lkTitle.Dock = "Top"; $lkTitle.Height = 300
+$lkText = New-Object Windows.Forms.Label; $lkText.ForeColor = [Drawing.Color]::FromArgb(255,230,150); $lkText.Font = New-Object Drawing.Font("Segoe UI",26); $lkText.TextAlign = "TopCenter"; $lkText.Dock = "Fill"; $lkText.Padding = New-Object Windows.Forms.Padding(80,10,80,10)
+$lkBtn = New-Object Windows.Forms.Button; $lkBtn.Text = "Espace parent"; $lkBtn.Dock = "Bottom"; $lkBtn.Height = 56; $lkBtn.FlatStyle = "Flat"; $lkBtn.ForeColor = [Drawing.Color]::FromArgb(160,170,220); $lkBtn.Font = New-Object Drawing.Font("Segoe UI",12); $lkBtn.FlatAppearance.BorderSize = 0
+$lkBtn.Add_Click({ [KioskHook]::UnlockAsked = $true })
+$lock.Controls.Add($lkText); $lock.Controls.Add($lkTitle); $lock.Controls.Add($lkBtn)
+$lock.Add_FormClosing({ param($s,$e) if (-not $script:quitting) { $e.Cancel = $true } })
+
+# ---------- Petit compteur de temps (en haut à droite) ----------
+$badge = New-Object Windows.Forms.Form
+$badge.FormBorderStyle = "None"; $badge.TopMost = $true; $badge.ShowInTaskbar = $false; $badge.StartPosition = "Manual"
+$badge.Size = New-Object Drawing.Size(150,44); $badge.BackColor = [Drawing.Color]::FromArgb(40,60,160); $badge.Opacity = 0.85
+$wa = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $badge.Location = New-Object Drawing.Point(($wa.Right - 168), ($wa.Bottom - 64))
+$bl = New-Object Windows.Forms.Label; $bl.Dock = "Fill"; $bl.ForeColor = [Drawing.Color]::White; $bl.Font = New-Object Drawing.Font("Segoe UI",15,[Drawing.FontStyle]::Bold); $bl.TextAlign = "MiddleCenter"; $badge.Controls.Add($bl)
+$badge.Add_FormClosing({ param($s,$e) if (-not $script:quitting) { $e.Cancel = $true } })
+
+function Show-Lock([string]$state) {
+  switch ($state) {
+    "fini"    { $lkTitle.Text = "C'est fini pour aujourd'hui !"; $lkText.Text = "Bravo Youssouf, tu as bien joué et bien appris.`nMaintenant, on range l'écran : va jouer, dessiner ou lire un livre.`n`nÀ demain !" }
+    "horaire" { $lkTitle.Text = "L'univers de Youssouf se repose"; $lkText.Text = "Ce n'est pas l'heure de l'écran.`nIl revient à $($script:R.debut)." }
+    "bloque"  { $lkTitle.Text = "Pas d'écran aujourd'hui"; $lkText.Text = "Papa ou maman a mis l'écran en pause pour aujourd'hui.`nOn fait autre chose ensemble !" }
+    "pause"   { $lkTitle.Text = "C'est la pause !"; $lkText.Text = "Lève-toi, bouge les bras, bois un verre d'eau`net regarde loin par la fenêtre pour reposer tes yeux." }
+  }
+  if (-not $lock.Visible) { $lock.Show() }
+  $lock.TopMost = $true; $lock.BringToFront(); $lock.Activate()
+}
+function Hide-Lock { if ($lock.Visible) { $lock.Hide() } }
+
+# ---------- Démarrage ----------
 Set-TaskMgr $true
 [KioskHook]::Start()
-$script:proc = Start-Edge
-$script:pids = @(); $script:tick = 0; $script:busy = $false
+$script:state = ""; $script:pids = @(); $script:tick = 0; $script:busy = $false; $script:quitting = $false
+$script:last = Get-Date; $script:cont = 0.0; $script:pauseFin = $null; $script:warn = @{}; $script:saveT = 0; $script:dayKey = Today
+
+function Wanted-State {
+  $d = Day (Today)
+  if ($d.bloque) { return "bloque" }
+  if (-not (In-Hours)) { return "horaire" }
+  if ((Remaining-Sec) -le 0) { return "fini" }
+  if ($script:pauseFin -and (Get-Date) -lt $script:pauseFin) { return "pause" }
+  "jeu"
+}
+function Quit-All {
+  $script:quitting = $true; $timer.Stop(); [KioskHook]::Stop(); Set-TaskMgr $false; Save-Journal; Stop-Edge
+  $lock.Close(); $badge.Close(); $form.Close()
+}
 
 $form = New-Object Windows.Forms.Form
 $form.ShowInTaskbar = $false; $form.WindowState = "Minimized"; $form.Opacity = 0; $form.FormBorderStyle = "None"
 $timer = New-Object Windows.Forms.Timer; $timer.Interval = 700
 $timer.Add_Tick({
-  if ($script:busy) { return }
+  if ($script:busy) { $script:last = Get-Date; return }
   $script:tick++
+  $now = Get-Date; $dt = ($now - $script:last).TotalSeconds; $script:last = $now; if ($dt -gt 5 -or $dt -lt 0) { $dt = 0 }
+
+  # ----- Espace parent demandé (Ctrl+Maj+Q ou bouton) -----
   if ([KioskHook]::UnlockAsked) {
     [KioskHook]::UnlockAsked = $false; $script:busy = $true; [KioskHook]::Paused = $true
-    $dlg = New-Object Windows.Forms.Form
-    $dlg.Text = "Code parent"; $dlg.TopMost = $true; $dlg.StartPosition = "CenterScreen"; $dlg.Size = New-Object Drawing.Size(380,190); $dlg.FormBorderStyle = "FixedDialog"; $dlg.MaximizeBox = $false; $dlg.MinimizeBox = $false
-    $lb = New-Object Windows.Forms.Label; $lb.Text = "Tape le code parent pour sortir du mode verrouillé :"; $lb.SetBounds(16,14,340,22); $dlg.Controls.Add($lb)
-    $tb = New-Object Windows.Forms.TextBox; $tb.UseSystemPasswordChar = $true; $tb.SetBounds(16,44,330,28); $tb.Font = New-Object Drawing.Font("Segoe UI",14); $dlg.Controls.Add($tb)
-    $ok = New-Object Windows.Forms.Button; $ok.Text = "Sortir"; $ok.SetBounds(160,95,90,34); $ok.DialogResult = "OK"; $dlg.Controls.Add($ok); $dlg.AcceptButton = $ok
-    $no = New-Object Windows.Forms.Button; $no.Text = "Annuler"; $no.SetBounds(256,95,90,34); $no.DialogResult = "Cancel"; $dlg.Controls.Add($no); $dlg.CancelButton = $no
-    $dlg.Add_Shown({ $dlg.Activate(); $tb.Focus() })
-    $r = $dlg.ShowDialog()
-    if ($r -eq "OK" -and (Get-Hash $tb.Text) -eq $cfg.pin) {
-      $timer.Stop(); [KioskHook]::Stop(); Set-TaskMgr $false; Stop-Edge; $form.Close(); return
+    $lock.TopMost = $false; $badge.Hide()
+    if (Ask-Code) {
+      Save-Journal
+      $res = Show-Parent $false
+      if ($res -eq "quit") { Quit-All; return }
+      $script:warn = @{}; $script:state = ""
     }
-    if ($r -eq "OK") { [Windows.Forms.MessageBox]::Show("Code incorrect.","L'univers de Youssouf") | Out-Null }
-    [KioskHook]::Paused = $false; $script:busy = $false; return
+    $lock.TopMost = $true; [KioskHook]::Paused = $false; $script:busy = $false; $script:last = Get-Date; return
   }
-  # Relance si l'appli a été fermée
-  if ($script:tick % 3 -eq 0) { $script:pids = Our-Pids; if ($script:pids.Count -eq 0) { $script:proc = Start-Edge; return } }
-  # Remet l'appli devant si autre chose prend la place
-  $fg = [KioskHook]::GetForegroundWindow(); [uint32]$fpid = 0; [KioskHook]::GetWindowThreadProcessId($fg, [ref]$fpid) | Out-Null
-  if ($script:pids.Count -gt 0 -and -not ($script:pids -contains $fpid) -and $fpid -ne $PID) {
-    $w = (Get-Process -Id $script:pids -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1)
-    if ($w) { [KioskHook]::ShowWindow($w.MainWindowHandle, 3) | Out-Null; [KioskHook]::SetForegroundWindow($w.MainWindowHandle) | Out-Null }
+
+  # ----- Nouveau jour, règles modifiées depuis l'espace parent -----
+  if ((Today) -ne $script:dayKey) { $script:dayKey = Today; $script:warn = @{}; $script:cont = 0 }
+  if ($script:tick % 14 -eq 0) {
+    $rs = (Get-Item $regPath).LastWriteTimeUtc; if ($rs -ne $script:rulesStamp) { $script:R = Load-Rules; $script:rulesStamp = $rs; $script:state = "" }
+    if (Test-Path $jrnPath) { $js = (Get-Item $jrnPath).LastWriteTimeUtc
+      if ($js -ne $script:jrnStamp) { $keep = (Day (Today)).sec; $script:J = Load-Journal; $d = Day (Today); if ($keep -gt $d.sec) { $d.sec = $keep }; $script:jrnStamp = $js; $script:state = "" } }
   }
+
+  $want = Wanted-State
+  if ($want -ne $script:state) {
+    $old = $script:state; $script:state = $want
+    if ($want -eq "jeu") {
+      Hide-Lock; $script:pids = Our-Pids; if ($script:pids.Count -eq 0) { Start-Edge | Out-Null }
+      if ($old -eq "pause") { Speak "C'est reparti ! Bon retour dans ton univers." }
+    } else {
+      Stop-Edge; $badge.Hide(); Show-Lock $want
+      switch ($want) { "fini" { Speak "C'est fini pour aujourd'hui. Bravo Youssouf, à demain !" } "pause" { Speak "C'est la pause ! Lève-toi, bouge et bois un verre d'eau." } "horaire" { Speak "Ce n'est pas l'heure de l'écran." } }
+    }
+  }
+
+  if ($script:state -eq "jeu") {
+    $d = Day (Today); $d.sec += $dt; $script:cont += $dt
+    $rem = Remaining-Sec
+    if ($script:R.actif) {
+      if ($rem -le 300 -and -not $script:warn["5"]) { $script:warn["5"] = $true; Speak "Youssouf, il te reste cinq minutes." }
+      if ($rem -le 60 -and -not $script:warn["1"]) { $script:warn["1"] = $true; Speak "Encore une minute, et on range l'écran." }
+      if ($script:R.pauseToutes -gt 0 -and $script:cont -ge $script:R.pauseToutes * 60 -and $rem -gt 120) { $script:cont = 0; $script:pauseFin = (Get-Date).AddMinutes($script:R.pauseDuree) }
+      $bl.Text = "Reste " + (Fmt-Min $rem)
+      $badge.BackColor = if ($rem -le 300) { [Drawing.Color]::FromArgb(230,90,40) } else { [Drawing.Color]::FromArgb(40,60,160) }
+      if (-not $badge.Visible) { $badge.Show() }; $badge.TopMost = $true
+    } elseif ($badge.Visible) { $badge.Hide() }
+    # Relance si l'appli a été fermée
+    if ($script:tick % 3 -eq 0) { $script:pids = Our-Pids; if ($script:pids.Count -eq 0) { Start-Edge | Out-Null; return } }
+    # Remet l'appli devant si autre chose prend la place
+    $fg = [KioskHook]::GetForegroundWindow(); [uint32]$fpid = 0; [KioskHook]::GetWindowThreadProcessId($fg, [ref]$fpid) | Out-Null
+    if ($script:pids.Count -gt 0 -and -not ($script:pids -contains $fpid) -and $fpid -ne $PID) {
+      $w = (Get-Process -Id $script:pids -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1)
+      if ($w) { [KioskHook]::ShowWindow($w.MainWindowHandle, 3) | Out-Null; [KioskHook]::SetForegroundWindow($w.MainWindowHandle) | Out-Null }
+    }
+  } else {
+    if ($script:state -eq "pause" -and $script:pauseFin) { $left = [math]::Max(0, ($script:pauseFin - (Get-Date)).TotalSeconds); $lkText.Text = "Lève-toi, bouge les bras, bois un verre d'eau`net regarde loin par la fenêtre pour reposer tes yeux.`n`nOn reprend dans {0}:{1:00}" -f [math]::Floor($left / 60), [math]::Floor($left % 60) }
+    if ($script:tick % 4 -eq 0) { Stop-Edge }
+    $fg = [KioskHook]::GetForegroundWindow(); [uint32]$fpid = 0; [KioskHook]::GetWindowThreadProcessId($fg, [ref]$fpid) | Out-Null
+    if ($fpid -ne $PID) { $lock.TopMost = $true; $lock.Activate() }
+  }
+
+  # Sauvegarde régulière du temps
+  $script:saveT += $dt; if ($script:saveT -ge 30) { $script:saveT = 0; Save-Journal }
 })
 $form.Add_Shown({ $timer.Start() })
 $form.Add_FormClosed({ [KioskHook]::Stop(); Set-TaskMgr $false })
 [Windows.Forms.Application]::Run($form)
-$mutex.ReleaseMutex()
+Save-Journal
+if ($mutex) { $mutex.ReleaseMutex() }
