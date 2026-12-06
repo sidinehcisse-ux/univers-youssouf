@@ -23,7 +23,7 @@ function vidPlay([ci,j]){
   const C=VIDEOS[ci],v=C.v[j];title(v[1]);
   const q=v[5],opts=[q[1],q[2],q[3]].sort(()=>Math.random()-.5);
   view.innerHTML=`<h1>${v[1]} ${v[0]}</h1>
-  <div class="vbox"><video id="vv" playsinline preload="metadata" poster="${vPoster(v)}" src="${vSrc(v)}"></video>
+  <div class="vbox"><video id="vv" playsinline autoplay muted preload="auto" poster="${vPoster(v)}" src="${vSrc(v)}"></video>
    <div class="vmsg" id="vmsg" hidden>📶 Il faut internet pour voir cette vidéo.</div></div>
   <div class="vbar"><button class="btn" id="vpl">▶ Regarder</button><button class="btn" id="vsnd">🔇 Son</button><button class="btn" id="vexp">🗣️ Écouter</button></div>
   <div class="fact vfact"><p>${v[4]}</p></div>
@@ -45,6 +45,9 @@ function vidPlay([ci,j]){
     if(b.dataset.o===q[1]){answered=true;b.classList.add("ok");addStar();V.pause();say("Bravo ! C’est "+q[1]+" !")}
     else{b.classList.add("no");say("Non, essaie encore !")}});
   $("#vnext").onclick=()=>{V.pause();j+1<C.v.length?go(vidPlay,[ci,j+1]):go(videos)};
-  say(v[1]+". "+v[4],()=>{if(cur&&cur.fn===vidPlay&&V.paused&&!V.ended)V.play().catch(()=>{})});
+  /* La vidéo démarre toute seule (sans le son, pour laisser parler le narrateur) */
+  const go1=()=>{if(document.body.contains(V)&&V.paused&&!V.ended)V.play().then(upd).catch(()=>{})};
+  go1();V.addEventListener("loadeddata",go1,{once:true});V.addEventListener("canplay",go1,{once:true});
+  say(v[1]+". "+v[4],go1);
 }
 /*VIDEOS-END*/

@@ -9,6 +9,11 @@
 #  Pour le parent : Ctrl + Maj + Q (ou le bouton « Espace parent » de l'écran de fin) puis le code.
 # ==================================================================================
 $ErrorActionPreference = "SilentlyContinue"
+$ProgressPreference = "SilentlyContinue"   # sans ça, les téléchargements de PowerShell 5.1 sont très lents
+$script:logPath = Join-Path $Dest "gardien-erreurs.log"
+function Write-Log([string]$m) { try { Add-Content -Path $script:logPath -Value ("{0:dd/MM HH:mm:ss}  {1}" -f (Get-Date), $m) -Encoding UTF8 } catch {} }
+trap { Write-Log ("ERREUR ligne {0} : {1}" -f $_.InvocationInfo.ScriptLineNumber, $_); continue }
+Write-Log ("Démarrage du gardien" + $(if ($Parent) { " (espace parent)" } else { "" }))
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, Microsoft.VisualBasic
 [Windows.Forms.Application]::EnableVisualStyles()
 
@@ -22,7 +27,7 @@ function Get-Hash([string]$s) { $b = [Text.Encoding]::UTF8.GetBytes("uy-" + $s);
 # ---------- Une seule fois à la fois (sauf l'espace parent seul) ----------
 if (-not $Parent) {
   $mutex = New-Object System.Threading.Mutex($false, "UniversYoussoufVerrouille")
-  if (-not $mutex.WaitOne(0)) { exit }
+  if (-not $mutex.WaitOne(0)) { Write-Log "Déjà ouvert : on ne relance pas"; exit }
 }
 
 # ---------- Code parent (choisi au premier lancement) ----------
@@ -212,6 +217,7 @@ if ($Parent) { if (Ask-Code) { Show-Parent $true | Out-Null }; exit }
 
 # ---------- Mise à jour automatique depuis GitHub (si internet) ----------
 try {
+  Write-Log "Recherche de mise à jour"
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
   $base = "https://raw.githubusercontent.com/sidinehcisse-ux/univers-youssouf/main/"
   $remote = Invoke-RestMethod -Uri ($base + "version.json?t=" + [DateTime]::Now.Ticks) -TimeoutSec 10
@@ -229,8 +235,9 @@ try {
       if ((Get-FileHash $tmp -Algorithm SHA1).Hash.ToLower() -eq $want) { Move-Item $tmp $fl -Force } else { Remove-Item $tmp -Force; $ok = $false }
     }
     if ($ok) { $remote | ConvertTo-Json -Depth 5 | Set-Content $lv -Encoding UTF8 }
+    Write-Log ("Mise à jour version " + $remote.v + " : " + $(if ($ok) { "terminée" } else { "incomplète" }))
   }
-} catch {}
+} catch { Write-Log ("Mise à jour impossible : " + $_) }
 
 # ---------- Blocage du clavier ----------
 Add-Type -ReferencedAssemblies System.Windows.Forms -TypeDefinition @"
@@ -322,6 +329,7 @@ function Show-Lock([string]$state) {
 function Hide-Lock { if ($lock.Visible) { $lock.Hide() } }
 
 # ---------- Démarrage ----------
+Write-Log "Lancement du mode enfant"
 Set-TaskMgr $true
 [KioskHook]::Start()
 $script:state = ""; $script:pids = @(); $script:tick = 0; $script:busy = $false; $script:quitting = $false
@@ -413,5 +421,6 @@ $timer.Add_Tick({
 $form.Add_Shown({ $timer.Start() })
 $form.Add_FormClosed({ [KioskHook]::Stop(); Set-TaskMgr $false })
 [Windows.Forms.Application]::Run($form)
+Write-Log "Fin du gardien"
 Save-Journal
 if ($mutex) { $mutex.ReleaseMutex() }
