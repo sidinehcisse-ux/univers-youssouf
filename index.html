@@ -3357,7 +3357,11 @@ function reglages(){
   $("#azs").onclick=async()=>{const c={key:$("#azk").value.trim(),region:$("#azr").value.trim().toLowerCase().replace(/\s+/g,""),voice:$("#azv").value};AZ.set(c);$("#azm").textContent="⏳ Test…";
     const b=c.key?await AZ.test("Bonjour Youssouf ! C’est ta nouvelle voix. Tu m’entends bien ?","fr-FR",.9,1.05):null;
     if(b){$("#azm").textContent="✅ La voix Azure marche !";say("Bonjour Youssouf ! C’est ta nouvelle voix. Tu m’entends bien ?")}else $("#azm").textContent="❌ Ça ne marche pas : vérifie la clé et la région."};
-  $("#azp").onclick=async()=>{try{const t=(await navigator.clipboard.readText()||"").trim();if(t){$("#azk").value=t;$("#azm").textContent="✅ Clé collée. Clique sur « Enregistrer et tester »."}else $("#azm").textContent="Le presse-papiers est vide : recopie la CLÉ 1 dans Azure."}catch(e){$("#azm").textContent="Collage refusé : fais un clic droit dans la case puis « Coller »."}};
+  const azFile=()=>new Promise(r=>{try{const x=new XMLHttpRequest();x.open("GET","azure-cle.txt?"+Date.now());x.onload=()=>{const t=(x.responseText||"").trim();r(/^[A-Za-z0-9]{32,100}$/.test(t)?t:"")};x.onerror=()=>r("");x.send()}catch(e){r("")}});
+  const azUse=k=>{$("#azk").value=k;if(!$("#azr").value.trim())$("#azr").value="francecentral";$("#azs").click()};
+  azFile().then(k=>{if(k&&k!==(AZ.cfg().key||""))azUse(k)});
+  $("#azp").onclick=async()=>{const f=await azFile();if(f){azUse(f);return}
+    try{const t=(await navigator.clipboard.readText()||"").trim();if(t){azUse(t)}else $("#azm").textContent="Le presse-papiers est vide : recopie la CLÉ 1 dans Azure."}catch(e){$("#azm").textContent="Collage refusé : copie la CLÉ 1 dans Azure puis double-clique « Coller la clé Azure » sur le bureau."}};
   $("#azx").onclick=()=>{AZ.set({});$("#azk").value="";$("#azm").textContent="Clé retirée : la voix de l’appareil reprend."};
   $("#mv").oninput=()=>{try{localStorage.setItem("uy_musvol",$("#mv").value)}catch(e){}};
   if($("#hs"))$("#hs").onclick=()=>{try{AndroidApp.homeSettings()}catch(e){}};
