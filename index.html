@@ -1548,7 +1548,7 @@ function recette(i){const r=RECETTES[i];title(r.n);let s=-1;const ST=[["wash","D
         prog(Math.min(1,ok/tot/.8));if(ok/tot>.8){fin=true;doneStep("C’est bien étalé partout !")}};
       c.onpointerdown=e=>{c.setPointerCapture?.(e.pointerId);paint(e)};c.onpointermove=e=>{if(e.buttons||e.pointerType!=="mouse")paint(e)}}
     else if(type==="shape"){const[em,nb]=data;let n=0;zone.innerHTML=`<div class="ktray" id="ktr">${Array.from({length:nb},(_,k)=>`<button class="kslot" data-k="${k}"></button>`).join("")}</div><p>Touche chaque place pour la remplir !</p>`;
-      zone.querySelectorAll(".kslot").forEach(b=>b.onclick=()=>{if(b.textContent)return;b.innerHTML=`<span class="em">${em}</span>`;n++;prog(n/nb);say(nomFr(n),null,"fr-FR",1.1);if(n===nb)setTimeout(()=>doneStep("Parfait ! Tu en as fait "+nomFr(nb)+"."),700)})}
+      zone.querySelectorAll(".kslot").forEach(b=>b.onclick=()=>{if(b.dataset.f)return;b.dataset.f=1;b.innerHTML=`<span class="em">${em}</span>`;n++;prog(n/nb);say(nomFr(n),null,"fr-FR",1.1);if(n===nb)setTimeout(()=>doneStep("Parfait ! Tu en as fait "+nomFr(nb)+"."),700)})}
     else if(type==="oven"){const[tp,mn]=data;let phase=0,temp=0;
       zone.innerHTML=`<svg viewBox="0 0 260 230" class="koven" id="kov"><rect x="10" y="10" width="240" height="210" rx="18" fill="#dfe6ee" stroke="#9aa7b6" stroke-width="4"/><rect x="10" y="10" width="240" height="44" rx="18" fill="#c3ccd8"/>
         <g id="kknob" style="cursor:pointer"><circle cx="210" cy="32" r="16" fill="#fff" stroke="#556" stroke-width="3"/><line id="kkl" x1="210" y1="32" x2="210" y2="18" stroke="#e8463b" stroke-width="4" stroke-linecap="round"/></g>
