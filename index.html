@@ -530,6 +530,16 @@ body.nodock #bAsk{bottom:18px}body.plmode #bAsk,body.noask #bAsk{display:none}
 .akctx{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px;align-self:flex-start}
 .askg{display:inline-flex;align-items:center;gap:6px;margin-top:6px;background:linear-gradient(180deg,#ffe27a,#ffb703);color:#4a3200;border-radius:999px;padding:8px 14px;font-weight:800;font-size:16px;box-shadow:0 4px 0 #d48a00}
 .gemlog{max-height:220px;overflow:auto;background:#f5f8ff;border-radius:14px;padding:8px 12px;font-size:15px}.gemlog div{border-bottom:1px solid #e3eaf7;padding:4px 0}
+/* GRAND ÉCRAN (PC) : l'appli prend toute la largeur */
+@media (min-width:1500px){
+main{max-width:min(96vw,2600px)}
+.homehero svg.scene{height:clamp(420px,22vw,560px)}
+.homehero h1{font-size:clamp(56px,3.6vw,88px)}.homehero p{font-size:clamp(22px,1.4vw,30px)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px}
+.tile{min-height:230px}.tile .em{font-size:104px;width:104px;height:104px}.tile b{font-size:clamp(24px,1.3vw,30px)}.tile small{font-size:clamp(16px,.9vw,19px)}
+.hcard{min-height:200px;flex:1 0 300px}.hcard b{font-size:clamp(24px,1.3vw,30px)}
+}
+
 </style>
 
 <div id="mod"><div class="panel" id="modin"></div></div>
@@ -2085,7 +2095,7 @@ function savaisTu(){
 }
 const E=(ch,x,y,s,cls="")=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" class="${cls}">${ch}</text>`;
 function homeScene(){
-  return `<svg class="scene" viewBox="0 0 1200 420" role="img" aria-label="L'univers de Youssouf">
+  return `<svg class="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="L'univers de Youssouf">
    <defs><radialGradient id="hgl" cx="78%" cy="40%" r="50%"><stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
    <linearGradient id="hhl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bd17e"/><stop offset="1" stop-color="#14905a"/></linearGradient></defs>
    <rect width="1200" height="420" fill="url(#hgl)"/>
