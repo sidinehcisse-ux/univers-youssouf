@@ -1,4 +1,4 @@
-﻿param([string]$Dest = "$env:LOCALAPPDATA\UniversYoussouf", [switch]$Parent)
+﻿param([string]$Dest = "$env:LOCALAPPDATA\UniversYoussouf", [switch]$Parent, [switch]$Fenetre)
 # ==================================================================================
 #  LE GARDIEN DE YOUSSOUF — contrôle parental de « L'univers de Youssouf » sur Windows
 #  - Mode enfant plein écran : l'enfant ne peut pas sortir (touches Windows, Alt+Tab, Alt+F4… bloquées)
@@ -13,7 +13,7 @@ $ProgressPreference = "SilentlyContinue"   # sans ça, les téléchargements de 
 $script:logPath = Join-Path $Dest "gardien-erreurs.log"
 function Write-Log([string]$m) { try { Add-Content -Path $script:logPath -Value ("{0:dd/MM HH:mm:ss}  {1}" -f (Get-Date), $m) -Encoding UTF8 } catch {} }
 trap { Write-Log ("ERREUR ligne {0} : {1}" -f $_.InvocationInfo.ScriptLineNumber, $_); continue }
-Write-Log ("Démarrage du gardien" + $(if ($Parent) { " (espace parent)" } else { "" }))
+Write-Log ("Démarrage du gardien" + $(if ($Parent) { " (espace parent)" } elseif ($Fenetre) { " (fenêtre parents)" } else { "" }))
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, Microsoft.VisualBasic
 [Windows.Forms.Application]::EnableVisualStyles()
 
@@ -25,7 +25,7 @@ $me      = $MyInvocation.MyCommand.Path
 function Get-Hash([string]$s) { $b = [Text.Encoding]::UTF8.GetBytes("uy-" + $s); ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))) -replace "-","" }
 
 # ---------- Une seule fois à la fois (sauf l'espace parent seul) ----------
-if (-not $Parent) {
+if (-not $Parent -and -not $Fenetre) {
   $mutex = New-Object System.Threading.Mutex($false, "UniversYoussoufVerrouille")
   $got = $false; try { $got = $mutex.WaitOne(0) } catch { $got = $true }
   if (-not $got) {
@@ -36,7 +36,7 @@ if (-not $Parent) {
     for ($i = 0; $i -lt 16; $i++) { Start-Sleep -Milliseconds 500; if (-not (Test-Path $flag)) { exit } }
     # Pas de réponse en 8 s : l'ancien gardien est bloqué, on le remplace
     Write-Log "Ancien gardien bloqué : on le remplace"
-    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like "*lanceur-verrouille.ps1*" -and $_.CommandLine -notlike "*-Parent*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like "*lanceur-verrouille.ps1*" -and $_.CommandLine -notlike "*-Parent*" -and $_.CommandLine -notlike "*-Fenetre*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
     Remove-Item $flag -Force -ErrorAction SilentlyContinue
     try { $got = $mutex.WaitOne(8000) } catch { $got = $true }
     if (-not $got) { Write-Log "Impossible de reprendre la main"; exit }
@@ -274,7 +274,38 @@ try {
     }
   } catch {}
 }
+
+# ---------- Une seule icône « L'univers de Youssouf » : mise à jour puis ouverture, sans code ----------
+function Fix-ParentLnk {
+  try {
+    if (-not $me) { return }
+    $ws = New-Object -ComObject WScript.Shell
+    $ps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+    $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$me`" -Dest `"$Dest`" -Fenetre"
+    $desk = [Environment]::GetFolderPath("Desktop"); $menu = Join-Path ([Environment]::GetFolderPath("StartMenu")) "Programs"
+    foreach ($d in @($desk,$menu)) {
+      foreach ($n in @("L'univers de Youssouf (parents).lnk","Espace parent - Gardien de Youssouf.lnk","L'univers de Youssouf - VERROUILLÉ.lnk")) { Remove-Item -LiteralPath (Join-Path $d $n) -Force -ErrorAction SilentlyContinue }
+      $lnk = Join-Path $d "L'univers de Youssouf.lnk"
+      if (Test-Path -LiteralPath $lnk) { $l = $ws.CreateShortcut($lnk); if ($l.Arguments -eq $arg) { continue } }
+      $l = $ws.CreateShortcut($lnk); $l.TargetPath = $ps; $l.Arguments = $arg; $l.IconLocation = (Join-Path $Dest "univers.ico"); $l.WorkingDirectory = $Dest
+      $l.Description = "L'univers de Youssouf (se met à jour tout seul)"; $l.WindowStyle = 7; $l.Save()
+    }
+    Write-Log "Icônes : une seule icône L'univers de Youssouf (fenêtre, mises à jour automatiques)"
+  } catch { Write-Log ("Icônes : " + $_) }
+}
+
 Update-App
+Fix-ParentLnk
+
+if ($Fenetre) {
+  # Version fenêtre pour les parents : à jour, sans verrouillage ni minuteur
+  $edgeF = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+  $pageF = "file:///" + ($Dest -replace '\\','/') + "/index.html"
+  $profF = Join-Path $Dest "profil"
+  if ($edgeF) { Start-Process -FilePath $edgeF -ArgumentList "--app=`"$pageF`" --user-data-dir=`"$profF`" --start-maximized --allow-file-access-from-files --autoplay-policy=no-user-gesture-required" }
+  else { [Windows.Forms.MessageBox]::Show("Microsoft Edge est introuvable sur ce PC.","L'univers de Youssouf") | Out-Null }
+  exit
+}
 
 
 # ---------- Blocage du clavier ----------

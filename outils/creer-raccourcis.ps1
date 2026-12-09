@@ -17,8 +17,7 @@ foreach ($p in @($desk,$menu)) {
 function New-Lnk($dir,$name,$target,$arg,$ico,$desc,$hidden) {
   $l = $ws.CreateShortcut((Join-Path $dir $name)); $l.TargetPath = $target; $l.Arguments = $arg; $l.IconLocation = (Join-Path $Dest $ico); $l.WorkingDirectory = $Dest; $l.Description = $desc; if ($hidden) { $l.WindowStyle = 7 }; $l.Save()
 }
+$argsWin = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Dest\lanceur-verrouille.ps1`" -Dest `"$Dest`" -Fenetre"
 foreach ($p in @($desk,$menu)) {
-  New-Lnk $p "L'univers de Youssouf.lnk" $ps $argsLock "univers-verrou.ico" "L'univers de Youssouf pour Youssouf : plein écran protégé par le Gardien (Ctrl+Maj+Q + code parent)" $true
-  New-Lnk $p "Espace parent - Gardien de Youssouf.lnk" $ps ($argsLock + " -Parent") "univers-verrou.ico" "Réglages du contrôle parental : temps par jour, horaires, pauses, historique" $true
+  New-Lnk $p "L'univers de Youssouf.lnk" $ps $argsWin "univers.ico" "L'univers de Youssouf (se met à jour tout seul)" $true
 }
-New-Lnk $desk "L'univers de Youssouf (parents).lnk" $edge $argsApp "univers.ico" "L'univers de Youssouf dans une fenêtre normale, sans limite (pour les parents)" $false
