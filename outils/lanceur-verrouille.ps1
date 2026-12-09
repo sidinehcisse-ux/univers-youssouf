@@ -290,6 +290,12 @@ function Fix-ParentLnk {
       $l = $ws.CreateShortcut($lnk); $l.TargetPath = $ps; $l.Arguments = $arg; $l.IconLocation = (Join-Path $Dest "univers.ico"); $l.WorkingDirectory = $Dest
       $l.Description = "L'univers de Youssouf (se met à jour tout seul)"; $l.WindowStyle = 7; $l.Save()
     }
+    # Bureau rangé (demande du parent) : les anciens fichiers de l'univers vont dans Documents\Univers de Youssouf - anciens fichiers (rien n'est effacé)
+    $arch = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Univers de Youssouf - anciens fichiers"
+    foreach ($n in @("Reparer univers Youssouf.cmd","reparation-univers.txt","UniversYoussouf-PC","UniversYoussouf-PC.zip","UniversYoussouf-Android","UniversYoussouf-Android.zip")) {
+      $src = Join-Path $desk $n
+      if (Test-Path -LiteralPath $src) { New-Item -ItemType Directory -Force -Path $arch | Out-Null; $dst = Join-Path $arch $n; if (Test-Path -LiteralPath $dst) { $dst = Join-Path $arch ("{0:yyyyMMdd-HHmm} " -f (Get-Date) + $n) }; Move-Item -LiteralPath $src -Destination $dst -Force }
+    }
     Write-Log "Icônes : une seule icône L'univers de Youssouf (fenêtre, mises à jour automatiques)"
   } catch { Write-Log ("Icônes : " + $_) }
 }
