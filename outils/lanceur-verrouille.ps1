@@ -297,8 +297,8 @@ function Fix-ParentLnk {
 Update-App
 Fix-ParentLnk
 
-if ($Fenetre) {
-  # Version fenêtre pour les parents : à jour, sans verrouillage ni minuteur
+if ($true) {
+  # Demande du parent (déc. 2026) : plus de plein écran verrouillé, l'appli s'ouvre à jour dans une fenêtre, sans code
   $edgeF = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
   $pageF = "file:///" + ($Dest -replace '\\','/') + "/index.html"
   $profF = Join-Path $Dest "profil"
