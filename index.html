@@ -393,6 +393,7 @@ body.noglobe #glb,body.noglobe #toglobe,body.noglobe #toglb,body.noglobe #eglobe
 .warnb{display:inline-block;background:#fff1d6;color:#8a5200;padding:6px 14px;border-radius:999px;font-weight:800;margin:4px 0}.okb{display:inline-block;background:#e3f9e5;color:#1e7a2e;padding:6px 14px;border-radius:999px;font-weight:800;margin:4px 0}
 .assiette{display:block;width:min(300px,80%);margin:10px auto}
 .objs.small{font-size:26px;line-height:1.3}.grp{display:inline-block;border:3px dashed #9ec5ff;border-radius:16px;padding:2px 8px;margin:4px}.pairs{display:inline-block;border:2px solid #ffd166;border-radius:12px;padding:0 4px;margin:3px}
+.a10box{display:grid;gap:10px;margin:14px auto;padding:14px;background:#fff7e0;border:6px solid #f2a33a;border-radius:26px;width:max-content;max-width:100%;box-shadow:0 8px 0 #d98a1e}.a10c{width:clamp(52px,12vw,92px);height:clamp(52px,12vw,92px);border-radius:18px;background:#fff;border:3px dashed #e3b86b;font-size:clamp(34px,8vw,62px);display:flex;align-items:center;justify-content:center;padding:0}.a10c.on{border:3px solid #f2a33a;background:#fff}.a10c.nw{border:3px solid #2bb673;background:#e3fbec;animation:a10pop .35s}@keyframes a10pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}.a10col{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.a10p{background:var(--soft);border-radius:14px;padding:6px 12px;font-weight:800;font-size:20px;color:#9aa5c4}.a10p.got{background:#b8f0cf;color:var(--ink)}.a10eq{text-align:center;font-size:clamp(34px,7vw,56px);font-weight:800;color:var(--ink);min-height:1.3em}
 .tensv{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;justify-content:center;margin:10px 0}.tbar{width:16px;height:120px;border-radius:4px;background:repeating-linear-gradient(#4c6ef5 0 10px,#3b5bdb 10px 12px);box-shadow:0 3px 0 #2c46b5}.tcube{width:16px;height:16px;border-radius:3px;background:#fab005;box-shadow:0 2px 0 #c98800}
 .cent{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}.cn{aspect-ratio:1;border-radius:12px;background:#f1f5ff;font-weight:800;font-size:clamp(14px,2.4vw,22px);color:var(--ink)}.cn.c10{background:#dbe7ff}.cn.on{background:#ffd84d;transform:scale(1.12)}
 .cview{display:flex;align-items:center;gap:20px;min-height:150px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}.cbig{font-size:84px;font-weight:800;color:#2a7de1}
@@ -2378,7 +2379,8 @@ const CM=[
  {e:"🔁",n:"Les suites de nombres",s:"2, 4, 6, … ?",c:"c5",m:"seq"},
  {e:"⚖️",n:"Le plus grand nombre",s:"Jusqu’à 100",c:"c2",m:"big"},
  {e:"🎲",n:"Pair ou impair ?",s:"Les nombres jumeaux",c:"c3",m:"even"},
- {e:"⏰",n:"Lire l’heure",s:"Les heures et les demi-heures",c:"c4",m:"clock"}
+ {e:"⏰",n:"Lire l’heure",s:"Les heures et les demi-heures",c:"c4",m:"clock"},
+ {e:"🤝",n:"Les amis de 10",s:"Remplis la boîte : 6 + 4 = 10",c:"c6",m:"amis"}
 ];
 function nomFr(n){const U=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"],D=["","","vingt","trente","quarante","cinquante","soixante","soixante","quatre-vingt","quatre-vingt"];
   if(n<20)return U[n];if(n<100){const d=Math.floor(n/10),u=n%10;if(d===7||d===9)return D[d]+(d===7&&u===1?"-et-":"-")+U[10+u];if(u===0)return D[d]+(d===8?"s":"");if(u===1&&d!==8)return D[d]+"-et-un";return D[d]+"-"+U[u]}
@@ -2390,7 +2392,7 @@ function calcul(){
   title("Les calculs");
   view.innerHTML=`<h1>Les calculs 🔢</h1><p class="lead">Choisis un jeu. Chaque bonne réponse gagne une étoile !</p>`+tiles(CM);
   say("Choisis un jeu de calcul !");
-  bindTiles(CM,c=>c.m==="cent"?go(cent):go(calcMode,c.m));
+  bindTiles(CM,c=>c.m==="cent"?go(cent):c.m==="amis"?go(amisDix):go(calcMode,c.m));
 }
 let clockAns="";
 function tensVis(n){const d=Math.floor(n/10),u=n%10;return `<div class="tensv">${'<span class="tbar"></span>'.repeat(d)}${'<span class="tcube"></span>'.repeat(u)}</div>`}
@@ -2404,6 +2406,57 @@ function cent(){
   view.querySelectorAll(".cn").forEach(b=>b.onclick=()=>{const n=+b.dataset.n;show(n);say(nomFr(n),null,"fr-FR",.8)});
   const run=(list)=>{let k=0;const step=()=>{if(k>=list.length||!$("#cview"))return;show(list[k]);say(nomFr(list[k]),()=>{k++;step()},"fr-FR",.85)};step()};
   $("#c10s").onclick=()=>run([10,20,30,40,50,60,70,80,90,100]);$("#c1s").onclick=()=>run(Array.from({length:20},(_,i)=>i+1));
+}
+/* ---------- Les amis de 10 (compléments à 5 et à 10, boîte à cases) ---------- */
+function amisDix(T){
+  if(T!==5&&T!==10){
+    title("Les amis de 10");
+    view.innerHTML=`<h1>🤝 Les amis de 10</h1><p class="lead">Deux nombres sont des amis quand ensemble ils remplissent la boîte. Choisis ta boîte !</p>
+     <div class="grid big"><button class="tile c2" id="a5"><span class="em">✋</span><b>Les amis de 5</b><small>Une boîte de 5 cases</small></button><button class="tile c6" id="a10"><span class="em">🔟</span><b>Les amis de 10</b><small>Une boîte de 10 cases</small></button></div>`;
+    say("Les amis de dix ! Deux nombres sont des amis quand, ensemble, ils remplissent la boîte. Choisis la boîte de cinq, ou la boîte de dix.");
+    $("#a5").onclick=()=>go(amisDix,5);$("#a10").onclick=()=>go(amisDix,10);return;
+  }
+  title(T===5?"Les amis de 5":"Les amis de 10");
+  const BEST=["🐞","🐝","🦋","🐟","🍓","🌸","🐥","🎈","⭐","🍎"],NOMS={"🐞":"coccinelles","🐝":"abeilles","🦋":"papillons","🐟":"poissons","🍓":"fraises","🌸":"fleurs","🐥":"poussins","🎈":"ballons","⭐":"étoiles","🍎":"pommes"};
+  const got=new Set();const me=()=>cur&&cur.fn===amisDix;
+  const col=()=>`<div class="a10col">${Array.from({length:T-1},(_,i)=>`<span class="a10p${got.has(i+1)?" got":""}">${i+1} + ${T-i-1}</span>`).join("")}</div>`;
+  const round=()=>{
+    const left=Array.from({length:T-1},(_,i)=>i+1).filter(a=>!got.has(a));
+    if(!left.length)return fin();
+    const a=left[rnd(0,left.length-1)],b=T-a,o=BEST[rnd(0,BEST.length-1)],nom=NOMS[o];
+    let n=a,phase=1;
+    const cells=Array.from({length:T},(_,i)=>`<button class="a10c${i<a?" on":""}" data-i="${i}">${i<a?o:""}</button>`).join("");
+    view.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><small style="font-size:18px;color:#5a6690">🤝 Les amis de ${T} · trouvés : ${got.size} sur ${T-1}</small><button class="btn alt" id="rq">🔊</button></div>
+      <p class="q" id="aq" style="text-align:center;font-size:24px;font-weight:700">Il y a ${a} ${nom}. Touche les cases vides pour remplir la boîte !</p>
+      <div class="a10box" style="grid-template-columns:repeat(5,auto)">${cells}</div>
+      <div class="a10eq" id="aeq"></div><div class="opts" id="aop" hidden></div><div class="fb" id="fb"></div>${col()}</div>`;
+    const ask=()=>phase===1?say(`Il y a ${nomFr(a)} ${nom}. Combien en faut-il pour remplir la boîte de ${nomFr(T)} ? Touche les cases vides !`):say(`Combien en as-tu ajouté ? Compte les cases vertes.`);
+    ask();$("#rq").onclick=ask;
+    view.querySelectorAll(".a10c").forEach(c=>c.onclick=()=>{
+      if(phase!==1||c.classList.contains("on")||c.classList.contains("nw"))return;
+      c.classList.add("nw");c.textContent=o;n++;
+      if(n<T){say(nomFr(n),null,"fr-FR",.9);return}
+      phase=2;$("#aq").textContent=`La boîte est pleine ! Combien en as-tu ajouté ?`;
+      const opts=[...new Set([b,Math.max(1,b-1)===b?b+1:b-1,b+1>T?b-2:b+1].filter(v=>v>=0&&v<=T))];while(opts.length<3){const v=rnd(0,T);if(!opts.includes(v))opts.push(v)}opts.sort(()=>Math.random()-.5);
+      const box=$("#aop");box.hidden=false;box.innerHTML=opts.map(v=>`<button class="opt" data-v="${v}"><span style="font-size:54px">${v}</span></button>`).join("");
+      say(`${nomFr(T)} ! La boîte est pleine ! Combien en as-tu ajouté ? Compte les cases vertes.`);
+      box.querySelectorAll(".opt").forEach(btn=>btn.onclick=()=>{
+        if(+btn.dataset.v===b){btn.classList.add("ok");box.querySelectorAll(".opt").forEach(x=>x.onclick=null);got.add(a);addStar();
+          $("#aeq").textContent=`${a} + ${b} = ${T}`;$("#fb").textContent=["Bravo !","Super !","Génial !","Champion !"][rnd(0,3)]+" 🎉";
+          say(`Bravo ! ${nomFr(a)} plus ${nomFr(b)}, ça fait ${nomFr(T)}. ${nomFr(a)} et ${nomFr(b)} sont des amis de ${nomFr(T)} !`,()=>{if(me())timers.push(setTimeout(()=>{if(me())round()},500))})}
+        else{btn.classList.add("no");$("#fb").textContent="Compte les "+nom+" en vert !";say(`Pas tout à fait. Compte les ${nom} dans les cases vertes, avec ton doigt.`)}});
+    });
+  };
+  const fin=()=>{
+    addStar(3);
+    view.innerHTML=`<div class="panel" style="text-align:center"><div style="font-size:90px">🏆</div><h1 style="color:var(--ink)">Tu as trouvé tous les amis de ${T} !</h1>${col()}
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="arj">🔁 Rejouer</button>${T===5?`<button class="btn alt" id="a10b">🔟 Les amis de 10</button>`:`<button class="btn alt" id="a5b">✋ Les amis de 5</button>`}</div></div>`;
+    const L=Array.from({length:T-1},(_,i)=>`${nomFr(i+1)} et ${nomFr(T-i-1)}`).join(", ");
+    say(`Champion ! Tu as trouvé tous les amis de ${nomFr(T)} : ${L}. Tu gagnes trois étoiles !`);
+    $("#arj").onclick=()=>{got.clear();round()};
+    if($("#a10b"))$("#a10b").onclick=()=>go(amisDix,10);if($("#a5b"))$("#a5b").onclick=()=>go(amisDix,5);
+  };
+  round();
 }
 function calcMode(m){
   const meta=CM.find(c=>c.m===m);title(meta.n);let streak=0;
