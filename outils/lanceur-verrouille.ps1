@@ -27,7 +27,20 @@ function Get-Hash([string]$s) { $b = [Text.Encoding]::UTF8.GetBytes("uy-" + $s);
 # ---------- Une seule fois à la fois (sauf l'espace parent seul) ----------
 if (-not $Parent) {
   $mutex = New-Object System.Threading.Mutex($false, "UniversYoussoufVerrouille")
-  if (-not $mutex.WaitOne(0)) { Write-Log "Déjà ouvert : on ne relance pas"; exit }
+  $got = $false; try { $got = $mutex.WaitOne(0) } catch { $got = $true }
+  if (-not $got) {
+    # Le gardien tourne déjà (souvent lancé au démarrage de Windows) : on lui demande de remettre l'appli devant
+    $flag = Join-Path $Dest "relance.flag"
+    try { Set-Content -Path $flag -Value (Get-Date).Ticks -Encoding ASCII } catch {}
+    Write-Log "Déjà ouvert : demande de réaffichage envoyée"
+    for ($i = 0; $i -lt 16; $i++) { Start-Sleep -Milliseconds 500; if (-not (Test-Path $flag)) { exit } }
+    # Pas de réponse en 8 s : l'ancien gardien est bloqué, on le remplace
+    Write-Log "Ancien gardien bloqué : on le remplace"
+    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like "*lanceur-verrouille.ps1*" -and $_.CommandLine -notlike "*-Parent*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    Remove-Item $flag -Force -ErrorAction SilentlyContinue
+    try { $got = $mutex.WaitOne(8000) } catch { $got = $true }
+    if (-not $got) { Write-Log "Impossible de reprendre la main"; exit }
+  }
 }
 
 # ---------- Code parent (choisi au premier lancement) ----------
@@ -225,17 +238,29 @@ try {
   $localV = 0; $lv = Join-Path $Dest "version.json"
   if (Test-Path $lv) { $localV = (Get-Content $lv -Raw | ConvertFrom-Json).v }
   if ($remote.v -gt $localV) {
-    $ok = $true
+    # 1) on télécharge tout à côté (.nouveau) ; 2) on remplace seulement si TOUT est arrivé.
+    #    Ainsi l'appli n'est jamais à moitié mise à jour (c'est ce qui l'empêchait parfois de s'ouvrir).
+    $ok = $true; $todo = @()
     foreach ($p in $remote.files.PSObject.Properties) {
       $name = $p.Name; $want = $p.Value
       if ($name -like "*..*") { continue }
       $fl = Join-Path $Dest ($name -replace "/","\")
       if ((Test-Path $fl) -and ((Get-FileHash $fl -Algorithm SHA1).Hash.ToLower() -eq $want)) { continue }
       $tmp = "$fl.nouveau"; New-Item -ItemType Directory -Force -Path (Split-Path $fl) | Out-Null
-      Invoke-WebRequest -Uri ($base + ($name -replace " ","%20") + "?v=" + $want) -OutFile $tmp -UseBasicParsing -TimeoutSec 120
-      if ((Get-FileHash $tmp -Algorithm SHA1).Hash.ToLower() -eq $want) { Move-Item $tmp $fl -Force } else { Remove-Item $tmp -Force; $ok = $false }
+      if ((Test-Path $tmp) -and ((Get-FileHash $tmp -Algorithm SHA1).Hash.ToLower() -eq $want)) { $todo += ,@($tmp,$fl); continue }
+      $got = $false
+      for ($try = 0; $try -lt 2 -and -not $got; $try++) {
+        try {
+          Invoke-WebRequest -Uri ($base + ($name -replace " ","%20") + "?v=" + $want) -OutFile $tmp -UseBasicParsing -TimeoutSec 300
+          if ((Get-FileHash $tmp -Algorithm SHA1).Hash.ToLower() -eq $want) { $got = $true } else { Remove-Item $tmp -Force -ErrorAction SilentlyContinue }
+        } catch { Write-Log ("Téléchargement raté : " + $name) }
+      }
+      if ($got) { $todo += ,@($tmp,$fl) } else { $ok = $false }
     }
-    if ($ok) { $remote | ConvertTo-Json -Depth 5 | Set-Content $lv -Encoding UTF8 }
+    if ($ok) {
+      foreach ($t in $todo) { Move-Item $t[0] $t[1] -Force }
+      $remote | ConvertTo-Json -Depth 5 | Set-Content $lv -Encoding UTF8
+    }
     Write-Log ("Mise à jour version " + $remote.v + " : " + $(if ($ok) { "terminée" } else { "incomplète" }))
   }
 } catch { Write-Log ("Mise à jour impossible : " + $_) }
@@ -295,7 +320,10 @@ public static class KioskHook {
 
 
 # ---------- Lancement de l'appli en plein écran ----------
-$edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+$edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $edge) { try { $edge = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe" -ErrorAction Stop)."(default)" } catch {} }
+if (-not $edge) { Write-Log "Microsoft Edge introuvable"; [Windows.Forms.MessageBox]::Show("Microsoft Edge est introuvable sur ce PC.`nL'univers de Youssouf a besoin d'Edge pour s'ouvrir.","L'univers de Youssouf") | Out-Null; Set-TaskMgr $false; exit }
+if (-not (Test-Path (Join-Path $Dest "index.html"))) { Write-Log "index.html manquant"; [Windows.Forms.MessageBox]::Show("Les fichiers de l'appli sont manquants dans $Dest.`nBranche le PC à internet puis relance.","L'univers de Youssouf") | Out-Null; exit }
 $profileDir = Join-Path $Dest "profil"
 $page = "file:///" + ($Dest -replace '\\','/') + "/index.html?pc=verrou"
 function Stop-Edge { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$profileDir*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force } }
@@ -380,6 +408,14 @@ $timer.Add_Tick({
       $script:warn = @{}; $script:state = ""
     }
     $lock.TopMost = $true; [KioskHook]::Paused = $false; $script:busy = $false; $script:last = Get-Date; return
+  }
+
+  # ----- Quelqu'un a recliqué sur l'icône : on remet l'appli (ou l'écran de repos) devant -----
+  $rf = Join-Path $Dest "relance.flag"
+  if (Test-Path $rf) {
+    Remove-Item $rf -Force -ErrorAction SilentlyContinue; Write-Log "Réaffichage demandé"
+    if ($script:state -eq "jeu") { Start-Edge | Out-Null; $script:pids = Our-Pids } else { $script:state = "" }
+    return
   }
 
   # ----- Nouveau jour, règles modifiées depuis l'espace parent -----

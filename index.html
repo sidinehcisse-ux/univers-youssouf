@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1b4f9c">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 @font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(fonts/baloo-2-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -433,6 +433,105 @@ body.noglobe #glb,body.noglobe #toglobe,body.noglobe #toglb,body.noglobe #eglobe
 body.locked #bLock{opacity:.35}
 @media(max-width:600px){.hb{width:44px;height:44px;font-size:22px}#stars{font-size:17px;padding:4px 10px}.tile .em{font-size:52px}.big .tile .em{font-size:62px}}
 </style>
+<style>
+/* ================= DESIGN 2027 — logo, mouvements, finitions ================= */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.2,.8,.2,1)}
+/* logo dans la barre du haut */
+.hlogo{width:46px;height:46px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));animation:lgspin 18s linear infinite}
+@keyframes lgspin{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2px)}}
+@media(max-width:600px){.hlogo{width:36px;height:36px}}
+#ttl{background:linear-gradient(90deg,#fff 0%,#fff 40%,#ffe27a 50%,#fff 60%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ttlshine 7s ease-in-out infinite}
+@keyframes ttlshine{0%,70%{background-position:100% 0}100%{background-position:-50% 0}}
+/* écran de démarrage */
+#splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(900px 600px at 50% 40%,#5a2fd6 0,#2b3fd1 45%,#0f2a66 100%);transition:opacity .6s,visibility .6s}
+#splash.off{opacity:0;visibility:hidden}
+#splash .sp-in{text-align:center;color:#fff}
+#splash img{width:min(220px,46vw);animation:splogo 1.4s var(--spring) both,bob 3s 1.4s ease-in-out infinite;filter:drop-shadow(0 20px 40px rgba(0,0,0,.4))}
+#splash h2{font-size:clamp(28px,5vw,46px);margin:14px 0 0;animation:sptxt .8s .5s var(--ease) both;color:#fff}
+#splash p{margin:4px 0 0;font-weight:700;opacity:.85;animation:sptxt .8s .8s var(--ease) both}
+#splash .sp-bar{width:180px;height:8px;border-radius:9px;background:rgba(255,255,255,.2);margin:18px auto 0;overflow:hidden}
+#splash .sp-bar i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,#ffe27a,#ff8a3d);animation:spbar 1.1s ease-in-out infinite}
+@keyframes splogo{from{transform:scale(.2) rotate(-200deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes sptxt{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+@keyframes spbar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+/* entrées en cascade des tuiles et cartes */
+.grid>.tile,.hune>.hcard,.facts>.fact,.opts>.opt,.hchips>.hchip{animation:tin .55s var(--spring) both}
+.grid>:nth-child(1),.hune>:nth-child(1),.facts>:nth-child(1),.opts>:nth-child(1){animation-delay:.03s}
+.grid>:nth-child(2),.hune>:nth-child(2),.facts>:nth-child(2),.opts>:nth-child(2){animation-delay:.07s}
+.grid>:nth-child(3),.hune>:nth-child(3),.facts>:nth-child(3),.opts>:nth-child(3){animation-delay:.11s}
+.grid>:nth-child(4),.hune>:nth-child(4),.facts>:nth-child(4),.opts>:nth-child(4){animation-delay:.15s}
+.grid>:nth-child(5),.hune>:nth-child(5),.facts>:nth-child(5){animation-delay:.19s}
+.grid>:nth-child(6),.hune>:nth-child(6),.facts>:nth-child(6){animation-delay:.23s}
+.grid>:nth-child(7),.facts>:nth-child(7){animation-delay:.27s}.grid>:nth-child(8),.facts>:nth-child(8){animation-delay:.31s}
+.grid>:nth-child(n+9){animation-delay:.34s}
+@keyframes tin{from{opacity:0;transform:translateY(22px) scale(.92)}to{opacity:1;transform:none}}
+/* reflet brillant qui passe sur les tuiles */
+.tile::after,.hcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;background-position:150% 0;transition:background-position .9s var(--ease)}
+.tile:hover::after,.hcard:hover::after{background-position:-60% 0}
+.hcard{position:relative;overflow:hidden}
+/* rebond au toucher + vague */
+.tile,.btn,.opt,.hcard,.hchip,.hb,#dock button{transition:transform .35s var(--spring),box-shadow .25s}
+.rip{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .6s ease-out forwards;z-index:3}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+/* étoiles : petit saut quand on gagne */
+#stars.bump{animation:sbump .6s var(--spring)}
+@keyframes sbump{30%{transform:scale(1.35) rotate(-8deg)}60%{transform:scale(.95)}}
+/* bannières : dégradé vivant */
+.hero{background-size:180% 180%;animation:hgrad 12s ease-in-out infinite}
+@keyframes hgrad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero .hicon{animation:hfloat 4.5s ease-in-out infinite}
+@keyframes hfloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+/* scène d'accueil */
+.homehero .hav .pso{animation:wave 3.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes wave{0%,100%{transform:rotate(0)}10%{transform:rotate(-6deg)}20%{transform:rotate(5deg)}30%{transform:rotate(-3deg)}40%{transform:rotate(0)}}
+.cloudv{animation:cloud 38s linear infinite}.cloudv.c2{animation-duration:55s;animation-delay:-20s}.cloudv.c3{animation-duration:70s;animation-delay:-45s}
+@keyframes cloud{from{transform:translateX(-260px)}to{transform:translateX(1460px)}}
+.shoot{animation:shoot 7s ease-in infinite;opacity:0}.shoot.s2{animation-delay:3.5s}
+@keyframes shoot{0%,80%{opacity:0;transform:translate(0,0)}82%{opacity:1}100%{opacity:0;transform:translate(-380px,160px)}}
+.balloon{animation:balloon 16s ease-in-out infinite}
+@keyframes balloon{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-26px)}}
+/* personnages : clignent des yeux */
+.pso .eye{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+/* barre du bas */
+#dock button:active{transform:scale(.88)}
+/* ===== Le Hibou Savant (Gemini) ===== */
+#bAsk{position:fixed;right:18px;bottom:96px;z-index:45;width:74px;height:74px;border-radius:50%;background:linear-gradient(160deg,#ffe27a,#ff9f1c);box-shadow:0 10px 26px rgba(255,140,0,.45),0 0 0 6px rgba(255,255,255,.25);display:grid;place-items:center;padding:6px;animation:askbob 3.4s ease-in-out infinite}
+#bAsk svg{width:100%;height:100%}
+#bAsk:active{transform:scale(.9)}
+@keyframes askbob{50%{transform:translateY(-8px) rotate(-4deg)}}
+body.nodock #bAsk{bottom:18px}body.plmode #bAsk,body.noask #bAsk{display:none}
+#ask{position:fixed;inset:0;z-index:80;background:radial-gradient(900px 600px at 50% 0,#4b3cc4,#132b72 70%);display:none;flex-direction:column;align-items:center;padding:16px;overflow:auto}
+#ask.on{display:flex;animation:askin .45s var(--spring)}
+@keyframes askin{from{opacity:0;transform:scale(.94)}}
+#ask .akx{position:absolute;top:14px;right:14px}
+#ask .akw{width:100%;max-width:860px;display:flex;flex-direction:column;gap:12px;flex:1}
+#ask .akhead{display:flex;align-items:center;gap:14px;color:#fff}
+#ask .akowl{width:clamp(90px,16vw,130px);flex:none;filter:drop-shadow(0 12px 18px rgba(0,0,0,.35))}
+#ask .akowl.think .owl-eyes{animation:think 1s ease-in-out infinite}
+#ask .akowl.talk .owl-beak{animation:beak .28s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+@keyframes think{50%{transform:translateX(3px)}}@keyframes beak{to{transform:scaleY(.6)}}
+#ask .akowl .owl-wing{transform-box:fill-box;transform-origin:80% 20%;animation:wing 2.6s ease-in-out infinite}
+@keyframes wing{50%{transform:rotate(-10deg)}}
+#ask h1{margin:0;font-size:clamp(26px,4vw,40px)}#ask .akhead p{margin:2px 0 0;font-weight:700;opacity:.9}
+#akmsgs{display:flex;flex-direction:column;gap:10px;flex:1;min-height:120px}
+.akm{max-width:88%;padding:12px 18px;border-radius:24px;font-size:clamp(19px,2.4vw,23px);font-weight:600;line-height:1.35;animation:tin .4s var(--spring) both;white-space:pre-wrap}
+.akm.me{align-self:flex-end;background:#ffe27a;color:#4a3200;border-bottom-right-radius:6px}
+.akm.bot{align-self:flex-start;background:#fff;color:var(--ink);border-bottom-left-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.akm.bot button{margin-top:8px}
+.akm .dots3 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#8e5cf7;margin:0 3px;animation:d3 1s infinite}.akm .dots3 i:nth-child(2){animation-delay:.15s}.akm .dots3 i:nth-child(3){animation-delay:.3s}
+@keyframes d3{50%{transform:translateY(-8px);opacity:.5}}
+#akchips{display:flex;flex-wrap:wrap;gap:8px}
+#akchips button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 16px;font-weight:700;font-size:17px}
+.akbar{display:flex;gap:10px;align-items:center;background:#fff;border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3);position:sticky;bottom:0}
+.akbar input{flex:1;border:0;outline:0;font:700 21px "Baloo 2",sans-serif;color:var(--ink);background:transparent;min-width:0}
+.akbar .mic.on{animation:pulse 1s infinite}
+.akbar .send{width:56px;height:56px;border-radius:50%;background:linear-gradient(180deg,#8e5cf7,#5a2fd6);color:#fff;font-size:26px;flex:none}
+.akctx{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px;align-self:flex-start}
+.askg{display:inline-flex;align-items:center;gap:6px;margin-top:6px;background:linear-gradient(180deg,#ffe27a,#ffb703);color:#4a3200;border-radius:999px;padding:8px 14px;font-weight:800;font-size:16px;box-shadow:0 4px 0 #d48a00}
+.gemlog{max-height:220px;overflow:auto;background:#f5f8ff;border-radius:14px;padding:8px 12px;font-size:15px}.gemlog div{border-bottom:1px solid #e3eaf7;padding:4px 0}
+</style>
+
 <div id="mod"><div class="panel" id="modin"></div></div>
 <script src="data.js"></script>
 <script src="monde.js"></script>
@@ -1509,17 +1608,47 @@ const PERSOS={
  youssouf:{n:"Youssouf",court:"Youssouf",rate:1.0,pitch:1.3}
 };
 function persoSVG(k){
-  const skin={christel:"#f1c7a3",sara:"#8d5a3b",kassim:"#c68a5c",youssouf:"#a96d45",ousmane:"#6e4428"}[k];
-  const shirt={christel:"#8e5cf7",sara:"#ff6fa8",kassim:"#2a9df4",youssouf:"#ffb020",ousmane:"#2bb673"}[k];
-  const hair={christel:"#7a4a22",sara:"#2b1a12",kassim:"#2b1a12",youssouf:"#1d120c",ousmane:"#140c08"}[k];
+  const skin={christel:"#f1c7a3",sara:"#8d5a3b",kassim:"#c68a5c",youssouf:"#a96d45",ousmane:"#6e4428"}[k]||"#c68a5c";
+  const shirt={christel:"#8e5cf7",sara:"#ff6fa8",kassim:"#2a9df4",youssouf:"#ffb020",ousmane:"#2bb673"}[k]||"#2a9df4";
+  const hair={christel:"#7a4a22",sara:"#2b1a12",kassim:"#2b1a12",youssouf:"#1d120c",ousmane:"#140c08"}[k]||"#2b1a12";
+  const sh=(c,a)=>{const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=a<0?0:255,t=Math.abs(a);r=Math.round((f-r)*t+r);g=Math.round((f-g)*t+g);b=Math.round((f-b)*t+b);return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)};
+  const id="pk"+k;
+  const hairHi=`fill="none" stroke="${sh(hair,.28)}" stroke-width="3" stroke-linecap="round" opacity=".7"`;
   const hairSvg={
-   christel:`<path d="M22,52 Q20,14 60,12 Q100,14 98,52 L98,92 Q90,70 88,46 Q60,40 32,46 Q30,70 22,92Z" fill="${hair}"/>`,
-   sara:`<path d="M26,50 Q26,16 60,16 Q94,16 94,50 Q84,30 60,30 Q36,30 26,50Z" fill="${hair}"/><circle cx="22" cy="60" r="11" fill="${hair}"/><circle cx="98" cy="60" r="11" fill="${hair}"/><circle cx="22" cy="60" r="4" fill="#ff6fa8"/><circle cx="98" cy="60" r="4" fill="#ff6fa8"/>`,
-   kassim:`<path d="M24,46 Q26,18 60,16 Q94,18 96,46 Q80,32 60,32 Q40,32 24,46Z" fill="${hair}"/><path d="M20,40 Q60,4 100,40 L108,44 Q60,22 26,44Z" fill="#e8463b"/>`,
-   youssouf:`<path d="M26,48 Q28,18 60,17 Q92,18 94,48 Q80,34 60,34 Q40,34 26,48Z" fill="${hair}"/>`,
-   ousmane:`<path d="M22,52 Q20,12 60,11 Q100,12 98,52 Q88,30 60,30 Q32,30 22,52Z" fill="${hair}"/>${[30,42,54,66,78,90].map((x,i)=>`<circle cx="${x}" cy="${i%2?20:24}" r="9" fill="${hair}"/>`).join("")}`}[k];
-  const extra=k==="ousmane"?`<path d="M30,118 Q60,140 90,118" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>`:k==="christel"?`<circle cx="46" cy="62" r="11" fill="none" stroke="#333" stroke-width="3"/><circle cx="74" cy="62" r="11" fill="none" stroke="#333" stroke-width="3"/><line x1="57" y1="62" x2="63" y2="62" stroke="#333" stroke-width="3"/>`:"";
-  return `<svg viewBox="0 0 120 170" class="pso"><path d="M18,170 Q20,112 60,108 Q100,112 102,170Z" fill="${shirt}"/>${k==="christel"?`<path d="M44,112 L60,132 L76,112" fill="#fff"/>`:""}<rect x="51" y="96" width="18" height="16" fill="${skin}"/><circle cx="60" cy="60" r="38" fill="${skin}"/>${hairSvg}<circle cx="46" cy="62" r="5" fill="#2b1a12"/><circle cx="74" cy="62" r="5" fill="#2b1a12"/><circle cx="47.5" cy="60.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="60.5" r="1.6" fill="#fff"/>${extra}<path d="M46,80 Q60,92 74,80" fill="none" stroke="#7a2e1e" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="76" r="6" fill="#ff8a8a" opacity=".45"/><circle cx="82" cy="76" r="6" fill="#ff8a8a" opacity=".45"/></svg>`;
+   christel:`<path d="M20,56 Q16,12 60,10 Q104,12 100,56 L100,98 Q92,74 89,48 Q60,38 31,48 Q28,74 20,98Z" fill="${hair}"/><path d="M34,26 Q52,16 74,20" ${hairHi}/><path d="M31,48 Q46,30 66,34 Q58,44 31,48Z" fill="${hair}"/>`,
+   sara:`<path d="M24,52 Q24,14 60,14 Q96,14 96,52 Q86,30 60,30 Q34,30 24,52Z" fill="${hair}"/><path d="M38,22 Q56,15 76,20" ${hairHi}/><circle cx="20" cy="58" r="13" fill="${hair}"/><circle cx="100" cy="58" r="13" fill="${hair}"/><circle cx="16" cy="54" r="4" fill="${sh(hair,.25)}"/><circle cx="96" cy="54" r="4" fill="${sh(hair,.25)}"/><circle cx="28" cy="48" r="5" fill="#ff6fa8" stroke="#fff" stroke-width="1.5"/><circle cx="92" cy="48" r="5" fill="#ff6fa8" stroke="#fff" stroke-width="1.5"/>`,
+   kassim:`<path d="M24,48 Q26,18 60,16 Q94,18 96,48 Q80,32 60,32 Q40,32 24,48Z" fill="${hair}"/><path d="M18,42 Q60,0 102,42 L110,46 Q60,22 24,46Z" fill="#e8463b"/><path d="M30,34 Q60,10 92,32" fill="none" stroke="#ff8a7a" stroke-width="3" stroke-linecap="round"/><path d="M102,42 L114,47 Q110,51 100,47Z" fill="#c2322a"/>`,
+   youssouf:`<path d="M24,50 Q24,16 60,15 Q96,16 96,50 Q92,38 82,34 Q72,30 60,31 Q46,31 38,35 Q28,40 24,50Z" fill="${hair}"/>${[34,44,54,64,74,84].map((x,i)=>`<circle cx="${x}" cy="${i%2?20:23}" r="6.5" fill="${hair}"/>`).join("")}<path d="M40,24 Q56,17 74,21" ${hairHi}/>`,
+   ousmane:`<path d="M22,52 Q20,12 60,11 Q100,12 98,52 Q88,30 60,30 Q32,30 22,52Z" fill="${hair}"/>${[30,42,54,66,78,90].map((x,i)=>`<circle cx="${x}" cy="${i%2?19:23}" r="9" fill="${hair}"/>`).join("")}<path d="M40,22 Q58,14 78,20" ${hairHi}/>`}[k]||"";
+  const motif={
+   youssouf:`<path d="M60,128 l4,8.5 9.3,1 -7,6.3 2,9.2 -8.3,-4.8 -8.3,4.8 2,-9.2 -7,-6.3 9.3,-1Z" fill="#fff" opacity=".92"/>`,
+   sara:`<path d="M60,150 C44,140 46,126 55,128 Q60,130 60,135 Q60,130 65,128 C74,126 76,140 60,150Z" fill="#fff" opacity=".9"/>`,
+   kassim:`<path d="M22,140 H98" stroke="#fff" stroke-width="7" opacity=".75"/><path d="M20,152 H100" stroke="#ffd84d" stroke-width="5" opacity=".9"/>`,
+   ousmane:`<path d="M30,120 Q60,142 90,120" fill="none" stroke="#fff" stroke-width="5" opacity=".75"/><circle cx="60" cy="146" r="7" fill="#ffd84d"/>`,
+   christel:`<path d="M44,112 L60,134 L76,112" fill="#fff"/><path d="M60,134 V170" stroke="${sh(shirt,-.25)}" stroke-width="3"/><circle cx="60" cy="146" r="2.6" fill="#fff"/><circle cx="60" cy="158" r="2.6" fill="#fff"/>`}[k]||"";
+  const glasses=k==="christel"?`<g fill="none" stroke="#3a2a4a" stroke-width="2.8"><circle cx="46" cy="64" r="11.5"/><circle cx="74" cy="64" r="11.5"/><path d="M57.5,63 Q60,60.5 62.5,63"/></g><path d="M38,58 Q42,55 46,56" stroke="#fff" stroke-width="2" opacity=".6" fill="none"/>`:"";
+  const brow=sh(hair,0);
+  const dl=({christel:0,sara:1.3,kassim:2.1,youssouf:.6,ousmane:3}[k]||0);
+  return `<svg viewBox="0 0 120 170" class="pso pso-${k}" aria-hidden="true"><defs>
+   <radialGradient id="${id}s" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${sh(skin,.18)}"/><stop offset=".7" stop-color="${skin}"/><stop offset="1" stop-color="${sh(skin,-.18)}"/></radialGradient>
+   <linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sh(shirt,.18)}"/><stop offset="1" stop-color="${sh(shirt,-.16)}"/></linearGradient></defs>
+   <path d="M14,170 Q16,114 60,108 Q104,114 106,170Z" fill="url(#${id}t)"/>
+   <path d="M30,118 Q22,140 24,170" stroke="${sh(shirt,-.22)}" stroke-width="2.5" fill="none" opacity=".5"/><path d="M90,118 Q98,140 96,170" stroke="${sh(shirt,-.22)}" stroke-width="2.5" fill="none" opacity=".5"/>
+   ${motif}
+   <path d="M50,94 h20 v16 q-10,8 -20,0Z" fill="${sh(skin,-.2)}"/>
+   <path d="M44,110 Q60,122 76,110" fill="none" stroke="${sh(shirt,-.3)}" stroke-width="3" stroke-linecap="round"/>
+   <circle cx="22" cy="66" r="8" fill="${sh(skin,-.06)}"/><circle cx="98" cy="66" r="8" fill="${sh(skin,-.06)}"/><path d="M20,63 q3,3 0,7" stroke="${sh(skin,-.28)}" stroke-width="2" fill="none"/><path d="M100,63 q-3,3 0,7" stroke="${sh(skin,-.28)}" stroke-width="2" fill="none"/>
+   <circle cx="60" cy="60" r="38" fill="url(#${id}s)"/>
+   ${hairSvg}
+   <path d="M37,51 Q45,46 53,50" stroke="${brow}" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M67,50 Q75,46 83,51" stroke="${brow}" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+   <g class="eye" style="animation-delay:${dl}s"><ellipse cx="46" cy="64" rx="6.4" ry="7.2" fill="#fff"/><circle cx="46.6" cy="65" r="4.6" fill="#3b2314"/><circle cx="46.6" cy="65" r="2.4" fill="#120a06"/><circle cx="48.3" cy="62.8" r="1.7" fill="#fff"/></g>
+   <g class="eye" style="animation-delay:${dl}s"><ellipse cx="74" cy="64" rx="6.4" ry="7.2" fill="#fff"/><circle cx="74.6" cy="65" r="4.6" fill="#3b2314"/><circle cx="74.6" cy="65" r="2.4" fill="#120a06"/><circle cx="76.3" cy="62.8" r="1.7" fill="#fff"/></g>
+   ${glasses}
+   <path d="M57,74 Q60,77 63,74" stroke="${sh(skin,-.32)}" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+   <path d="M47,81 Q60,95 73,81 Q60,86 47,81Z" fill="#7a2420"/><path d="M50,82.4 Q60,85.6 70,82.4 L69,84.5 Q60,87 51,84.5Z" fill="#fff"/><path d="M54,89 Q60,92.5 66,89 Q60,87 54,89Z" fill="#ff7b7b"/>
+   <ellipse cx="35" cy="78" rx="7" ry="4.6" fill="#ff7a8a" opacity=".38"/><ellipse cx="85" cy="78" rx="7" ry="4.6" fill="#ff7a8a" opacity=".38"/>
+   <ellipse cx="44" cy="40" rx="11" ry="5" fill="#fff" opacity=".12" transform="rotate(-24 44 40)"/>
+  </svg>`;
 }
 let ECOLE={bp:0,jours:0};try{ECOLE=Object.assign(ECOLE,JSON.parse(localStorage.getItem("uy_ecole")||"{}"))}catch(e){}
 const ecoleSave=()=>{try{localStorage.setItem("uy_ecole",JSON.stringify(ECOLE))}catch(e){}};
@@ -1947,7 +2076,8 @@ const SECTIONS=[
  {e:"❓",n:"Les quiz",k:"jouer",s:"Culture, drapeaux, capitales",c:"c1",go:()=>go(quizMenu)},
  {e:"🔢",n:"Les maths",k:"apprendre",s:"Nombres jusqu’à 100, calculs, l’heure",c:"c8",go:()=>go(calcul)},
  {e:"🎨",n:"Atelier dessin",k:"creer",s:"Dessine ce que tu veux",c:"c7",go:()=>go(dessin)},
- {e:"🔎",n:"Chercher",k:"decouvrir",s:"Le grand dictionnaire",c:"c2",go:()=>go(recherche)}
+ {e:"🔎",n:"Chercher",k:"decouvrir",s:"Le grand dictionnaire",c:"c2",go:()=>go(recherche)},
+ {e:"🦉",n:"Le Hibou Savant",k:"apprendre",s:"Pose toutes tes questions !",c:"c6",go:()=>GEM.open("")}
 ];
 function savaisTu(){
   const pool=[...PAYS.map(p=>[p.mo[0],p.sv]),...HIST.map(h=>[h.e,h.sv]),...LUNE.map(l=>[l[0],l[2]])];
@@ -1960,6 +2090,9 @@ function homeScene(){
    <linearGradient id="hhl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bd17e"/><stop offset="1" stop-color="#14905a"/></linearGradient></defs>
    <rect width="1200" height="420" fill="url(#hgl)"/>
    ${Array.from({length:60},(_,i)=>`<circle class="tw" style="animation-delay:${(i%9)*.3}s" cx="${(i*157)%1200}" cy="${(i*67)%260}" r="${i%5?1.4:2.6}" fill="#fff"/>`).join("")}
+   <g class="shoot"><path d="M1060,40 l60,-24" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/><circle cx="1060" cy="40" r="3.5" fill="#fff"/></g><g class="shoot s2"><path d="M760,30 l50,-20" stroke="#ffe9a8" stroke-width="2.5" stroke-linecap="round"/><circle cx="760" cy="30" r="3" fill="#ffe9a8"/></g>
+   <g class="cloudv "><g transform="translate(0 250) scale(1)" fill="#fff" opacity=".85"><ellipse cx="0" cy="0" rx="46" ry="22"/><circle cx="-22" cy="-10" r="22"/><circle cx="12" cy="-20" r="28"/><circle cx="38" cy="-4" r="18"/><ellipse cx="0" cy="8" rx="52" ry="12" fill="#dfe6ff"/></g></g><g class="cloudv c2"><g transform="translate(0 300) scale(0.7)" fill="#fff" opacity=".85"><ellipse cx="0" cy="0" rx="46" ry="22"/><circle cx="-22" cy="-10" r="22"/><circle cx="12" cy="-20" r="28"/><circle cx="38" cy="-4" r="18"/><ellipse cx="0" cy="8" rx="52" ry="12" fill="#dfe6ff"/></g></g><g class="cloudv c3"><g transform="translate(0 215) scale(0.55)" fill="#fff" opacity=".85"><ellipse cx="0" cy="0" rx="46" ry="22"/><circle cx="-22" cy="-10" r="22"/><circle cx="12" cy="-20" r="28"/><circle cx="38" cy="-4" r="18"/><ellipse cx="0" cy="8" rx="52" ry="12" fill="#dfe6ff"/></g></g>
+   <g class="balloon"><g transform="translate(560 200)"><path d="M0,-46 C28,-46 34,-14 22,6 L8,26 H-8 L-22,6 C-34,-14 -28,-46 0,-46Z" fill="#ff6b6b"/><path d="M0,-46 C10,-46 14,-14 8,6 L4,26 H-4 L-8,6 C-14,-14 -10,-46 0,-46Z" fill="#ffd84d"/><path d="M-8,26 L-7,36 M8,26 L7,36" stroke="#8a5a2b" stroke-width="2"/><rect x="-9" y="36" width="18" height="12" rx="3" fill="#a0612b"/></g></g>
    <g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-dasharray="6 10"><ellipse cx="900" cy="190" rx="250" ry="90" transform="rotate(-12 900 190)"/></g>
    ${E("🌍",900,265,210,"fl")}
    <g class="dr" style="animation-duration:11s">${E("🚀",700,140,90)}</g>
@@ -3407,6 +3540,7 @@ function reglages(){
   <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Région</b><input id="azr" placeholder="ex. francecentral" value="${esc(AZ.cfg().region||"francecentral")}" style="width:200px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2">
    <b style="width:60px">Voix</b><select id="azv" class="vsel">${Object.entries(AZ.voices).map(([k,n])=>`<option value="${k}" ${(AZ.cfg().voice||"fr-FR-EloiseNeural")===k?"selected":""}>${n}</option>`).join("")}</select></div>
   <div class="row" style="margin:6px 0 16px;flex-wrap:wrap;gap:8px"><button class="btn" id="azs">💾 Enregistrer et tester</button><button class="btn alt" id="azx">🗑️ Retirer la clé</button><span id="azm" style="font-weight:800"></span></div>
+  <div id="gemset"></div>
   <h2 style="color:var(--ink)">🎵 La musique d’ambiance</h2><p>Les chansons de Youssouf jouent tout doucement. Elles baissent toutes seules quand le narrateur parle, et s’arrêtent pendant les vidéos. Le bouton 🎵 en haut les coupe ou les remet.</p>
   <div class="row" style="margin:8px 0"><b style="width:90px">Volume</b><input type="range" id="mv" min="0" max="0.5" step="0.02" value="${(()=>{const x=parseFloat(localStorage.getItem("uy_musvol"));return x>=0?x:.16})()}" style="width:220px;accent-color:#2a6fd6"></div>
   <h2 style="color:var(--ink)">🎙️ Ta propre voix</h2><p>Aucun appareil ne sait bien prononcer le wolof et le soninké, et l’arabe n’est pas toujours juste. Active le mode enregistrement, puis va dans une leçon et <b>touche un mot</b> pour enregistrer ta prononciation. L’appli jouera ta voix à la place de la voix de l’appareil.</p>
@@ -3419,6 +3553,7 @@ function reglages(){
   $("#azs").onclick=async()=>{const c={key:$("#azk").value.trim(),region:$("#azr").value.trim().toLowerCase().replace(/\s+/g,""),voice:$("#azv").value};AZ.set(c);$("#azm").textContent="⏳ Test…";
     const b=c.key?await AZ.test("Bonjour Youssouf ! C’est ta nouvelle voix. Tu m’entends bien ?","fr-FR",.9,1.05):null;
     if(b){$("#azm").textContent="✅ La voix Azure marche !";say("Bonjour Youssouf ! C’est ta nouvelle voix. Tu m’entends bien ?")}else $("#azm").textContent="❌ Ça ne marche pas : vérifie la clé et la région."};
+  try{GEM.bindSettings()}catch(e){}
   const azFile=()=>new Promise(r=>{try{const x=new XMLHttpRequest();x.open("GET","azure-cle.txt?"+Date.now());x.onload=()=>{const t=(x.responseText||"").trim();r(/^[A-Za-z0-9]{32,100}$/.test(t)?t:"")};x.onerror=()=>r("");x.send()}catch(e){r("")}});
   const azUse=k=>{$("#azk").value=k;if(!$("#azr").value.trim())$("#azr").value="francecentral";$("#azs").click()};
   azFile().then(k=>{if(k&&k!==(AZ.cfg().key||""))azUse(k)});
@@ -3475,6 +3610,174 @@ const UIL=(()=>{
  setTimeout(run,50);
  return {lang,load,run,D,set(l){try{localStorage.setItem("uy_uilang",l)}catch(e){}load()}};
 })();
+/*DESIGN27-START*/
+/* ===================== DESIGN 2027 : logo, écran de départ, mouvements ===================== */
+(()=>{
+  // logo dans la barre du haut
+  try{const t=$("#ttl");if(t&&!$(".hlogo")){const i=document.createElement("img");i.className="hlogo";i.src="logo.svg";i.alt="";i.onerror=()=>i.remove();t.before(i)}}catch(e){}
+  // écran de démarrage (une seule fois par lancement)
+  try{const s=document.createElement("div");s.id="splash";s.className="noTr";
+    s.innerHTML=`<div class="sp-in"><img src="logo.svg" alt=""><h2>L’univers de Youssouf</h2><p>Prêt pour l’aventure ?</p><div class="sp-bar"><i></i></div></div>`;
+    document.body.appendChild(s);const off=()=>{s.classList.add("off");setTimeout(()=>s.remove(),700)};
+    s.onclick=off;setTimeout(off,1700)}catch(e){}
+  // petite vague lumineuse au toucher
+  document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".tile,.btn,.opt,.hcard,.hchip,#dock button,.akbar .send");if(!b)return;
+    const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement("span");s.className="rip";
+    s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+    if(getComputedStyle(b).position==="static")b.style.position="relative";b.style.overflow="hidden";b.appendChild(s);setTimeout(()=>s.remove(),650)},{passive:true});
+  // les étoiles sautent quand on en gagne
+  try{const st=$("#stars");let last=st.textContent;new MutationObserver(()=>{if(st.textContent!==last){last=st.textContent;st.classList.remove("bump");void st.offsetWidth;st.classList.add("bump")}}).observe(st,{childList:true,characterData:true,subtree:true})}catch(e){}
+})();
+
+/* ===================== LE HIBOU SAVANT : questions à Gemini (Google) ===================== */
+const OWL=`<svg viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient id="owb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b98552"/><stop offset="1" stop-color="#7a4f2a"/></linearGradient><radialGradient id="owf" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#fff3dc"/><stop offset="1" stop-color="#f1d3a6"/></radialGradient></defs>
+ <path d="M20,30 L30,6 L44,24Z M100,30 L90,6 L76,24Z" fill="#7a4f2a"/>
+ <ellipse cx="60" cy="74" rx="44" ry="50" fill="url(#owb)"/>
+ <path class="owl-wing" d="M18,64 Q4,92 22,112 Q30,90 30,70Z" fill="#6a4122"/><path class="owl-wing" d="M102,64 Q116,92 98,112 Q90,90 90,70Z" fill="#6a4122" style="animation-delay:-1.3s"/>
+ <ellipse cx="60" cy="92" rx="26" ry="28" fill="url(#owf)"/>${[0,1,2].map(i=>`<path d="M${48+i*8},${84+i*2} q4,4 8,0" stroke="#d9b07a" stroke-width="2" fill="none"/>`).join("")}
+ <g class="owl-eyes"><circle cx="42" cy="50" r="18" fill="#fff"/><circle cx="78" cy="50" r="18" fill="#fff"/><circle cx="44" cy="52" r="9" fill="#2b1a12"/><circle cx="80" cy="52" r="9" fill="#2b1a12"/><circle cx="47" cy="48" r="3.2" fill="#fff"/><circle cx="83" cy="48" r="3.2" fill="#fff"/></g>
+ <circle cx="42" cy="50" r="20" fill="none" stroke="#3a2a4a" stroke-width="3"/><circle cx="78" cy="50" r="20" fill="none" stroke="#3a2a4a" stroke-width="3"/><path d="M60,48 h0" stroke="#3a2a4a" stroke-width="3"/>
+ <path class="owl-beak" d="M54,62 L66,62 L60,74Z" fill="#ffb02e"/>
+ <path d="M40,122 l-6,6 M46,122 v7 M52,122 l6,6 M68,122 l-6,6 M74,122 v7 M80,122 l6,6" stroke="#ffb02e" stroke-width="4" stroke-linecap="round"/>
+ <path d="M30,14 Q60,-6 90,14 L86,22 Q60,8 34,22Z" fill="#5a2fd6"/><rect x="56" y="-2" width="8" height="8" rx="2" fill="#5a2fd6"/><path d="M90,14 l10,16" stroke="#ffd84d" stroke-width="3"/><circle cx="100" cy="31" r="4" fill="#ffd84d"/>
+</svg>`;
+const GEM=(()=>{
+  const cfg=()=>{try{return JSON.parse(localStorage.getItem("uy_gemini")||"{}")}catch(e){return {}}};
+  const set=c=>{try{localStorage.setItem("uy_gemini",JSON.stringify(c))}catch(e){};refresh()};
+  const on=()=>{const c=cfg();return !!(c.key&&c.on!==false)};
+  const today=()=>new Date().toISOString().slice(0,10);
+  const count=()=>{try{const o=JSON.parse(localStorage.getItem("uy_gem_cnt")||"{}");return o.d===today()?o.n:0}catch(e){return 0}};
+  const bump=()=>{try{localStorage.setItem("uy_gem_cnt",JSON.stringify({d:today(),n:count()+1}))}catch(e){}};
+  const log=(q,a)=>{try{const L=JSON.parse(localStorage.getItem("uy_gem_log")||"[]");L.unshift({t:new Date().toLocaleString("fr-FR"),q,a:String(a||"").slice(0,400)});localStorage.setItem("uy_gem_log",JSON.stringify(L.slice(0,120)))}catch(e){}};
+  const BAD=/\b(sexe|sexy|porno|nu(e|s)? |tuer|meurtre|arme|fusil|pistolet|drogue|cocaïne|suicide|mourir comment|bombe|alcool|cigarette)\b/i;
+  const SYS=`Tu es « le Hibou Savant », un professeur très gentil dans l’appli éducative « L’univers de Youssouf ». Tu parles à Youssouf, un garçon de 5 ans qui vit en France, dont la famille vient de Mauritanie et du Sénégal.
+Règles :
+- Réponds TOUJOURS en français simple, avec des phrases très courtes, comme à un enfant de 5 ans. 2 à 5 phrases maximum (60 mots environ).
+- Sois joyeux, encourageant, et donne une petite comparaison de tous les jours pour aider à comprendre (ex. « grand comme 10 bus »).
+- Tu aides surtout pour : le monde, les pays, les mers, les animaux, l’espace, la nature, les sciences, les mots, les calculs simples.
+- Pas de liens, pas de listes à puces, pas de symboles bizarres : ton texte est lu à voix haute.
+- Si la question parle de violence, de choses pour les grands, de dangers, de médicaments, ou d’informations personnelles (adresse, téléphone, mots de passe), réponds gentiment : « Ça, c’est une question à poser à papa ou maman. » et propose une autre question amusante.
+- Ne demande jamais d’informations personnelles. Ne prétends pas être un humain.
+- Si tu ne sais pas, dis-le simplement et propose de demander à papa ou maman.
+- Termine souvent par une petite question pour donner envie d’apprendre encore.`;
+  let hist=[];
+  async function call(model,body,key){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j};
+  }
+  async function ask(q,ctx){
+    const c=cfg();if(!c.key)return {err:"nokey"};
+    if(count()>=(+c.max||40))return {txt:"On a posé beaucoup de questions aujourd’hui ! Mon cerveau de hibou a besoin de dormir. On continue demain ?"};
+    if(BAD.test(" "+q+" "))return {txt:"Ça, c’est une question à poser à papa ou maman. Tu veux savoir pourquoi le ciel est bleu ?",blocked:true};
+    const user=(ctx?`(Youssouf regarde en ce moment : ${ctx}.) `:"")+q;
+    const contents=[...hist.slice(-8),{role:"user",parts:[{text:user}]}];
+    const safety=["HARM_CATEGORY_HARASSMENT","HARM_CATEGORY_HATE_SPEECH","HARM_CATEGORY_SEXUALLY_EXPLICIT","HARM_CATEGORY_DANGEROUS_CONTENT"].map(category=>({category,threshold:"BLOCK_LOW_AND_ABOVE"}));
+    const base={systemInstruction:{parts:[{text:SYS}]},contents,safetySettings:safety,generationConfig:{maxOutputTokens:1024}};
+    const models=[c.model||"gemini-flash-latest","gemini-flash-lite-latest","gemini-2.5-flash"].filter((m,i,a)=>m&&a.indexOf(m)===i);
+    let last=null;
+    for(const m of models){
+      for(const web of (c.web===false?[false]:[true,false])){
+        let res;try{res=await call(m,web?{...base,tools:[{google_search:{}}]}:base,c.key)}catch(e){return {err:"net"}}
+        last=res;
+        if(res.ok){
+          bump();const j=res.j;
+          if(j.promptFeedback&&j.promptFeedback.blockReason)return {txt:"Ça, c’est une question à poser à papa ou maman. Tu veux qu’on parle des animaux de la savane ?",blocked:true};
+          const cd=(j.candidates||[])[0]||{};
+          if(cd.finishReason==="SAFETY"||cd.finishReason==="PROHIBITED_CONTENT")return {txt:"Ça, c’est une question à poser à papa ou maman. On découvre un pays ensemble ?",blocked:true};
+          let txt=((cd.content&&cd.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join(" ").trim();
+          txt=txt.replace(/\*\*?|#+\s|`/g,"").replace(/\[(\d+)\]/g,"").replace(/https?:\/\/\S+/g,"").replace(/\n{2,}/g,"\n").trim();
+          if(!txt)return {err:"empty"};
+          hist.push({role:"user",parts:[{text:user}]},{role:"model",parts:[{text:txt}]});hist=hist.slice(-12);
+          return {txt};
+        }
+        if(res.status===400&&web)continue; // le modèle ne sait pas chercher sur Google : on réessaie sans
+        if(res.status===401||res.status===403)return {err:"key"};
+        if(res.status===429)return {err:"quota"};
+        break; // 404 : on essaie le modèle suivant
+      }
+    }
+    return {err:"model",detail:last&&last.j&&last.j.error&&last.j.error.message};
+  }
+  /* --- l'écran du Hibou --- */
+  let box=null,rec=null,ctxNow="";
+  function chips(ctx){const g=ctx?[`Raconte-moi un secret sur ${ctx}`,`Quels animaux vivent là-bas ?`,`Qu’est-ce qu’on mange en ${ctx} ?`,`C’est loin de la France ?`]:["Pourquoi le ciel est bleu ?","Comment dorment les poissons ?","C’est quoi un volcan ?","Pourquoi la Lune change de forme ?","Quel est le plus grand animal ?"];
+    return g.map(t=>`<button>${esc(t)}</button>`).join("")}
+  function addMsg(cls,html){const d=document.createElement("div");d.className="akm "+cls;d.innerHTML=html;$("#akmsgs").appendChild(d);d.scrollIntoView({behavior:"smooth",block:"end"});return d}
+  async function send(q){
+    q=(q||"").trim();if(!q)return;$("#akin").value="";addMsg("me",esc(q));
+    const owl=$(".akowl");owl.classList.add("think");const wait=addMsg("bot",`<span class="dots3"><i></i><i></i><i></i></span>`);
+    const r=await ask(q,ctxNow);owl.classList.remove("think");
+    let t=r.txt;
+    if(!t)t={nokey:"Papa ou maman doit d’abord me réveiller dans les Réglages parents.",net:"Je n’arrive pas à aller sur internet. Vérifie que l’appareil est bien connecté.",key:"Ma clé magique ne marche pas. Papa ou maman doit la vérifier dans les Réglages parents.",quota:"J’ai répondu à trop de questions d’un coup ! Attends une minute et redemande-moi.",empty:"Hou hou… je n’ai pas bien compris. Tu peux redire ta question autrement ?",model:"Hou hou… je suis un peu fatigué. Réessaie dans un petit moment."}[r.err]||"Hou hou… réessaie.";
+    wait.innerHTML=esc(t)+`<br><button class="btn alt" style="font-size:16px;padding:6px 14px;min-height:40px">🔊 Réécouter</button>`;
+    wait.querySelector("button").onclick=()=>speak(t);
+    log(q,r.err?("[erreur "+r.err+"] "+(r.detail||"")):t);
+    speak(t);
+  }
+  function speak(t){const owl=$(".akowl");owl&&owl.classList.add("talk");say(t,()=>{owl&&owl.classList.remove("talk")})}
+  function open(ctx){
+    ctxNow=ctx||"";
+    if(!box){box=document.createElement("div");box.id="ask";document.body.appendChild(box)}
+    box.innerHTML=`<button class="hb akx" aria-label="Fermer">✖️</button><div class="akw">
+     <div class="akhead"><div class="akowl">${OWL}</div><div><h1>Le Hibou Savant</h1><p>Pose-moi ta question, je t’explique !</p></div></div>
+     ${ctxNow?`<span class="akctx">📍 On parle de : ${esc(ctxNow)}</span>`:""}
+     <div id="akmsgs"></div><div id="akchips">${chips(ctxNow)}</div>
+     <div class="akbar">${(window.SpeechRecognition||window.webkitSpeechRecognition)?`<button class="mic" id="akmic" aria-label="Parler">🎙️</button>`:""}<input id="akin" placeholder="Écris ou parle…" autocomplete="off" enterkeyhint="send"><button class="send" id="aksend" aria-label="Envoyer">➤</button></div></div>`;
+    box.classList.add("on");hush();
+    box.querySelector(".akx").onclick=close;
+    $("#aksend").onclick=()=>send($("#akin").value);
+    $("#akin").onkeydown=e=>{if(e.key==="Enter")send($("#akin").value)};
+    $("#akchips").querySelectorAll("button").forEach(b=>b.onclick=()=>send(b.textContent));
+    const mic=$("#akmic");if(mic)mic.onclick=()=>listen(mic);
+    if(!on()){addMsg("bot",esc("Hou hou ! Je dors encore. Papa ou maman doit me réveiller dans les Réglages parents."));return}
+    const hi=ctxNow?`Hou hou ! Tu veux savoir quelque chose sur ${ctxNow} ? Pose-moi ta question !`:"Hou hou ! Je suis le Hibou Savant. Pose-moi une question, avec ta voix ou en écrivant !";
+    addMsg("bot",esc(hi));speak(hi);
+  }
+  function close(){try{rec&&rec.abort()}catch(e){};hush();if(box)box.classList.remove("on")}
+  function listen(mic){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;hush();
+    try{rec&&rec.abort()}catch(e){}
+    rec=new SR();rec.lang="fr-FR";rec.interimResults=true;rec.maxAlternatives=1;mic.classList.add("on");
+    rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;$("#akin").value=t;if(e.results[e.results.length-1].isFinal){mic.classList.remove("on");send(t)}};
+    rec.onerror=rec.onend=()=>mic.classList.remove("on");
+    try{rec.start()}catch(e){mic.classList.remove("on")}
+  }
+  /* --- bouton flottant + bouton sur le globe --- */
+  let fab=null;
+  function refresh(){
+    if(!fab){fab=document.createElement("button");fab.id="bAsk";fab.setAttribute("aria-label","Le Hibou Savant");fab.innerHTML=OWL;fab.onclick=()=>open(curCtx());document.body.appendChild(fab)}
+    document.body.classList.toggle("noask",!on());
+  }
+  function curCtx(){const n=cur&&cur.fn&&cur.fn.name;if(["pays","fiche","continent","detail","animal","planete"].includes(n)){const t=$("#ttl").textContent.trim();return t&&t!=="L'univers de Youssouf"?t:""}return ""}
+  // ajoute « Demande au Hibou » dans les cartes du globe et de l'explorateur
+  new MutationObserver(()=>{if(!on())return;document.querySelectorAll(".glcard:not([hidden])").forEach(c=>{if(c.querySelector(".askg"))return;const h=c.querySelector(".glkh");const t=h?h.textContent.replace(/\s+/g," ").trim():"";if(!t)return;const b=document.createElement("button");b.className="askg";b.innerHTML="🦉 Demande au Hibou";b.onclick=e=>{e.stopPropagation();open(t)};c.appendChild(b)})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+  /* --- réglages parents --- */
+  function settingsHtml(){const c=cfg();let L=[];try{L=JSON.parse(localStorage.getItem("uy_gem_log")||"[]")}catch(e){}
+    return `<h2 style="color:var(--ink)">🦉 Le Hibou Savant (Gemini de Google)</h2>
+    <p>Youssouf peut poser ses questions (avec sa voix ou au clavier) et le Hibou lui répond très simplement, à voix haute. Il marche aussi sur le globe et l’explorateur. Il faut internet et une <b>clé gratuite</b> Google AI Studio (aistudio.google.com → « Get API key »). La clé reste seulement sur cet appareil.</p>
+    <p style="font-size:15px;background:#fff6e0;border-radius:12px;padding:8px 12px">⚠️ Les questions sont envoyées à Google. Avec la formule gratuite, Google peut les utiliser pour améliorer ses services : n’écrivez pas d’informations personnelles. Un filtre enfant est actif, et l’historique ci-dessous vous permet de tout relire.</p>
+    <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Clé</b><input id="gmk" type="password" autocomplete="off" placeholder="Clé Gemini (AIza…)" value="${esc(c.key||"")}" style="flex:1;min-width:220px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"><button class="btn alt" id="gmp" style="font-size:16px;padding:8px 14px">📋 Coller</button></div>
+    <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Modèle</b><input id="gmm" value="${esc(c.model||"gemini-flash-latest")}" style="width:220px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"><b>Questions / jour</b><input id="gmx" type="number" min="5" max="500" value="${+c.max||40}" style="width:90px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"></div>
+    <label class="row" style="gap:8px;margin:6px 0"><input type="checkbox" id="gmw" ${c.web===false?"":"checked"}> Chercher sur Google pour des réponses à jour</label>
+    <label class="row" style="gap:8px;margin:6px 0"><input type="checkbox" id="gmo" ${c.on===false?"":"checked"}> Afficher le Hibou dans l’appli</label>
+    <div class="row" style="gap:8px"><button class="btn" id="gms">💾 Enregistrer et tester</button><span id="gmmsg" style="font-weight:800"></span></div>
+    <p style="margin:12px 0 4px"><b>Dernières questions de Youssouf</b> (aujourd’hui : ${count()}) <button class="btn alt" id="gmclr" style="font-size:14px;padding:4px 10px;min-height:32px">Effacer</button></p>
+    <div class="gemlog">${L.length?L.slice(0,40).map(x=>`<div><small>${esc(x.t)}</small><br><b>${esc(x.q)}</b><br>${esc(x.a)}</div>`).join(""):"<i>Aucune question pour l’instant.</i>"}</div>`}
+  function bindSettings(){
+    const el=$("#gemset");if(!el)return;el.innerHTML=settingsHtml();
+    $("#gmp").onclick=async()=>{try{$("#gmk").value=(await navigator.clipboard.readText()).trim()}catch(e){}};
+    $("#gmclr").onclick=()=>{try{localStorage.removeItem("uy_gem_log")}catch(e){};bindSettings()};
+    $("#gms").onclick=async()=>{const c={key:$("#gmk").value.trim(),model:$("#gmm").value.trim()||"gemini-flash-latest",max:+$("#gmx").value||40,web:$("#gmw").checked,on:$("#gmo").checked};set(c);
+      if(!c.key){$("#gmmsg").textContent="Hibou désactivé (pas de clé).";return}
+      $("#gmmsg").textContent="⏳ Test…";hist=[];const r=await ask("Dis bonjour à Youssouf en une phrase.","");
+      $("#gmmsg").textContent=r.txt?"✅ Le Hibou est réveillé !":"❌ "+({key:"Clé refusée.",net:"Pas d’internet.",quota:"Trop de questions, réessaie dans une minute.",model:"Modèle introuvable : essaie gemini-flash-latest."}[r.err]||"Ça ne marche pas.")+(r.detail?" ("+r.detail+")":"");
+      if(r.txt)say(r.txt)};
+  }
+  return {open,close,ask,cfg,set,on,refresh,bindSettings};
+})();
+GEM.refresh();
+/*DESIGN27-END*/
+
 /* ---------- appli installable (hors ligne) ---------- */
 try{if(!NATIVE&&"serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 /* ---------- départ ---------- */
