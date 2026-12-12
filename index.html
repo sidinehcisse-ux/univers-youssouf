@@ -4027,8 +4027,11 @@ const STUDIO=(()=>{
       let devs=[];try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput")}catch(e){}
       let id=ST.cam&&devs.find(d=>d.deviceId===ST.cam)?ST.cam:"";
       if(!id){const o=devs.find(d=>/osmo|pocket|dji/i.test(d.label));if(o)id=o.deviceId}
-      stream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:{ideal:640},height:{ideal:480}}:{width:{ideal:640},height:{ideal:480},facingMode:"user"},audio:false});
-      if(!id){try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");const o=devs.find(d=>/osmo|pocket|dji/i.test(d.label));if(o&&!ST.cam){stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:o.deviceId},width:{ideal:640},height:{ideal:480}},audio:false})}}catch(e){}}
+      const AUD={echoCancellation:true,noiseSuppression:true};
+      try{stream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:{ideal:640},height:{ideal:480}}:{width:{ideal:640},height:{ideal:480},facingMode:"user"},audio:AUD})} // caméra + micro en une seule autorisation
+      catch(e){stream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:true,audio:false})}
+      if(!id){try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");const o=devs.find(d=>/osmo|pocket|dji/i.test(d.label));if(o&&!ST.cam){stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:o.deviceId},width:{ideal:640},height:{ideal:480}},audio:AUD})}}catch(e){}}
+      if(stream.getAudioTracks().length)useAudio(stream);
       video=document.createElement("video");video.muted=true;video.playsInline=true;video.srcObject=stream;await video.play();
       const pv=$("#stuprev");if(pv){pv.srcObject=stream;pv.play().catch(()=>{})}
       loadFace();return "ok";
@@ -4066,6 +4069,7 @@ const STUDIO=(()=>{
     T.bl=clamp(((bs.eyeBlinkRight||0)-.25)*1.6,0,1); // œil de gauche à l'écran = œil droit (miroir)
     T.br=clamp(((bs.eyeBlinkLeft||0)-.25)*1.6,0,1);
   }
+  function useAudio(st){try{stopMic();actx=new (window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaStreamSource(new MediaStream(st.getAudioTracks()));an=actx.createAnalyser();an.fftSize=512;anBuf=new Uint8Array(an.fftSize);src.connect(an);micStream=null}catch(e){}}
   async function startMic(){
     if(micStream||!navigator.mediaDevices)return;
     try{micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});actx=new (window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaStreamSource(micStream);an=actx.createAnalyser();an.fftSize=512;anBuf=new Uint8Array(an.fftSize);src.connect(an)}catch(e){micStream=null}
@@ -4103,33 +4107,39 @@ const STUDIO=(()=>{
   let rec=null,busy=false,talkOn=false;
   function state(t){const el=$("#stustate");if(el)el.textContent=t;const m=$("#stumic");m&&m.classList.toggle("on",talkOn)}
   function bubble(who,txt){const el=$(who==="me"?"#stume":"#stuowl");if(!el)return;el.textContent=txt;el.classList.toggle("on",!!txt)}
-  function owlSay(t,cb){owlTalk=true;const o=$("#stuowlbox");o&&o.classList.add("talk");bubble("owl",t);say(t,()=>{owlTalk=false;o&&o.classList.remove("talk");cb&&cb()})}
+  function owlSay(t,cb){owlTalk=true;refreshState();const o=$("#stuowlbox");o&&o.classList.add("talk");bubble("owl",t);say(t,()=>{owlTalk=false;ignoreUntil=performance.now()+600;o&&o.classList.remove("talk");refreshState();cb&&cb()})}
   async function ask(q){
     q=(q||"").trim();if(!q||busy)return;busy=true;bubble("me",q);
-    const o=$("#stuowlbox");o&&o.classList.add("think");bubble("owl","…");state("Le Hibou réfléchit…");
+    const o=$("#stuowlbox");o&&o.classList.add("think");bubble("owl","…");refreshState();
     const sc=SCENES.find(s=>s.k===ST.scene);
     const r=await GEM.ask(q,sc?("le studio magique, décor : "+sc.n):"");
     if(!r.logged)GEM.log(q,r.err?("[erreur "+r.err+"] "+(r.detail||"")):r.txt);
+    if((r.err==="quota"||r.err==="nokey")&&!GEM.cfg().lm)setInfo("Papa : ferme l’univers et rouvre-le avec son icône pour brancher l’IA du PC (sans limite).");
     o&&o.classList.remove("think");
     const t=r.txt||({nokey:"Papa ou maman doit d’abord me réveiller dans les Réglages parents.",net:"Je n’arrive pas à aller sur internet.",key:"Ma clé magique ne marche pas. Papa ou maman doit la vérifier.",quota:"J’ai répondu à trop de questions ! Attends une minute.",local:"L’intelligence de l’ordinateur ne répond pas. Papa doit allumer Ollama.",empty:"Hou hou… je n’ai pas compris. Tu peux redire ?"}[r.err]||"Hou hou… réessaie dans un petit moment.");
     busy=false;
-    state("Le Hibou parle…");
-    owlSay(t,()=>{if(talkOn&&$("#stu.on"))setTimeout(()=>listen(true),350);else state("Parler")});
+    owlSay(t,()=>{if(talkOn&&$("#stu.on")&&!recOn)listen()});
   }
-  function listen(auto){
+  /* Une seule écoute continue pour toute la visite du studio : Edge ne redemande pas le micro à chaque phrase.
+     Pendant que le Hibou parle ou réfléchit, on ignore ce que le micro entend. */
+  let recOn=false,ignoreUntil=0,errWait=300;
+  function listen(){
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SR){setInfo("Le micro ne marche pas ici : ouvre l’univers avec son icône (Microsoft Edge).");return}
-    if(busy)return;hush();owlTalk=false;
+    talkOn=true;refreshState();if(recOn)return;
     try{rec&&rec.abort()}catch(e){}
-    rec=new SR();rec.lang="fr-FR";rec.interimResults=true;rec.maxAlternatives=1;
-    let final="";listening=true;startMic();state("Je t’écoute… parle !");bubble("me","🎙️ …");
-    rec.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript;bubble("me",t);if(e.results[e.results.length-1].isFinal)final=t};
-    let errWait=250;
+    rec=new SR();rec.lang="fr-FR";rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+    rec.onresult=e=>{
+      const deaf=busy||owlTalk||performance.now()<ignoreUntil;
+      for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i],t=x[0].transcript.trim();
+        if(deaf||!t)continue;
+        bubble("me",t);if(x.isFinal)ask(t)}};
     rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){talkOn=false;setInfo("Le micro est bloqué : autorise le micro pour l’univers.")}else if(e.error==="network"){errWait=3000;setInfo("Le micro a besoin d’internet pour comprendre.")}else if(e.error==="audio-capture"){talkOn=false;setInfo("Aucun micro trouvé : branche la DJI Osmo Pocket ou un micro.")}};
-    rec.onend=()=>{listening=false;if(errWait===250)setInfo("");
-      if(final){ask(final)}else{bubble("me","");if(talkOn&&$("#stu.on"))setTimeout(()=>listen(true),errWait);else state("Parler")}}; // silence : on réécoute, sans limite
-    try{rec.start()}catch(e){listening=false}
+    rec.onstart=()=>{recOn=true;errWait=300;refreshState()};
+    rec.onend=()=>{recOn=false;refreshState();if(talkOn&&$("#stu.on"))setTimeout(listen,errWait)};
+    try{rec.start()}catch(e){}
   }
+  function refreshState(){listening=talkOn&&recOn&&!busy&&!owlTalk;state(!talkOn?"Parler":busy?"Le Hibou réfléchit…":owlTalk?"Le Hibou parle…":recOn?"Je t’écoute… parle !":"J’allume le micro…")}
 
   /* ---------- l'écran ---------- */
   let box=null;
@@ -4148,15 +4158,16 @@ const STUDIO=(()=>{
     canvas=$("#stucv");ctx=canvas.getContext("2d");fit();
     box.querySelector(".stux").onclick=close;
     // un seul bouton : on l'appuie une fois, puis la conversation continue toute seule (sans écrire, sans recliquer)
-    $("#stumic").onclick=()=>{if(talkOn){talkOn=false;try{rec&&rec.abort()}catch(e){};state("Parler")}else{talkOn=true;listen(true)}};
+    $("#stumic").onclick=()=>{if(talkOn){talkOn=false;try{rec&&rec.abort()}catch(e){};refreshState()}else listen()};
     $("#stucam").onclick=()=>{ST.cv=!ST.cv;saveSt();$("#stuprev").hidden=!ST.cv};
     box.querySelectorAll(".stuscn button").forEach(b=>b.onclick=()=>{ST.scene=b.dataset.k;saveSt();box.querySelectorAll(".stuscn button").forEach(x=>x.classList.toggle("on",x===b))});
     window.addEventListener("resize",fit);
     cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(frame);
     startCam().then(s=>{if(s!=="ok")setInfo(s==="denied"?"Pas de caméra : ton avatar bouge avec ta voix 🎙️":"")});
     const hi=GEM.on()?"Hou hou ! Bienvenue dans le studio magique, Youssouf ! Bouge la tête, fais un sourire : ton avatar fait comme toi ! Maintenant, parle-moi : pose-moi toutes tes questions !":"Hou hou ! Je dors encore. Papa ou maman doit me réveiller dans les Réglages parents.";
-    talkOn=GEM.on();state(talkOn?"Le Hibou parle…":"Parler");
-    setTimeout(()=>owlSay(hi,()=>{if(talkOn&&$("#stu.on"))listen(true)}),500);
+    talkOn=GEM.on();
+    if(talkOn)listen(); // le micro est demandé une seule fois, dès l'entrée
+    setTimeout(()=>owlSay(hi),500);
   }
   function stop(){cancelAnimationFrame(raf);raf=0}
   function close(){
