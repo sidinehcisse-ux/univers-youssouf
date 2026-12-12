@@ -531,6 +531,8 @@ body.stuon #bAsk{opacity:0;pointer-events:none}
 #stu .stubub.on{opacity:1;transform:none}
 #stu .stubub.me{left:6%;top:6%;background:#fff6d6}
 #stu .stubub.owl{right:5%;top:6%;background:#eef4ff}
+#stuprev.off,#stucamst.off{opacity:0;pointer-events:none}
+#stucamst{position:absolute;left:12px;bottom:calc(12px + clamp(110px,14vw,190px)*.75 + 10px);background:rgba(0,0,0,.6);color:#fff;font-weight:800;font-size:14px;padding:4px 10px;border-radius:999px}
 #stuprev{position:absolute;left:12px;bottom:12px;width:clamp(110px,14vw,190px);border-radius:14px;border:3px solid #fff;transform:scaleX(-1);box-shadow:0 6px 16px rgba(0,0,0,.3);background:#000}
 #stuinfo{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;font-weight:800;padding:8px 16px;border-radius:999px;font-size:17px;cursor:pointer;max-width:80%;text-align:center;z-index:4}
 #stu .stuscn{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
@@ -541,7 +543,7 @@ body.stuon #bAsk{opacity:0;pointer-events:none}
 #stu .stubar .mic,#stu .stubar .send{width:64px;height:64px;border-radius:50%;border:0;font-size:30px;cursor:pointer;background:#ffd84d;flex:none}
 #stu .stubar .send{background:#5ad18a;width:56px;height:56px;font-size:24px}
 #stu .stubar{justify-content:center}
-#stu .stutalk{flex:1;max-width:620px;display:flex;align-items:center;justify-content:center;gap:14px;border:0;border-radius:999px;background:#ffd84d;color:#1f2a44;font-size:clamp(22px,2.6vw,32px);padding:12px 26px;cursor:pointer;box-shadow:0 6px 0 #d9a91c}
+#stu .stutalk{cursor:default;flex:1;max-width:620px;display:flex;align-items:center;justify-content:center;gap:14px;border:0;border-radius:999px;background:#ffd84d;color:#1f2a44;font-size:clamp(22px,2.6vw,32px);padding:12px 26px;cursor:pointer;box-shadow:0 6px 0 #d9a91c}
 #stu .stutalk .em{font-size:1.3em}
 #stu .stutalk.on{background:#5ad18a;box-shadow:0 6px 0 #2f9c5c;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,93,93,.25)}}
@@ -3895,76 +3897,70 @@ const STUDIO=(()=>{
 
   /* ---------- l'avatar dessiné (style dessin animé, faux 3D) ---------- */
   // F : visage suivi. yaw/pitch/roll en -1..1, jaw/smile/brow 0..1, bl/br clignement 0..1
+  // style « dessin animé » : contours épais, couleurs franches, ombre en aplat (cel-shading), grands yeux expressifs
+  const INK="#2a1710";
+  function shape(c,fill,lw){c.fillStyle=fill;c.fill();if(lw){c.lineWidth=lw;c.strokeStyle=INK;c.stroke()}}
   function drawAvatar(c,cx,cy,S,F,t){
     const yaw=clamp(F.yaw,-1,1),pit=clamp(F.pitch,-1,1),rol=clamp(F.roll,-.6,.6);
-    const skin=AV.skin,hc=AV.hc,shirt=AV.shirt;
-    c.save();c.translate(cx,cy);c.scale(S,S);
-    // ombre au sol
-    c.fillStyle="rgba(0,0,0,.18)";c.beginPath();c.ellipse(0,168,62,10,0,0,7);c.fill();
-    // corps (respire)
-    const br=Math.sin(t*1.6)*1.2;
+    const skin=AV.skin,hc=AV.hc,shirt=AV.shirt,skD=sh(skin,-.14),shD=sh(shirt,-.16);
+    c.save();c.translate(cx,cy);c.scale(S,S);c.lineJoin="round";c.lineCap="round";
+    c.fillStyle="rgba(0,0,0,.18)";c.beginPath();c.ellipse(0,168,60,9,0,0,7);c.fill();
+    const br=Math.sin(t*1.6)*1.2,wave=F.talk?Math.sin(t*7)*6:0;
     c.save();c.translate(yaw*4,br);
-    let g=c.createLinearGradient(0,95,0,170);g.addColorStop(0,sh(shirt,.2));g.addColorStop(1,sh(shirt,-.18));
-    c.fillStyle=g;c.beginPath();c.moveTo(-50,170);c.quadraticCurveTo(-48,112,0,104);c.quadraticCurveTo(48,112,50,170);c.closePath();c.fill();
-    // étoile sur le t-shirt
-    c.fillStyle="rgba(255,255,255,.9)";c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?5:11;c.lineTo(yaw*6+Math.cos(a)*r,138+Math.sin(a)*r)}c.closePath();c.fill();
-    // bras qui bougent un peu quand il parle
-    const wave=F.talk?Math.sin(t*7)*6:0;
-    c.strokeStyle=sh(shirt,-.05);c.lineWidth=16;c.lineCap="round";
-    c.beginPath();c.moveTo(-40,122);c.quadraticCurveTo(-58,140,-52+wave*.3,162);c.stroke();
-    c.beginPath();c.moveTo(40,122);c.quadraticCurveTo(58,138,54,160-wave);c.stroke();
-    c.fillStyle=skin;c.beginPath();c.arc(-52+wave*.3,164,8,0,7);c.fill();c.beginPath();c.arc(54,162-wave,8,0,7);c.fill();
+    // bras (derrière le corps)
+    const arm=(sx,ex,ey)=>{c.beginPath();c.moveTo(sx*36,120);c.quadraticCurveTo(sx*58,136,ex,ey);c.lineWidth=19;c.strokeStyle=INK;c.stroke();c.lineWidth=13;c.strokeStyle=shirt;c.stroke();c.beginPath();c.arc(ex,ey+4,8,0,7);shape(c,skin,3)};
+    arm(-1,-52+wave*.3,158);arm(1,54,156-wave);
+    // corps
+    c.beginPath();c.moveTo(-46,170);c.quadraticCurveTo(-46,112,0,104);c.quadraticCurveTo(46,112,46,170);c.closePath();shape(c,shirt,3.4);
+    c.save();c.clip();c.fillStyle=shD;c.beginPath();c.ellipse(30+yaw*8,150,26,50,0,0,7);c.fill();c.restore();
+    c.beginPath();c.moveTo(-46,170);c.quadraticCurveTo(-46,112,0,104);c.quadraticCurveTo(46,112,46,170);c.lineWidth=3.4;c.strokeStyle=INK;c.stroke();
+    c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?5:11;c.lineTo(yaw*6+Math.cos(a)*r,140+Math.sin(a)*r)}c.closePath();shape(c,"#fff",2.2);
     // cou
-    c.fillStyle=sh(skin,-.2);c.beginPath();c.roundRect(-10,88,20,22,6);c.fill();
+    c.beginPath();c.roundRect(-9,90,18,20,5);shape(c,skD,3);
     c.restore();
-    // tête : rotation (roll) autour du cou
+    // tête
     c.save();c.translate(yaw*10,64+pit*4+br*.6);c.rotate(rol);c.translate(0,-64);
-    const fx=yaw*13,fy=pit*9; // décalage des traits = faux 3D
-    // oreilles (celle du fond se cache)
-    const ear=(side)=>{const vis=1-Math.max(0,side*yaw)*1.1;if(vis<=.05)return;c.save();c.globalAlpha=Math.min(1,vis*1.4);c.fillStyle=sh(skin,-.06);c.beginPath();c.ellipse(side*(38-side*yaw*6)+fx*.25,62+fy*.3,7*vis+1,9,0,0,7);c.fill();c.restore()};
+    const fx=yaw*14,fy=pit*9;
+    const ear=side=>{const vis=1-Math.max(0,side*yaw)*1.1;if(vis<=.05)return;c.save();c.globalAlpha=Math.min(1,vis*1.4);c.beginPath();c.ellipse(side*(40-side*yaw*6)+fx*.25,64+fy*.3,7.5*vis+1.5,10,0,0,7);shape(c,skin,3);c.restore()};
     ear(-1);ear(1);
-    // visage avec dégradé dont la lumière tourne
-    g=c.createRadialGradient(-12-yaw*14,40-pit*10,6,0,60,46);g.addColorStop(0,sh(skin,.2));g.addColorStop(.7,skin);g.addColorStop(1,sh(skin,-.2));
-    c.fillStyle=g;c.beginPath();c.ellipse(0,60,38-Math.abs(yaw)*2,39,0,0,7);c.fill();
-    // cheveux
+    const hw=40-Math.abs(yaw)*2;
+    c.beginPath();c.ellipse(0,60,hw,40,0,0,7);shape(c,skin,0);
+    c.save();c.beginPath();c.ellipse(0,60,hw,40,0,0,7);c.clip();c.fillStyle=skD;c.beginPath();c.ellipse(34-yaw*12,78,18,36,-.25,0,7);c.fill();c.restore();
+    c.beginPath();c.ellipse(0,60,hw,40,0,0,7);c.lineWidth=3.6;c.strokeStyle=INK;c.stroke();
     hair(c,yaw,pit,hc);
-    // sourcils
-    const bu=F.brow*5;c.strokeStyle=hc;c.lineWidth=3.6;c.lineCap="round";
-    c.beginPath();c.moveTo(-23+fx,51+fy-bu);c.quadraticCurveTo(-15+fx,46+fy-bu,-7+fx,50+fy-bu*.6);c.stroke();
-    c.beginPath();c.moveTo(7+fx,50+fy-bu*.6);c.quadraticCurveTo(15+fx,46+fy-bu,23+fx,51+fy-bu);c.stroke();
-    // yeux
-    const eye=(ex,bl,sq)=>{const ry=7.4*(1-bl)*sq;const x=ex+fx,y=64+fy;
-      if(ry<1.2){c.strokeStyle="#3b2314";c.lineWidth=2.6;c.beginPath();c.moveTo(x-6,y);c.quadraticCurveTo(x,y+3,x+6,y);c.stroke();return}
-      c.fillStyle="#fff";c.beginPath();c.ellipse(x,y,6.6*sq,ry,0,0,7);c.fill();
-      c.save();c.beginPath();c.ellipse(x,y,6.6*sq,ry,0,0,7);c.clip();
-      const px=x+F.lookX*3+yaw*2,py=y+F.lookY*2.5+1;
-      c.fillStyle="#3b2314";c.beginPath();c.arc(px,py,4.8,0,7);c.fill();c.fillStyle="#120a06";c.beginPath();c.arc(px,py,2.5,0,7);c.fill();
-      c.fillStyle="#fff";c.beginPath();c.arc(px+1.8,py-2.2,1.7,0,7);c.fill();c.restore()};
+    // sourcils épais
+    const bu=F.brow*6;c.strokeStyle=INK;c.lineWidth=4.6;
+    c.beginPath();c.moveTo(-27+fx,49+fy-bu);c.quadraticCurveTo(-17+fx,43+fy-bu,-7+fx,48+fy-bu*.6);c.stroke();
+    c.beginPath();c.moveTo(7+fx,48+fy-bu*.6);c.quadraticCurveTo(17+fx,43+fy-bu,27+fx,49+fy-bu);c.stroke();
+    // grands yeux
+    const eye=(ex,bl,sq)=>{const rx=10*sq,ry=11.5*(1-bl);const x=ex+fx,y=63+fy;
+      if(ry<1.8){c.strokeStyle=INK;c.lineWidth=3.4;c.beginPath();c.moveTo(x-9,y+1);c.quadraticCurveTo(x,y+5,x+9,y+1);c.stroke();return}
+      c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);shape(c,"#fff",3);
+      c.save();c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.clip();
+      const px=x+F.lookX*4+yaw*3,py=y+F.lookY*3+1.5;
+      c.fillStyle="#4a2a17";c.beginPath();c.arc(px,py,6.6,0,7);c.fill();c.fillStyle="#120a06";c.beginPath();c.arc(px,py,3.6,0,7);c.fill();
+      c.fillStyle="#fff";c.beginPath();c.arc(px+2.6,py-3,2.4,0,7);c.fill();c.beginPath();c.arc(px-2.4,py+2.6,1.1,0,7);c.fill();c.restore()};
     const sqL=1-Math.max(0,yaw)*.35,sqR=1-Math.max(0,-yaw)*.35;
-    eye(-14,F.bl,sqL);eye(14,F.br,sqR);
-    if(AV.lunettes){c.strokeStyle="#2d2440";c.lineWidth=2.6;c.beginPath();c.arc(-14+fx,64+fy,11,0,7);c.stroke();c.beginPath();c.arc(14+fx,64+fy,11,0,7);c.stroke();c.beginPath();c.moveTo(-3+fx,63+fy);c.quadraticCurveTo(fx,60.5+fy,3+fx,63+fy);c.stroke()}
+    eye(-15,F.bl,sqL);eye(15,F.br,sqR);
+    if(AV.lunettes){c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.arc(-15+fx,63+fy,14,0,7);c.stroke();c.beginPath();c.arc(15+fx,63+fy,14,0,7);c.stroke();c.beginPath();c.moveTo(-2+fx,62+fy);c.quadraticCurveTo(fx,59+fy,2+fx,62+fy);c.stroke()}
     // nez
-    c.strokeStyle=sh(skin,-.32);c.lineWidth=2.4;c.beginPath();c.moveTo(-3+fx*1.15,74+fy);c.quadraticCurveTo(fx*1.15,77+fy,3+fx*1.15,74+fy);c.stroke();
-    // joues
-    c.fillStyle="rgba(255,122,138,.36)";c.beginPath();c.ellipse(-25+fx*.8,78+fy,7,4.5,0,0,7);c.fill();c.beginPath();c.ellipse(25+fx*.8,78+fy,7,4.5,0,0,7);c.fill();
-    // bouche : ouverture = jaw, sourire = smile
-    const mo=clamp(F.jaw,0,1),sm=clamp(F.smile,0,1),mx=fx*1.05,my=83+fy,w=11+sm*4;
-    if(mo<.06){c.strokeStyle="#7a2420";c.lineWidth=3;c.beginPath();c.moveTo(-w+mx,my-sm*2);c.quadraticCurveTo(mx,my+4+sm*5,w+mx,my-sm*2);c.stroke()}
-    else{const h=3+mo*13;c.fillStyle="#6a1f1b";c.beginPath();c.moveTo(-w+mx,my-sm*2);c.quadraticCurveTo(mx,my-2-sm,w+mx,my-sm*2);c.quadraticCurveTo(mx,my+h*1.5,-w+mx,my-sm*2);c.fill();
-      c.save();c.clip();c.fillStyle="#fff";c.fillRect(-w+mx,my-4,w*2,3.4);c.fillStyle="#ff7b7b";c.beginPath();c.ellipse(mx,my+h*1.2,w*.6,h*.45,0,0,7);c.fill();c.restore()}
-    // reflet brillant
-    c.fillStyle="rgba(255,255,255,.12)";c.beginPath();c.ellipse(-16-yaw*8,38,11,5,-.4,0,7);c.fill();
+    c.strokeStyle=INK;c.lineWidth=2.6;c.beginPath();c.moveTo(-3.5+fx*1.15,76+fy);c.quadraticCurveTo(fx*1.15,79+fy,3.5+fx*1.15,76+fy);c.stroke();
+    c.fillStyle="rgba(255,110,130,.45)";c.beginPath();c.ellipse(-27+fx*.8,79+fy,7,4.2,0,0,7);c.fill();c.beginPath();c.ellipse(27+fx*.8,79+fy,7,4.2,0,0,7);c.fill();
+    // bouche
+    const mo=clamp(F.jaw,0,1),sm=clamp(F.smile,0,1),mx=fx*1.05,my=86+fy,w=11+sm*5;
+    if(mo<.06){c.strokeStyle=INK;c.lineWidth=3.4;c.beginPath();c.moveTo(-w+mx,my-sm*3);c.quadraticCurveTo(mx,my+5+sm*6,w+mx,my-sm*3);c.stroke()}
+    else{const h=3+mo*14;c.beginPath();c.moveTo(-w+mx,my-sm*3);c.quadraticCurveTo(mx,my-2-sm,w+mx,my-sm*3);c.quadraticCurveTo(mx,my+h*1.6,-w+mx,my-sm*3);c.closePath();shape(c,"#5a1715",3);
+      c.save();c.clip();c.fillStyle="#fff";c.fillRect(-w+mx,my-5,w*2,4.4);c.fillStyle="#ff7b7b";c.beginPath();c.ellipse(mx,my+h*1.3,w*.6,h*.5,0,0,7);c.fill();c.restore()}
     c.restore();
     c.restore();
   }
   function hair(c,yaw,pit,hc){
-    const fx=yaw*9,fy=pit*4,hi=sh(hc,.28);
-    c.fillStyle=hc;
-    if(AV.hair==="rase"){c.globalAlpha=.85;c.beginPath();c.ellipse(fx*.4,44+fy,37,24,0,Math.PI,0);c.fill();c.globalAlpha=1;return}
-    c.beginPath();c.moveTo(-36,52);c.quadraticCurveTo(-36,16,fx*.5,15+fy);c.quadraticCurveTo(36,16,36,52);c.quadraticCurveTo(32,38,22,34);c.quadraticCurveTo(0,28,-22,34);c.quadraticCurveTo(-32,38,-36,52);c.fill();
-    if(AV.hair==="boucles"){[-26,-16,-6,4,14,24].forEach((x,i)=>{c.beginPath();c.arc(x+fx*.6,(i%2?20:23)+fy,7,0,7);c.fill()})}
-    if(AV.hair==="nattes"){[-24,-12,0,12,24].forEach(x=>{c.beginPath();c.moveTo(x-3+fx*.5,22+fy);c.lineTo(x+fx*.5,34+fy);c.lineWidth=5;c.strokeStyle=hc;c.stroke()})}
-    c.strokeStyle=hi;c.lineWidth=3;c.lineCap="round";c.globalAlpha=.7;c.beginPath();c.moveTo(-20+fx*.6,24+fy);c.quadraticCurveTo(-4+fx*.6,17+fy,14+fx*.6,21+fy);c.stroke();c.globalAlpha=1;
+    const fx=yaw*9,fy=pit*4;
+    if(AV.hair==="rase"){c.beginPath();c.ellipse(fx*.4,45+fy,38,26,0,Math.PI,0);c.closePath();c.globalAlpha=.9;shape(c,hc,0);c.globalAlpha=1;return}
+    c.beginPath();c.moveTo(-39,54);c.quadraticCurveTo(-40,14,fx*.5,13+fy);c.quadraticCurveTo(40,14,39,54);c.quadraticCurveTo(34,38,22,33);c.quadraticCurveTo(0,27,-22,33);c.quadraticCurveTo(-34,38,-39,54);c.closePath();shape(c,hc,3.4);
+    if(AV.hair==="boucles"){[-28,-17,-6,5,16,27].forEach((x,k)=>{c.beginPath();c.arc(x+fx*.6,(k%2?18:21)+fy,8,0,7);shape(c,hc,3)})}
+    if(AV.hair==="nattes"){c.strokeStyle=sh(hc,.25);c.lineWidth=3;[-24,-12,0,12,24].forEach(x=>{c.beginPath();c.moveTo(x-3+fx*.5,20+fy);c.lineTo(x+fx*.5,32+fy);c.stroke()})}
+    c.strokeStyle=sh(hc,.35);c.lineWidth=3.4;c.beginPath();c.moveTo(-20+fx*.6,23+fy);c.quadraticCurveTo(-4+fx*.6,16+fy,12+fx*.6,20+fy);c.stroke();
   }
 
   /* ---------- les décors ---------- */
@@ -4019,7 +4015,7 @@ const STUDIO=(()=>{
   let stream=null,video=null,lmk=null,lmkLoading=false,lastVT=-1,raf=0,canvas=null,ctx=null,micStream=null,an=null,anBuf=null,actx=null;
   const F={yaw:0,pitch:0,roll:0,jaw:0,smile:.3,brow:0,bl:0,br:0,lookX:0,lookY:0,talk:false};
   const T={yaw:0,pitch:0,roll:0,jaw:0,smile:.3,brow:0,bl:0,br:0};
-  let camErr="",tracked=false,lastFace=0,nextBlink=0,blinkT=0,micLevel=0,listening=false;
+  let camErr="",camOk=false,lmkState="",tracked=false,lastFace=0,nextBlink=0,blinkT=0,micLevel=0,listening=false;
   async function startCam(){
     stopCam();
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return "nocam";
@@ -4034,12 +4030,12 @@ const STUDIO=(()=>{
       catch(e){stream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:true,audio:false})}
       if(!id){try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");const o=devs.find(d=>/osmo|pocket|dji/i.test(d.label));if(o&&!ST.cam){stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:o.deviceId},width:{ideal:640},height:{ideal:480}},audio:AUD})}}catch(e){}}
       if(stream.getAudioTracks().length)useAudio(stream);
-      video=document.createElement("video");video.muted=true;video.playsInline=true;video.srcObject=stream;await video.play();
-      const pv=$("#stuprev");if(pv){pv.srcObject=stream;pv.play().catch(()=>{})}
+      video=$("#stuprev")||document.createElement("video");video.muted=true;video.playsInline=true;video.srcObject=stream;await video.play(); // vidéo affichée dans la page : Edge la met bien à jour
+      camOk=true;
       loadFace();return "ok";
     }catch(e){camErr=e&&e.name||"";return "denied"}
   }
-  function stopCam(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){};stream=null;video=null;tracked=false}
+  function stopCam(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){};stream=null;video=null;tracked=false;camOk=false}
   async function loadFace(){
     if(lmk||lmkLoading)return;lmkLoading=true;setInfo("⏳ Je prépare ton avatar magique…");
     const V="1.4.0",B=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${V}`;
@@ -4048,8 +4044,8 @@ const STUDIO=(()=>{
       const fs=await m.FilesetResolver.forVisionTasks(B+"/wasm");
       const opt=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",delegate:d},runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:true});
       try{lmk=await m.FaceLandmarker.createFromOptions(fs,opt("GPU"))}catch(e){lmk=await m.FaceLandmarker.createFromOptions(fs,opt("CPU"))}
-      setInfo("");
-    }catch(e){setInfo("Sans internet, ton avatar bouge avec ta voix 🎙️");}
+      lmkState="ok";setInfo("");
+    }catch(e){lmkState="err";setInfo("Le suivi du visage n’a pas pu se charger (internet ?) : ton avatar bouge avec ta voix 🎙️");}
     lmkLoading=false;
   }
   function track(now){
@@ -4087,6 +4083,7 @@ const STUDIO=(()=>{
     if(!canvas||!canvas.isConnected){stop();return}
     const t=(now-t0)/1000;
     track(now);
+    if(now-(frame.st||0)>400){frame.st=now;const el=$("#stucamst");if(el)el.textContent=(camOk?"📷 ✅":"📷 ❌")+"  "+(lmkState==="ok"?(tracked?"🙂 visage vu":"🙂 cherche ton visage…"):lmkState==="err"?"🙂 ❌":"🙂 ⏳")}
     micLevel=lerp(micLevel,readMic(),.5);
     if(!tracked){ // sans caméra : il bouge tout seul et sa bouche suit sa voix
       T.yaw=Math.sin(t*.5)*.25+(owlTalk?.35:0);T.pitch=Math.sin(t*.7)*.12;T.roll=Math.sin(t*.4)*.05;
@@ -4142,7 +4139,7 @@ const STUDIO=(()=>{
     rec.onend=()=>{recOn=false;refreshState();if(talkOn&&$("#stu.on"))setTimeout(listen,errWait)};
     try{rec.start()}catch(e){}
   }
-  function refreshState(){listening=talkOn&&recOn&&!busy&&!owlTalk;state(!talkOn?"Parler":busy?"Le Hibou réfléchit…":owlTalk?"Le Hibou parle…":recOn?"Je t’écoute… parle !":"J’allume le micro…")}
+  function refreshState(){listening=talkOn&&recOn&&!busy&&!owlTalk;state(!talkOn?"Le micro est coupé":busy?"Le Hibou réfléchit…":owlTalk?"Le Hibou parle…":recOn?"Je t’écoute… parle !":"J’allume le micro…")}
 
   /* ---------- l'écran ---------- */
   let box=null;
@@ -4151,18 +4148,19 @@ const STUDIO=(()=>{
     box.innerHTML=`<div class="stustage"><canvas id="stucv"></canvas>
       <div class="stubub me" id="stume"></div>
       <div id="stuowlbox">${OWL}</div><div class="stubub owl" id="stuowl"></div>
-      <video id="stuprev" muted playsinline ${ST.cv?"":"hidden"}></video>
+      <video id="stuprev" muted playsinline class="${ST.cv?"":"off"}"></video><div id="stucamst"></div>
       <div id="stuinfo" hidden></div>
       <button class="hb stux" aria-label="Fermer">✖️</button>
       <div class="stuscn">${SCENES.map(s=>`<button data-k="${s.k}" class="${s.k===ST.scene?"on":""}" title="${esc(s.n)}">${s.e}</button>`).join("")}</div>
     </div>
-    <div class="stubar"><button class="stutalk" id="stumic" aria-label="Parler"><span class="em">🎙️</span><b id="stustate">Parler</b></button><button class="hb" id="stucam" aria-label="Voir ma caméra">📷</button></div>`;
+    <div class="stubar"><div class="stutalk" id="stumic"><span class="em">🎙️</span><b id="stustate">J’allume le micro…</b></div><button class="hb" id="stuav2" aria-label="Changer mon avatar">🎨</button><button class="hb" id="stucam" aria-label="Voir ma caméra">📷</button></div>`;
     box.classList.add("on");document.body.classList.add("stuon");hush();GEM.warm();
     canvas=$("#stucv");ctx=canvas.getContext("2d");fit();
     box.querySelector(".stux").onclick=close;
     // un seul bouton : on l'appuie une fois, puis la conversation continue toute seule (sans écrire, sans recliquer)
-    $("#stumic").onclick=()=>{if(talkOn){talkOn=false;try{rec&&rec.abort()}catch(e){};refreshState()}else listen()};
-    $("#stucam").onclick=()=>{ST.cv=!ST.cv;saveSt();$("#stuprev").hidden=!ST.cv};
+    $("#stuav2").onclick=()=>{close()}; // retour à la page de l'avatar (derrière le studio)
+    $("#stucam").onclick=()=>{ST.cv=!ST.cv;saveSt();$("#stuprev").classList.toggle("off",!ST.cv);$("#stucamst").classList.toggle("off",!ST.cv)};
+    $("#stucamst").classList.toggle("off",!ST.cv);
     box.querySelectorAll(".stuscn button").forEach(b=>b.onclick=()=>{ST.scene=b.dataset.k;saveSt();box.querySelectorAll(".stuscn button").forEach(x=>x.classList.toggle("on",x===b))});
     window.addEventListener("resize",fit);
     cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(frame);
@@ -4184,7 +4182,7 @@ const STUDIO=(()=>{
   }
 
   /* ---------- la page du studio (préparer son avatar) ---------- */
-  function page(){
+  function page(silent){
     title("Le studio magique");
     const sw=(arr,key,cls="")=>arr.map(v=>`<button class="stusw ${cls}" data-key="${key}" data-v="${v}" style="background:${v}" aria-label="${v}"></button>`).join("");
     view.innerHTML=`<h1>🎭 Le studio magique</h1><p class="lead">Ton avatar fait comme toi devant la caméra, et tu parles avec le Hibou !</p>
@@ -4208,11 +4206,11 @@ const STUDIO=(()=>{
     (navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices?navigator.mediaDevices.enumerateDevices():Promise.resolve([])).then(ds=>{ds.filter(d=>d.kind==="videoinput").forEach((d,i)=>{const o=document.createElement("option");o.value=d.deviceId;o.textContent=d.label||("Caméra "+(i+1));if(d.deviceId===ST.cam)o.selected=true;sel.appendChild(o)})}).catch(()=>{});
     sel.onchange=()=>{ST.cam=sel.value;saveSt()};
     $("#stugo").onclick=open;
-    say("Bienvenue dans le studio magique ! Choisis ta couleur de peau, tes cheveux et ton t-shirt. Puis entre dans le studio pour parler avec le Hibou !");
+    if(!silent)say("Choisis ta couleur de peau, tes cheveux et ton t-shirt. Puis entre dans le studio pour parler avec le Hibou !");
   }
   return {open,close,page,drawAvatar};
 })();
-function studio(){STUDIO.page()}
+function studio(){STUDIO.page(true);STUDIO.open()} // on entre directement : il suffit de parler
 /*STUDIO-END*/
 
 /* ---------- appli installable (hors ligne) ---------- */
