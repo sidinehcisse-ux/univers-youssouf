@@ -307,8 +307,19 @@ if ($true) {
   # Demande du parent (déc. 2026) : plus de plein écran verrouillé, l'appli s'ouvre à jour dans une fenêtre, sans code
   $edgeF = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
   $pageF = "file:///" + ($Dest -replace '\\','/') + "/index.html"
+  # Studio magique : l'univers parle à l'IA du PC (Ollama, comme Jarvis), sans limite de questions
+  try {
+    $oa = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama app.exe"
+    if ([Environment]::GetEnvironmentVariable("OLLAMA_ORIGINS","User") -ne "*") {
+      [Environment]::SetEnvironmentVariable("OLLAMA_ORIGINS","*","User"); $env:OLLAMA_ORIGINS = "*"
+      Get-Process -Name "ollama app","ollama" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800
+      Write-Log "Ollama : l'univers peut maintenant lui parler (OLLAMA_ORIGINS)"
+    }
+    $env:OLLAMA_ORIGINS = "*"
+    if ((Test-Path $oa) -and -not (Get-Process -Name "ollama app","ollama" -ErrorAction SilentlyContinue)) { Start-Process -FilePath $oa -WindowStyle Hidden }
+  } catch { Write-Log ("Ollama : " + $_) }
   $profF = Join-Path $Dest "profil"
-  if ($edgeF) { Start-Process -FilePath $edgeF -ArgumentList "--app=`"$pageF`" --user-data-dir=`"$profF`" --start-maximized --allow-file-access-from-files --autoplay-policy=no-user-gesture-required" }
+  if ($edgeF) { Start-Process -FilePath $edgeF -ArgumentList "--app=`"$pageF`" --user-data-dir=`"$profF`" --start-maximized --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream" }
   else { [Windows.Forms.MessageBox]::Show("Microsoft Edge est introuvable sur ce PC.","L'univers de Youssouf") | Out-Null }
   exit
 }
