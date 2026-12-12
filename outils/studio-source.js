@@ -287,10 +287,12 @@ const STUDIO=(()=>{
     window.addEventListener("resize",fit);
     cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(frame);
     startCam().then(s=>{if(s!=="ok")setInfo(s==="denied"?"Pas de caméra : ton avatar bouge avec ta voix 🎙️":"")});
-    const hi=GEM.on()?"Hou hou ! Bienvenue dans le studio magique, Youssouf ! Bouge la tête, fais un sourire : ton avatar fait comme toi ! Maintenant, parle-moi : pose-moi toutes tes questions !":"Hou hou ! Je dors encore. Papa ou maman doit me réveiller dans les Réglages parents.";
-    talkOn=GEM.on();
-    if(talkOn)listen(); // le micro est demandé une seule fois, dès l'entrée
-    setTimeout(()=>owlSay(hi),500);
+    GEM.autoLocal().then(()=>{if(!$("#stu.on"))return;
+      const hi=GEM.ready()?"Hou hou ! Bienvenue dans le studio magique, Youssouf ! Bouge la tête, fais un sourire : ton avatar fait comme toi ! Maintenant, parle-moi : pose-moi toutes tes questions !":"Hou hou ! Je dors encore. Papa ou maman doit me réveiller dans les Réglages parents.";
+      talkOn=GEM.ready();
+      if(talkOn)listen(); // le micro est demandé une seule fois, dès l'entrée
+      setTimeout(()=>owlSay(hi),500);
+    });
   }
   function stop(){cancelAnimationFrame(raf);raf=0}
   function close(){

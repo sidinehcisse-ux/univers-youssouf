@@ -316,6 +316,12 @@ if ($true) {
       Write-Log "Ollama : l'univers peut maintenant lui parler (OLLAMA_ORIGINS)"
     }
     $env:OLLAMA_ORIGINS = "*"
+    # Ollama lancé sans l'autorisation (ex. ouvert à la main avant le réglage) : on le relance avec
+    if (Get-Process -Name "ollama app","ollama" -ErrorAction SilentlyContinue) {
+      $bloque = $false
+      try { Invoke-WebRequest -Uri "http://127.0.0.1:11434/api/tags" -Headers @{ Origin = "null" } -UseBasicParsing -TimeoutSec 5 | Out-Null } catch { if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 403) { $bloque = $true } }
+      if ($bloque) { Get-Process -Name "ollama app","ollama" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800; Write-Log "Ollama relancé avec l'autorisation pour l'univers" }
+    }
     if ((Test-Path $oa) -and -not (Get-Process -Name "ollama app","ollama" -ErrorAction SilentlyContinue)) { Start-Process -FilePath $oa -WindowStyle Hidden }
   } catch { Write-Log ("Ollama : " + $_) }
   $profF = Join-Path $Dest "profil"
