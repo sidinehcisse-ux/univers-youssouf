@@ -540,7 +540,10 @@ body.stuon #bAsk{opacity:0;pointer-events:none}
 #stu .stubar input{flex:1;font-size:20px;padding:12px 16px;border-radius:999px;border:0;min-width:0}
 #stu .stubar .mic,#stu .stubar .send{width:64px;height:64px;border-radius:50%;border:0;font-size:30px;cursor:pointer;background:#ffd84d;flex:none}
 #stu .stubar .send{background:#5ad18a;width:56px;height:56px;font-size:24px}
-#stu .stubar .mic.on{background:#ff5d5d;animation:pulse 1s infinite}
+#stu .stubar{justify-content:center}
+#stu .stutalk{flex:1;max-width:620px;display:flex;align-items:center;justify-content:center;gap:14px;border:0;border-radius:999px;background:#ffd84d;color:#1f2a44;font-size:clamp(22px,2.6vw,32px);padding:12px 26px;cursor:pointer;box-shadow:0 6px 0 #d9a91c}
+#stu .stutalk .em{font-size:1.3em}
+#stu .stutalk.on{background:#5ad18a;box-shadow:0 6px 0 #2f9c5c;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,93,93,.25)}}
 .stuprep{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:center}
 .stuprevav canvas{width:min(300px,70vw);height:auto;background:radial-gradient(circle at 50% 40%,#fff6d6,#ffe0a3);border-radius:24px}
@@ -4093,31 +4096,34 @@ const STUDIO=(()=>{
   function setInfo(t){const el=$("#stuinfo");if(el){el.textContent=t;el.hidden=!t}}
 
   /* ---------- la conversation ---------- */
-  let rec=null,busy=false,silent=0;
+  let rec=null,busy=false,talkOn=false;
+  function state(t){const el=$("#stustate");if(el)el.textContent=t;const m=$("#stumic");m&&m.classList.toggle("on",talkOn)}
   function bubble(who,txt){const el=$(who==="me"?"#stume":"#stuowl");if(!el)return;el.textContent=txt;el.classList.toggle("on",!!txt)}
   function owlSay(t,cb){owlTalk=true;const o=$("#stuowlbox");o&&o.classList.add("talk");bubble("owl",t);say(t,()=>{owlTalk=false;o&&o.classList.remove("talk");cb&&cb()})}
   async function ask(q){
     q=(q||"").trim();if(!q||busy)return;busy=true;bubble("me",q);
-    const o=$("#stuowlbox");o&&o.classList.add("think");bubble("owl","…");
+    const o=$("#stuowlbox");o&&o.classList.add("think");bubble("owl","…");state("Le Hibou réfléchit…");
     const sc=SCENES.find(s=>s.k===ST.scene);
     const r=await GEM.ask(q,sc?("le studio magique, décor : "+sc.n):"");
     if(!r.logged)GEM.log(q,r.err?("[erreur "+r.err+"] "+(r.detail||"")):r.txt);
     o&&o.classList.remove("think");
     const t=r.txt||({nokey:"Papa ou maman doit d’abord me réveiller dans les Réglages parents.",net:"Je n’arrive pas à aller sur internet.",key:"Ma clé magique ne marche pas. Papa ou maman doit la vérifier.",quota:"J’ai répondu à trop de questions ! Attends une minute.",local:"L’intelligence de l’ordinateur ne répond pas. Papa doit allumer Ollama.",empty:"Hou hou… je n’ai pas compris. Tu peux redire ?"}[r.err]||"Hou hou… réessaie dans un petit moment.");
     busy=false;
-    owlSay(t,()=>{if(ST.conv&&!r.err&&$("#stu.on"))setTimeout(()=>listen(true),400)});
+    state("Le Hibou parle…");
+    owlSay(t,()=>{if(talkOn&&$("#stu.on"))setTimeout(()=>listen(true),350);else state("Parler")});
   }
   function listen(auto){
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR){setInfo("Ici, le micro ne marche pas : écris ta question en bas.");return}
+    if(!SR){setInfo("Le micro ne marche pas ici : ouvre l’univers avec son icône (Microsoft Edge).");return}
     if(busy)return;hush();owlTalk=false;
     try{rec&&rec.abort()}catch(e){}
     rec=new SR();rec.lang="fr-FR";rec.interimResults=true;rec.maxAlternatives=1;
-    let final="";listening=true;startMic();$("#stumic").classList.add("on");bubble("me","🎙️ Je t’écoute…");
+    let final="";listening=true;startMic();state("Je t’écoute… parle !");bubble("me","🎙️ …");
     rec.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript;bubble("me",t);if(e.results[e.results.length-1].isFinal)final=t};
-    rec.onerror=()=>{};
-    rec.onend=()=>{listening=false;const m=$("#stumic");m&&m.classList.remove("on");
-      if(final){silent=0;ask(final)}else{bubble("me","");if(auto&&++silent<2&&$("#stu.on"))setTimeout(()=>listen(true),300);else silent=0}};
+    let errWait=250;
+    rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){talkOn=false;setInfo("Le micro est bloqué : autorise le micro pour l’univers.")}else if(e.error==="network"){errWait=3000;setInfo("Le micro a besoin d’internet pour comprendre.")}else if(e.error==="audio-capture"){talkOn=false;setInfo("Aucun micro trouvé : branche la DJI Osmo Pocket ou un micro.")}};
+    rec.onend=()=>{listening=false;if(errWait===250)setInfo("");
+      if(final){ask(final)}else{bubble("me","");if(talkOn&&$("#stu.on"))setTimeout(()=>listen(true),errWait);else state("Parler")}}; // silence : on réécoute, sans limite
     try{rec.start()}catch(e){listening=false}
   }
 
@@ -4133,24 +4139,24 @@ const STUDIO=(()=>{
       <button class="hb stux" aria-label="Fermer">✖️</button>
       <div class="stuscn">${SCENES.map(s=>`<button data-k="${s.k}" class="${s.k===ST.scene?"on":""}" title="${esc(s.n)}">${s.e}</button>`).join("")}</div>
     </div>
-    <div class="stubar"><button class="mic" id="stumic" aria-label="Parler">🎙️</button><input id="stuin" placeholder="Parle ou écris ta question…" autocomplete="off" enterkeyhint="send"><button class="send" id="stusend" aria-label="Envoyer">➤</button><button class="hb" id="stucam" aria-label="Voir ma caméra">📷</button></div>`;
+    <div class="stubar"><button class="stutalk" id="stumic" aria-label="Parler"><span class="em">🎙️</span><b id="stustate">Parler</b></button><button class="hb" id="stucam" aria-label="Voir ma caméra">📷</button></div>`;
     box.classList.add("on");document.body.classList.add("stuon");hush();
     canvas=$("#stucv");ctx=canvas.getContext("2d");fit();
     box.querySelector(".stux").onclick=close;
-    $("#stumic").onclick=()=>listen(false);
-    $("#stusend").onclick=()=>{ask($("#stuin").value);$("#stuin").value=""};
-    $("#stuin").onkeydown=e=>{if(e.key==="Enter"){ask($("#stuin").value);$("#stuin").value=""}};
+    // un seul bouton : on l'appuie une fois, puis la conversation continue toute seule (sans écrire, sans recliquer)
+    $("#stumic").onclick=()=>{if(talkOn){talkOn=false;try{rec&&rec.abort()}catch(e){};state("Parler")}else{talkOn=true;listen(true)}};
     $("#stucam").onclick=()=>{ST.cv=!ST.cv;saveSt();$("#stuprev").hidden=!ST.cv};
     box.querySelectorAll(".stuscn button").forEach(b=>b.onclick=()=>{ST.scene=b.dataset.k;saveSt();box.querySelectorAll(".stuscn button").forEach(x=>x.classList.toggle("on",x===b))});
     window.addEventListener("resize",fit);
     cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(frame);
     startCam().then(s=>{if(s!=="ok")setInfo(s==="denied"?"Pas de caméra : ton avatar bouge avec ta voix 🎙️":"")});
-    const hi=GEM.on()?"Hou hou ! Bienvenue dans le studio magique, Youssouf ! Bouge la tête, fais un sourire : ton avatar fait comme toi ! Appuie sur le micro et pose-moi une question.":"Hou hou ! Je dors encore. Papa ou maman doit me réveiller dans les Réglages parents.";
-    setTimeout(()=>owlSay(hi,()=>{if(GEM.on()&&ST.conv)listen(true)}),500);
+    const hi=GEM.on()?"Hou hou ! Bienvenue dans le studio magique, Youssouf ! Bouge la tête, fais un sourire : ton avatar fait comme toi ! Maintenant, parle-moi : pose-moi toutes tes questions !":"Hou hou ! Je dors encore. Papa ou maman doit me réveiller dans les Réglages parents.";
+    talkOn=GEM.on();state(talkOn?"Le Hibou parle…":"Parler");
+    setTimeout(()=>owlSay(hi,()=>{if(talkOn&&$("#stu.on"))listen(true)}),500);
   }
   function stop(){cancelAnimationFrame(raf);raf=0}
   function close(){
-    try{rec&&rec.abort()}catch(e){};hush();stop();stopCam();stopMic();listening=false;owlTalk=false;busy=false;
+    talkOn=false;try{rec&&rec.abort()}catch(e){};hush();stop();stopCam();stopMic();listening=false;owlTalk=false;busy=false;
     window.removeEventListener("resize",fit);if(box){box.classList.remove("on");box.innerHTML=""}document.body.classList.remove("stuon");canvas=null;
   }
 
@@ -4167,7 +4173,6 @@ const STUDIO=(()=>{
        <b>Mon t-shirt</b><div class="row">${sw(SHIRTS,"shirt")}</div>
        <label class="row" style="gap:8px"><input type="checkbox" id="stulun" ${AV.lunettes?"checked":""}> 👓 Des lunettes</label>
        <b>La caméra</b><div class="row"><select id="stucamsel" style="font-size:17px;padding:8px;border-radius:12px;max-width:100%"><option value="">Automatique (DJI Osmo Pocket si branchée)</option></select></div>
-       <label class="row" style="gap:8px"><input type="checkbox" id="stuconv" ${ST.conv?"checked":""}> 🗣️ Conversation sans toucher (le micro se rallume tout seul)</label>
       </div></div>
      <div class="row" style="justify-content:center;margin:14px 0"><button class="btn" id="stugo" style="font-size:26px;padding:14px 34px">✨ Entrer dans le studio</button></div>
      <p style="text-align:center;opacity:.8;font-size:15px">🔒 L’image de la caméra reste dans l’appareil : elle n’est envoyée nulle part.</p>`;
@@ -4176,7 +4181,6 @@ const STUDIO=(()=>{
     view.querySelectorAll(".stusw").forEach(b=>b.onclick=()=>{AV[b.dataset.key]=b.dataset.v;saveAv()});
     view.querySelectorAll(".stuh").forEach(b=>b.onclick=()=>{AV.hair=b.dataset.h;saveAv();view.querySelectorAll(".stuh").forEach(x=>x.classList.toggle("on",x===b))});
     $("#stulun").onchange=e=>{AV.lunettes=e.target.checked;saveAv()};
-    $("#stuconv").onchange=e=>{ST.conv=e.target.checked;saveSt()};
     const sel=$("#stucamsel");
     (navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices?navigator.mediaDevices.enumerateDevices():Promise.resolve([])).then(ds=>{ds.filter(d=>d.kind==="videoinput").forEach((d,i)=>{const o=document.createElement("option");o.value=d.deviceId;o.textContent=d.label||("Caméra "+(i+1));if(d.deviceId===ST.cam)o.selected=true;sel.appendChild(o)})}).catch(()=>{});
     sel.onchange=()=>{ST.cam=sel.value;saveSt()};
