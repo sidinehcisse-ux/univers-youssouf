@@ -325,7 +325,17 @@ if ($true) {
     if ((Test-Path $oa) -and -not (Get-Process -Name "ollama app","ollama" -ErrorAction SilentlyContinue)) { Start-Process -FilePath $oa -WindowStyle Hidden }
   } catch { Write-Log ("Ollama : " + $_) }
   $profF = Join-Path $Dest "profil"
-  if ($edgeF) { Start-Process -FilePath $edgeF -ArgumentList "--app=`"$pageF`" --user-data-dir=`"$profF`" --start-maximized --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream" }
+  # Caméra (DJI Osmo Pocket 3) et micro autorisés d'office pour l'univers : plus de fenêtre « Autoriser »
+  try {
+    foreach ($k in @("AudioCaptureAllowedUrls","VideoCaptureAllowedUrls")) {
+      $rk = "HKCU:\Software\Policies\Microsoft\Edge\$k"
+      New-Item -Path $rk -Force -ErrorAction Stop | Out-Null
+      New-ItemProperty -Path $rk -Name "1" -Value "file:///*" -PropertyType String -Force -ErrorAction Stop | Out-Null
+    }
+  } catch { Write-Log ("Autorisations Edge : " + $_) }
+  # Un Edge de l'univers resté ouvert en arrière-plan garderait les anciens réglages : on le ferme avant de relancer
+  try { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$profF*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Start-Sleep -Milliseconds 600 } catch {}
+  if ($edgeF) { Start-Process -FilePath $edgeF -ArgumentList "--app=`"$pageF`" --user-data-dir=`"$profF`" --start-maximized --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream --disable-background-mode" }
   else { [Windows.Forms.MessageBox]::Show("Microsoft Edge est introuvable sur ce PC.","L'univers de Youssouf") | Out-Null }
   exit
 }

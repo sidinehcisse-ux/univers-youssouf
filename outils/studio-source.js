@@ -142,7 +142,7 @@ const STUDIO=(()=>{
   let stream=null,video=null,lmk=null,lmkLoading=false,lastVT=-1,raf=0,canvas=null,ctx=null,micStream=null,an=null,anBuf=null,actx=null;
   const F={yaw:0,pitch:0,roll:0,jaw:0,smile:.3,brow:0,bl:0,br:0,lookX:0,lookY:0,talk:false};
   const T={yaw:0,pitch:0,roll:0,jaw:0,smile:.3,brow:0,bl:0,br:0};
-  let tracked=false,lastFace=0,nextBlink=0,blinkT=0,micLevel=0,listening=false;
+  let camErr="",tracked=false,lastFace=0,nextBlink=0,blinkT=0,micLevel=0,listening=false;
   async function startCam(){
     stopCam();
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return "nocam";
@@ -150,7 +150,9 @@ const STUDIO=(()=>{
       let devs=[];try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput")}catch(e){}
       let id=ST.cam&&devs.find(d=>d.deviceId===ST.cam)?ST.cam:"";
       if(!id){const o=devs.find(d=>/osmo|pocket|dji/i.test(d.label));if(o)id=o.deviceId}
-      const AUD={echoCancellation:true,noiseSuppression:true};
+      const am=devsA=>{const o=devsA.find(d=>d.kind==="audioinput"&&/osmo|pocket|dji/i.test(d.label));return o?{deviceId:{exact:o.deviceId}}:{}};
+      let alld=[];try{alld=await navigator.mediaDevices.enumerateDevices()}catch(e){}
+      const AUD=Object.assign({echoCancellation:true,noiseSuppression:true},am(alld));
       try{stream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:{ideal:640},height:{ideal:480}}:{width:{ideal:640},height:{ideal:480},facingMode:"user"},audio:AUD})} // caméra + micro en une seule autorisation
       catch(e){stream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id}}:true,audio:false})}
       if(!id){try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");const o=devs.find(d=>/osmo|pocket|dji/i.test(d.label));if(o&&!ST.cam){stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:o.deviceId},width:{ideal:640},height:{ideal:480}},audio:AUD})}}catch(e){}}
@@ -158,7 +160,7 @@ const STUDIO=(()=>{
       video=document.createElement("video");video.muted=true;video.playsInline=true;video.srcObject=stream;await video.play();
       const pv=$("#stuprev");if(pv){pv.srcObject=stream;pv.play().catch(()=>{})}
       loadFace();return "ok";
-    }catch(e){return "denied"}
+    }catch(e){camErr=e&&e.name||"";return "denied"}
   }
   function stopCam(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){};stream=null;video=null;tracked=false}
   async function loadFace(){
@@ -177,7 +179,8 @@ const STUDIO=(()=>{
     if(!lmk||!video||video.readyState<2||video.currentTime===lastVT)return;
     lastVT=video.currentTime;let r;try{r=lmk.detectForVideo(video,now)}catch(e){return}
     const L=r&&r.faceLandmarks&&r.faceLandmarks[0];
-    if(!L){if(now-lastFace>1200)tracked=false;return}
+    if(!L){if(now-lastFace>1200){if(tracked)setInfo("Mets ton visage devant la caméra 🙂");tracked=false}return}
+    if(!tracked&&$("#stuinfo")&&/visage devant/.test($("#stuinfo").textContent))setInfo("");
     tracked=true;lastFace=now;
     const P=i=>({x:1-L[i].x,y:L[i].y}); // miroir : comme dans une glace
     const nose=P(1),le=P(234),re=P(454),top=P(10),chin=P(152),eL=P(33),eR=P(263);
@@ -286,7 +289,10 @@ const STUDIO=(()=>{
     box.querySelectorAll(".stuscn button").forEach(b=>b.onclick=()=>{ST.scene=b.dataset.k;saveSt();box.querySelectorAll(".stuscn button").forEach(x=>x.classList.toggle("on",x===b))});
     window.addEventListener("resize",fit);
     cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(frame);
-    startCam().then(s=>{if(s!=="ok")setInfo(s==="denied"?"Pas de caméra : ton avatar bouge avec ta voix 🎙️":"")});
+    const camTry=()=>startCam().then(s=>{if(s==="ok"){setInfo("");return}
+      const m={NotReadableError:"La caméra est déjà utilisée par une autre appli (DJI Mimo, Teams…) : ferme-la, puis touche ici 🔄",NotAllowedError:"La caméra n’est pas autorisée : ferme l’univers et rouvre-le avec son icône. Touche ici pour réessayer 🔄",NotFoundError:"Aucune caméra trouvée : branche la DJI Osmo Pocket 3 en mode webcam, puis touche ici 🔄",OverconstrainedError:"La caméra choisie n’est plus branchée : touche ici 🔄"}[camErr]||"Pas de caméra : ton avatar bouge avec ta voix 🎙️ (touche ici pour réessayer 🔄)";
+      setInfo(m);const el=$("#stuinfo");if(el)el.onclick=()=>{if(camErr==="OverconstrainedError"){ST.cam="";saveSt()}setInfo("⏳ Je cherche la caméra…");camTry()}});
+    camTry();
     GEM.autoLocal().then(()=>{if(!$("#stu.on"))return;
       const hi=GEM.ready()?"Hou hou ! Bienvenue dans le studio magique, Youssouf ! Bouge la tête, fais un sourire : ton avatar fait comme toi ! Maintenant, parle-moi : pose-moi toutes tes questions !":"Hou hou ! Je dors encore. Papa ou maman doit me réveiller dans les Réglages parents.";
       talkOn=GEM.ready();
