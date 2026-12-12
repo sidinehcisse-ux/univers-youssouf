@@ -3730,21 +3730,25 @@ Règles :
     const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),90000);
     try{
       const msgs=[{role:"system",content:SYS},...hist.slice(-8).map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts[0].text})),{role:"user",content:user}];
-      const r=await fetch(url+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:c.lm,messages:msgs,stream:false,options:{num_predict:400,temperature:.6}}),signal:ac.signal});
+      const post=think=>fetch(url+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({model:c.lm,messages:msgs,stream:false,keep_alive:"30m",options:{num_predict:300,temperature:.6}},think===false?{think:false}:{})),signal:ac.signal});
+      let r=await post(false); // pas de « réflexion » cachée : réponse plus rapide (Qwen 3.5…)
+      if(!r.ok&&r.status===400)r=await post(null);
       const j=await r.json().catch(()=>({}));
       let txt=((j.message&&j.message.content)||"").replace(/<think>[\s\S]*?<\/think>/g,"").replace(/\*\*?|#+\s|`/g,"").trim();
       return r.ok&&txt?txt:null;
     }catch(e){return null}finally{clearTimeout(tm)}
   }
+  // réveille l'IA du PC à l'avance : la première réponse arrive plus vite
+  async function warm(){try{await autoLocal();const c=cfg();if(!c.lm)return;fetch((c.lu||"http://localhost:11434").replace(/\/+$/,"")+"/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:c.lm,prompt:"",keep_alive:"30m"})}).catch(()=>{})}catch(e){}}
   async function localModels(url){try{const r=await fetch((url||"http://localhost:11434").replace(/\/+$/,"")+"/api/tags");const j=await r.json();return (j.models||[]).map(m=>m.name)}catch(e){return null}}
   // sur le PC : si Ollama tourne, on le trouve tout seul (pas de limite de questions)
   let autoTried=false;
   async function autoLocal(){
     if(autoTried||window.AndroidApp||window.AndroidTTS)return;autoTried=true;const c=cfg();if(c.lm||c.noAuto)return;
     const L=await localModels(c.lu);if(!L||!L.length)return;
-    const pref=["llama3.2","llama3.1","qwen2.5","qwen3","mistral","gemma3","gemma2","phi4","llama3"];
+    const pref=["qwen3.5:2b","qwen3.5","llama3.2","qwen3","qwen2.5","gemma3","mistral","llama3.1","gemma2","phi4","llama3"];
     const ok=L.filter(n=>!/embed|vision|llava|minilm|bge|nomic/i.test(n));if(!ok.length)return;
-    const pick=ok.find(n=>pref.some(p=>n.startsWith(p)))||ok[0];
+    let pick=null;for(const p of pref){pick=ok.find(n=>n.startsWith(p));if(pick)break}pick=pick||ok[0];
     set(Object.assign(cfg(),{lm:pick,la:true}));
   }
   async function ask(q,ctx){
@@ -3867,7 +3871,7 @@ Règles :
       $("#gmmsg").textContent=r.txt?"✅ Le Hibou est réveillé !":"❌ "+({local:"L’IA du PC ne répond pas (Ollama est-il lancé ?).",key:"Clé refusée.",net:"Pas d’internet.",quota:"Trop de questions, réessaie dans une minute.",model:"Modèle introuvable : essaie gemini-flash-latest."}[r.err]||"Ça ne marche pas.")+(r.detail?" ("+r.detail+")":"");
       if(r.txt)say(r.txt)};
   }
-  return {open,close,ask,cfg,set,on,refresh,bindSettings,log,autoLocal};
+  return {open,close,ask,cfg,set,on,refresh,bindSettings,log,autoLocal,warm};
 })();
 GEM.refresh();GEM.autoLocal().then(()=>GEM.refresh());
 /*DESIGN27-END*/
@@ -4140,7 +4144,7 @@ const STUDIO=(()=>{
       <div class="stuscn">${SCENES.map(s=>`<button data-k="${s.k}" class="${s.k===ST.scene?"on":""}" title="${esc(s.n)}">${s.e}</button>`).join("")}</div>
     </div>
     <div class="stubar"><button class="stutalk" id="stumic" aria-label="Parler"><span class="em">🎙️</span><b id="stustate">Parler</b></button><button class="hb" id="stucam" aria-label="Voir ma caméra">📷</button></div>`;
-    box.classList.add("on");document.body.classList.add("stuon");hush();
+    box.classList.add("on");document.body.classList.add("stuon");hush();GEM.warm();
     canvas=$("#stucv");ctx=canvas.getContext("2d");fit();
     box.querySelector(".stux").onclick=close;
     // un seul bouton : on l'appuie une fois, puis la conversation continue toute seule (sans écrire, sans recliquer)

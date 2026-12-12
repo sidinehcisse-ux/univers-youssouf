@@ -267,7 +267,7 @@ const STUDIO=(()=>{
       <div class="stuscn">${SCENES.map(s=>`<button data-k="${s.k}" class="${s.k===ST.scene?"on":""}" title="${esc(s.n)}">${s.e}</button>`).join("")}</div>
     </div>
     <div class="stubar"><button class="stutalk" id="stumic" aria-label="Parler"><span class="em">🎙️</span><b id="stustate">Parler</b></button><button class="hb" id="stucam" aria-label="Voir ma caméra">📷</button></div>`;
-    box.classList.add("on");document.body.classList.add("stuon");hush();
+    box.classList.add("on");document.body.classList.add("stuon");hush();GEM.warm();
     canvas=$("#stucv");ctx=canvas.getContext("2d");fit();
     box.querySelector(".stux").onclick=close;
     // un seul bouton : on l'appuie une fois, puis la conversation continue toute seule (sans écrire, sans recliquer)
