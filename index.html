@@ -2512,6 +2512,8 @@ const TV=[
 let tvWin=null;
 function tvOpen(t){
   hush();try{MUS&&MUS.pause&&MUS.pause()}catch(e){}
+  // Sur le PC verrouillé, la télé s'ouvre dans l'univers lui-même (plein écran) ; on revient avec la maison 🏠 en bas à gauche
+  if(/pc=verrou/.test(location.search)){location.href=t.url;return}
   const W=screen.availWidth||1280,H=screen.availHeight||800;
   try{if(tvWin&&!tvWin.closed)tvWin.close()}catch(e){}
   tvWin=window.open(t.url,"uytv",`popup=yes,width=${W},height=${H},left=0,top=0`);
@@ -2520,11 +2522,11 @@ function tvOpen(t){
 }
 function tvKids(){
   title("La télé de Youssouf");
-  view.innerHTML=`<h1>📺 La télé de Youssouf</h1><p class="lead">Touche une télé ! Pour revenir dans ton univers, ferme la fenêtre avec la croix ✖️ en haut à droite.</p>
+  view.innerHTML=`<h1>📺 La télé de Youssouf</h1><p class="lead">Touche une télé ! Pour revenir dans ton univers, touche la maison 🏠 jaune en bas à gauche de l’écran.</p>
   <div class="tvgrid">${TV.map(t=>`<button class="tvc" data-k="${t.k}" style="background:${t.bg}">${t.ic}<b>${t.n}</b><span>${t.s}</span></button>`).join("")}</div>
   <div class="fact" style="margin-top:18px;background:#fff7d6"><span class="em">👨‍👩‍👦</span><div><b>Pour papa ou maman</b><span>La première fois, connecte-toi dans la fenêtre qui s’ouvre (compte YouTube Kids, compte Netflix). La connexion reste enregistrée. Sur Netflix, choisis le profil « Enfants » et mets un code sur les profils des adultes (Netflix → Gérer les profils → Verrouillage du profil). Le temps passé ici compte dans le temps d’écran du Gardien.</span></div></div>`;
   say("La télé de Youssouf ! Choisis YouTube Kids ou Netflix.");
-  view.querySelectorAll(".tvc").forEach(b=>b.onclick=()=>{const t=TV.find(x=>x.k===b.dataset.k);say(t.dit);setTimeout(()=>tvOpen(t),400)});
+  view.querySelectorAll(".tvc").forEach(b=>b.onclick=()=>{const t=TV.find(x=>x.k===b.dataset.k);say(t.dit+" Pour revenir, touche la maison jaune.");setTimeout(()=>tvOpen(t),2600)});
 }
 function cartoons(){
   title("Dessins animés");

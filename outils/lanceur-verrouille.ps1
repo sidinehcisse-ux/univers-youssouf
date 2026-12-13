@@ -14,6 +14,8 @@ $script:logPath = Join-Path $Dest "gardien-erreurs.log"
 function Write-Log([string]$m) { try { Add-Content -Path $script:logPath -Value ("{0:dd/MM HH:mm:ss}  {1}" -f (Get-Date), $m) -Encoding UTF8 } catch {} }
 trap { Write-Log ("ERREUR ligne {0} : {1}" -f $_.InvocationInfo.ScriptLineNumber, $_); continue }
 Write-Log ("Démarrage du gardien" + $(if ($Parent) { " (espace parent)" } elseif ($Fenetre) { " (fenêtre parents)" } else { "" }))
+# Demande du parent (13 déc. 2026) : l'univers s'ouvre TOUJOURS verrouillé (on n'en sort qu'avec Ctrl+Maj+Q et le code parent)
+if ($Fenetre) { $Fenetre = $false }
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, Microsoft.VisualBasic
 [Windows.Forms.Application]::EnableVisualStyles()
 
@@ -281,14 +283,14 @@ function Fix-ParentLnk {
     if (-not $me) { return }
     $ws = New-Object -ComObject WScript.Shell
     $ps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-    $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$me`" -Dest `"$Dest`" -Fenetre"
+    $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$me`" -Dest `"$Dest`""
     $desk = [Environment]::GetFolderPath("Desktop"); $menu = Join-Path ([Environment]::GetFolderPath("StartMenu")) "Programs"
     foreach ($d in @($desk,$menu)) {
       foreach ($n in @("L'univers de Youssouf (parents).lnk","Espace parent - Gardien de Youssouf.lnk","L'univers de Youssouf - VERROUILLÉ.lnk")) { Remove-Item -LiteralPath (Join-Path $d $n) -Force -ErrorAction SilentlyContinue }
       $lnk = Join-Path $d "L'univers de Youssouf.lnk"
       if (Test-Path -LiteralPath $lnk) { $l = $ws.CreateShortcut($lnk); if ($l.Arguments -eq $arg) { continue } }
       $l = $ws.CreateShortcut($lnk); $l.TargetPath = $ps; $l.Arguments = $arg; $l.IconLocation = (Join-Path $Dest "univers.ico"); $l.WorkingDirectory = $Dest
-      $l.Description = "L'univers de Youssouf (se met à jour tout seul)"; $l.WindowStyle = 7; $l.Save()
+      $l.Description = "L'univers de Youssouf (verrouillé : Ctrl+Maj+Q et le code parent pour sortir)"; $l.WindowStyle = 7; $l.Save()
     }
     # Bureau rangé (demande du parent) : les anciens fichiers de l'univers vont dans Documents\Univers de Youssouf - anciens fichiers (rien n'est effacé)
     $arch = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Univers de Youssouf - anciens fichiers"
@@ -296,14 +298,53 @@ function Fix-ParentLnk {
       $src = Join-Path $desk $n
       if (Test-Path -LiteralPath $src) { New-Item -ItemType Directory -Force -Path $arch | Out-Null; $dst = Join-Path $arch $n; if (Test-Path -LiteralPath $dst) { $dst = Join-Path $arch ("{0:yyyyMMdd-HHmm} " -f (Get-Date) + $n) }; Move-Item -LiteralPath $src -Destination $dst -Force }
     }
-    Write-Log "Icônes : une seule icône L'univers de Youssouf (fenêtre, mises à jour automatiques)"
+    Write-Log "Icônes : une seule icône L'univers de Youssouf (verrouillé, mises à jour automatiques)"
   } catch { Write-Log ("Icônes : " + $_) }
 }
 
 Update-App
 Fix-ParentLnk
+function Prep-PC {
+  # Studio magique : l'univers parle à l'IA du PC (Ollama, comme Jarvis), sans limite de questions
+  try {
+    $oa = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama app.exe"
+    if ([Environment]::GetEnvironmentVariable("OLLAMA_ORIGINS","User") -ne "*") {
+      [Environment]::SetEnvironmentVariable("OLLAMA_ORIGINS","*","User"); $env:OLLAMA_ORIGINS = "*"
+      Get-Process -Name "ollama app","ollama" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800
+      Write-Log "Ollama : l'univers peut maintenant lui parler (OLLAMA_ORIGINS)"
+    }
+    $env:OLLAMA_ORIGINS = "*"
+    # Ollama lancé sans l'autorisation (ex. ouvert à la main avant le réglage) : on le relance avec
+    if (Get-Process -Name "ollama app","ollama" -ErrorAction SilentlyContinue) {
+      $bloque = $false
+      try { Invoke-WebRequest -Uri "http://127.0.0.1:11434/api/tags" -Headers @{ Origin = "null" } -UseBasicParsing -TimeoutSec 5 | Out-Null } catch { if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 403) { $bloque = $true } }
+      if ($bloque) { Get-Process -Name "ollama app","ollama" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800; Write-Log "Ollama relancé avec l'autorisation pour l'univers" }
+    }
+    if ((Test-Path $oa) -and -not (Get-Process -Name "ollama app","ollama" -ErrorAction SilentlyContinue)) { Start-Process -FilePath $oa -WindowStyle Hidden }
+  } catch { Write-Log ("Ollama : " + $_) }
+  # Caméra (DJI Osmo Pocket 3) et micro autorisés d'office pour l'univers : plus de fenêtre « Autoriser »
+  try {
+    foreach ($k in @("AudioCaptureAllowedUrls","VideoCaptureAllowedUrls")) {
+      $rk = "HKCU:\Software\Policies\Microsoft\Edge\$k"
+      New-Item -Path $rk -Force -ErrorAction Stop | Out-Null
+      New-ItemProperty -Path $rk -Name "1" -Value "file:///*" -PropertyType String -Force -ErrorAction Stop | Out-Null
+    }
+  } catch { Write-Log ("Autorisations Edge : " + $_) }
+}
+Prep-PC
+# Une seule fois (demande du parent) : démarrage automatique avec Windows, et plus de limite de temps (réglable dans l'espace parent)
+$mk = Join-Path $Dest "verrou-auto.done"
+if (-not $Parent -and -not (Test-Path $mk)) {
+  try {
+    $cmdRun = "`"$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$me`" -Dest `"$Dest`""
+    New-ItemProperty -Path $runKey -Name "GardienYoussouf" -Value $cmdRun -PropertyType String -Force | Out-Null
+    $script:R.actif = $false; Save-Rules
+    Set-Content -Path $mk -Value (Get-Date).ToString("s") -Encoding ASCII
+    Write-Log "Demande du parent : l'univers démarre avec Windows, verrouillé, sans limite de temps"
+  } catch { Write-Log ("Démarrage automatique : " + $_) }
+}
 
-if ($true) {
+if ($Fenetre) {
   # Demande du parent (déc. 2026) : plus de plein écran verrouillé, l'appli s'ouvre à jour dans une fenêtre, sans code
   $edgeF = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe","$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
   $pageF = "file:///" + ($Dest -replace '\\','/') + "/index.html"
@@ -393,7 +434,7 @@ $page = "file:///" + ($Dest -replace '\\','/') + "/index.html?pc=verrou"
 function Stop-Edge { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$profileDir*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force } }
 function Start-Edge {
   Stop-Edge
-  $a2 = "--kiosk `"$page`" --edge-kiosk-type=fullscreen --user-data-dir=`"$profileDir`" --no-first-run --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --disable-features=Translate,msUndersideButton --overscroll-history-navigation=0"
+  $a2 = "--kiosk `"$page`" --edge-kiosk-type=fullscreen --user-data-dir=`"$profileDir`" --no-first-run --use-fake-ui-for-media-stream --test-type --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --disable-features=Translate,msUndersideButton --overscroll-history-navigation=0"
   Start-Process -FilePath $edge -ArgumentList $a2 -PassThru
 }
 function Our-Pids { @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$profileDir*" } | ForEach-Object { [uint32]$_.ProcessId }) }
@@ -420,6 +461,16 @@ $badge.Size = New-Object Drawing.Size(150,44); $badge.BackColor = [Drawing.Color
 $wa = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $badge.Location = New-Object Drawing.Point(($wa.Right - 168), ($wa.Bottom - 64))
 $bl = New-Object Windows.Forms.Label; $bl.Dock = "Fill"; $bl.ForeColor = [Drawing.Color]::White; $bl.Font = New-Object Drawing.Font("Segoe UI",15,[Drawing.FontStyle]::Bold); $bl.TextAlign = "MiddleCenter"; $badge.Controls.Add($bl)
 $badge.Add_FormClosing({ param($s,$e) if (-not $script:quitting) { $e.Cancel = $true } })
+
+# ---------- Bouton maison (en bas à gauche) : revenir dans l'univers depuis la télé (YouTube Kids, Netflix) ----------
+$homeF = New-Object Windows.Forms.Form
+$homeF.FormBorderStyle = "None"; $homeF.TopMost = $true; $homeF.ShowInTaskbar = $false; $homeF.StartPosition = "Manual"
+$homeF.Size = New-Object Drawing.Size(84,84); $homeF.BackColor = [Drawing.Color]::FromArgb(255,200,61); $homeF.Opacity = 0.92
+$homeF.Location = New-Object Drawing.Point(($wa.Left + 14), ($wa.Bottom - 98))
+$hl = New-Object Windows.Forms.Label; $hl.Dock = "Fill"; $hl.Text = [char]::ConvertFromUtf32(0x1F3E0); $hl.Font = New-Object Drawing.Font("Segoe UI Emoji",30); $hl.TextAlign = "MiddleCenter"; $hl.Cursor = [Windows.Forms.Cursors]::Hand; $homeF.Controls.Add($hl)
+$script:goHome = $false
+$hl.Add_Click({ $script:goHome = $true }); $homeF.Add_Click({ $script:goHome = $true })
+$homeF.Add_FormClosing({ param($s,$e) if (-not $script:quitting) { $e.Cancel = $true } })
 
 function Show-Lock([string]$state) {
   switch ($state) {
@@ -450,7 +501,7 @@ function Wanted-State {
 }
 function Quit-All {
   $script:quitting = $true; $timer.Stop(); [KioskHook]::Stop(); Set-TaskMgr $false; Save-Journal; Stop-Edge
-  $lock.Close(); $badge.Close(); $form.Close()
+  $lock.Close(); $badge.Close(); $homeF.Close(); $form.Close()
 }
 
 $form = New-Object Windows.Forms.Form
@@ -464,7 +515,7 @@ $timer.Add_Tick({
   # ----- Espace parent demandé (Ctrl+Maj+Q ou bouton) -----
   if ([KioskHook]::UnlockAsked) {
     [KioskHook]::UnlockAsked = $false; $script:busy = $true; [KioskHook]::Paused = $true
-    $lock.TopMost = $false; $badge.Hide()
+    $lock.TopMost = $false; $badge.Hide(); $homeF.Hide()
     if (Ask-Code) {
       Save-Journal
       $res = Show-Parent $false
@@ -497,7 +548,7 @@ $timer.Add_Tick({
       Hide-Lock; $script:pids = Our-Pids; if ($script:pids.Count -eq 0) { Start-Edge | Out-Null }
       if ($old -eq "pause") { Speak "C'est reparti ! Bon retour dans ton univers." }
     } else {
-      Stop-Edge; $badge.Hide(); Show-Lock $want
+      Stop-Edge; $badge.Hide(); $homeF.Hide(); Show-Lock $want
       if ($want -eq "pause") { Update-App }
       switch ($want) { "fini" { Speak "C'est fini pour aujourd'hui. Bravo Youssouf, à demain !" } "pause" { Speak "C'est la pause ! Lève-toi, bouge et bois un verre d'eau." } "horaire" { Speak "Ce n'est pas l'heure de l'écran." } }
     }
@@ -514,6 +565,8 @@ $timer.Add_Tick({
       $badge.BackColor = if ($rem -le 300) { [Drawing.Color]::FromArgb(230,90,40) } else { [Drawing.Color]::FromArgb(40,60,160) }
       if (-not $badge.Visible) { $badge.Show() }; $badge.TopMost = $true
     } elseif ($badge.Visible) { $badge.Hide() }
+    if ($script:goHome) { $script:goHome = $false; Write-Log "Bouton maison : retour dans l'univers"; Start-Edge | Out-Null; Start-Sleep -Milliseconds 800; $script:pids = Our-Pids }
+    if (-not $homeF.Visible) { $homeF.Show() }; $homeF.TopMost = $true
     # Relance si l'appli a été fermée
     if ($script:tick % 3 -eq 0) { $script:pids = Our-Pids; if ($script:pids.Count -eq 0) { Start-Edge | Out-Null; return } }
     # Remet l'appli devant si autre chose prend la place
