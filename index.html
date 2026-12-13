@@ -130,6 +130,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px
 #ttl{flex:1;font-size:clamp(20px,3.4vw,30px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stars{background:var(--sun);color:#5a3b00;border-radius:999px;padding:6px 14px;font-weight:800;font-size:20px;flex:none}
 main{max-width:1240px;margin:0 auto;padding:clamp(14px,3vw,32px) max(3vw,12px) 60px}
+main.zm{max-width:calc(96vw / var(--z)) !important;padding-left:calc(2vw / var(--z));padding-right:calc(2vw / var(--z))}
 h1,h2{color:#fff;margin:.2em 0 .5em;line-height:1.05;text-wrap:balance}
 h1{font-size:clamp(32px,5vw,52px)} h2{font-size:clamp(26px,3.6vw,38px)}
 .lead{color:#e3eeff;font-size:20px;margin:-.2em 0 1em}
@@ -2085,8 +2086,19 @@ function burst(){
 let stack=[];let timers=[];
 function clearT(){timers.forEach(clearTimeout);timers=[]}
 const EMRE=/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍(?:\p{Extended_Pictographic}|\p{Regional_Indicator})|\p{Emoji_Modifier}|\p{Regional_Indicator})*)\s*|\s*((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator})*)\s*$/u;
+/* Grand écran du PC : on agrandit tout le contenu des pages (textes, cartes, boutons) pour qu'il remplisse l'écran.
+   Pas sur l'accueil (déjà fait pour le grand écran), ni sur les écrans plein écran ou à dessin (canvas). Réglage parents : uy_zoom (auto / 1 / 1.3 / 1.6 / 2). */
+function bigText(){
+  try{const n=cur&&cur.fn&&cur.fn.name;let pref="auto";try{pref=localStorage.getItem("uy_zoom")||"auto"}catch(e){}
+    const ok=!window.AndroidApp&&n&&n!=="home"&&!document.body.classList.contains("nodock")&&!view.querySelector("canvas");
+    let z=1;if(ok)z=pref==="auto"?Math.max(1,Math.min(2.2,innerWidth/1000)):(+pref||1);
+    z=Math.round(z*100)/100;view.style.zoom=z>1?String(z):"";view.style.setProperty("--z",z);view.classList.toggle("zm",z>1);
+  }catch(e){}
+}
+addEventListener("resize",()=>{clearTimeout(bigText.t);bigText.t=setTimeout(bigText,200)});
 function heroize(){
   try{const n=cur&&cur.fn&&cur.fn.name;document.body.classList.toggle("plmode",n==="contes");document.body.classList.toggle("nodock",["maison","contes","dessin","globe","explorer","coloriage","points","courseJeu","ecrTrace","labyrinthe","puzzle","ballons","tresorEtape","vidPlay"].includes(n))}catch(e){}
+  bigText();
   const h1=view.firstElementChild;if(!h1||h1.tagName!=="H1")return;
   let txt=h1.textContent.trim(),icon="";
   const m1=txt.match(/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})[\p{Extended_Pictographic}\p{Regional_Indicator}️‍\p{Emoji_Modifier}]*)\s+/u);
@@ -3642,6 +3654,8 @@ function reglages(){
   <div id="gemset"></div>
   <h2 style="color:var(--ink)">🎵 La musique d’ambiance</h2><p>Les chansons de Youssouf jouent tout doucement. Elles baissent toutes seules quand le narrateur parle, et s’arrêtent pendant les vidéos. Le bouton 🎵 en haut les coupe ou les remet.</p>
   <div class="row" style="margin:8px 0"><b style="width:90px">Volume</b><input type="range" id="mv" min="0" max="0.5" step="0.02" value="${(()=>{const x=parseFloat(localStorage.getItem("uy_musvol"));return x>=0?x:.16})()}" style="width:220px;accent-color:#2a6fd6"></div>
+  <h2 style="color:var(--ink)">🔠 La taille des textes (ordinateur)</h2><p>Sur le grand écran, les pages (leçons, conjugaison, jeux de questions) sont agrandies pour être bien lisibles.</p>
+  <div class="row" style="margin:8px 0;gap:8px;flex-wrap:wrap">${[["auto","Automatique"],["1","Normal"],["1.3","Grand"],["1.6","Très grand"],["2","Énorme"]].map(([v,t])=>`<button class="btn ${((()=>{try{return localStorage.getItem("uy_zoom")||"auto"}catch(e){return "auto"}})()===v)?"":"alt"} zbt" data-z="${v}" style="font-size:18px;padding:8px 16px">${t}</button>`).join("")}</div>
   <h2 style="color:var(--ink)">🎙️ Ta propre voix</h2><p>Aucun appareil ne sait bien prononcer le wolof et le soninké, et l’arabe n’est pas toujours juste. Active le mode enregistrement, puis va dans une leçon et <b>touche un mot</b> pour enregistrer ta prononciation. L’appli jouera ta voix à la place de la voix de l’appareil.</p>
   <button class="btn" id="rm">${recMode?"⏹️ Arrêter le mode enregistrement":"🎙️ Activer le mode enregistrement"}</button> <span style="font-weight:700">${AUD.size} mot${AUD.size>1?"s":""} enregistré${AUD.size>1?"s":""}</span></div>`;
   view.querySelectorAll(".vsel").forEach(s=>s.onchange=()=>{vpref[s.dataset.p]=s.value;try{localStorage.setItem("uy_voice",JSON.stringify(vpref))}catch(e){}});
@@ -3662,6 +3676,7 @@ function reglages(){
    $("#uis").onclick=()=>{const l=$("#uil").value;try{if(l!=="fr")localStorage.setItem("uy_uitr_"+l,$("#uitr").value)}catch(e){}UIL.set(l);$("#uim").textContent="✅ C’est enregistré. Retour à l’accueil pour voir.";if(l==="fr")setTimeout(()=>location.reload(),800);else UIL.run()}}
   $("#azx").onclick=()=>{AZ.set({});$("#azk").value="";$("#azm").textContent="Clé retirée : la voix de l’appareil reprend."};
   $("#mv").oninput=()=>{try{localStorage.setItem("uy_musvol",$("#mv").value)}catch(e){}};
+  view.querySelectorAll(".zbt").forEach(b=>b.onclick=()=>{try{localStorage.setItem("uy_zoom",b.dataset.z)}catch(e){};view.querySelectorAll(".zbt").forEach(x=>x.classList.toggle("alt",x!==b));bigText()});
   if($("#hs"))$("#hs").onclick=()=>{try{AndroidApp.homeSettings()}catch(e){}};
   $("#rm").onclick=()=>{recMode=!recMode;document.body.classList.toggle("recm",recMode);reglages();if(recMode)say("Mode enregistrement activé. Va dans une leçon et touche un mot.")};
 }

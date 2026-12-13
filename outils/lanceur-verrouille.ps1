@@ -335,7 +335,7 @@ if ($true) {
   } catch { Write-Log ("Autorisations Edge : " + $_) }
   # Un Edge de l'univers resté ouvert en arrière-plan garderait les anciens réglages : on le ferme avant de relancer
   try { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$profF*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Start-Sleep -Milliseconds 600 } catch {}
-  if ($edgeF) { Start-Process -FilePath $edgeF -ArgumentList "--app=`"$pageF`" --user-data-dir=`"$profF`" --start-maximized --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream --disable-background-mode" }
+  if ($edgeF) { Start-Process -FilePath $edgeF -ArgumentList "--app=`"$pageF`" --user-data-dir=`"$profF`" --start-maximized --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --use-fake-ui-for-media-stream --test-type --disable-background-mode" }
   else { [Windows.Forms.MessageBox]::Show("Microsoft Edge est introuvable sur ce PC.","L'univers de Youssouf") | Out-Null }
   exit
 }
