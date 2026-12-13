@@ -3706,6 +3706,12 @@ const GEM=(()=>{
   const cfg=()=>{try{return JSON.parse(localStorage.getItem("uy_gemini")||"{}")}catch(e){return {}}};
   const set=c=>{try{localStorage.setItem("uy_gemini",JSON.stringify(c))}catch(e){};refresh()};
   const on=()=>{const c=cfg();return !!((c.key||c.lm||c.jk)&&c.on!==false)};
+  // remise en ordre des réglages (déc. 2026) : une clé FreeLLMAPI collée par erreur dans la case Gemini va dans Jarvis ; modèle Gemini mal écrit corrigé
+  try{const c=cfg();let ch=false;
+    if(c.key&&!/^AIza/.test(c.key)){if(!c.jk)c.jk=c.key;delete c.key;ch=true}
+    if(c.model&&(!/^gemini-[\w.\-]+$/.test(c.model)||/flache|lastest/.test(c.model))){c.model="gemini-flash-latest";ch=true}
+    if(c.jk&&c.on===false){c.on=true;ch=true}
+    if(ch)localStorage.setItem("uy_gemini",JSON.stringify(c))}catch(e){}
   const today=()=>new Date().toISOString().slice(0,10);
   const count=()=>{try{const o=JSON.parse(localStorage.getItem("uy_gem_cnt")||"{}");return o.d===today()?o.n:0}catch(e){return 0}};
   const bump=()=>{try{localStorage.setItem("uy_gem_cnt",JSON.stringify({d:today(),n:count()+1}))}catch(e){}};
@@ -3765,7 +3771,7 @@ Règles :
   async function autoLocal(){
     if(autoTried||window.AndroidApp||window.AndroidTTS)return;autoTried=true;const c=cfg();if(c.lm||c.noAuto)return;
     const L=await localModels(c.lu);if(!L||!L.length)return;
-    const pref=["qwen3.5:2b","qwen3.5","llama3.2","qwen3","qwen2.5","gemma3","mistral","llama3.1","gemma2","phi4","llama3"];
+    const pref=["jarvis","qwen3.5:2b","qwen3.5","llama3.2","qwen3","qwen2.5","gemma3","mistral","llama3.1","gemma2","phi4","llama3"];
     const ok=L.filter(n=>!/embed|vision|llava|minilm|bge|nomic/i.test(n));if(!ok.length)return;
     let pick=null;for(const p of pref){pick=ok.find(n=>n.startsWith(p));if(pick)break}pick=pick||ok[0];
     set(Object.assign(cfg(),{lm:pick,la:true}));
