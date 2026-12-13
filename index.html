@@ -3705,7 +3705,7 @@ const OWL=`<svg viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient i
 const GEM=(()=>{
   const cfg=()=>{try{return JSON.parse(localStorage.getItem("uy_gemini")||"{}")}catch(e){return {}}};
   const set=c=>{try{localStorage.setItem("uy_gemini",JSON.stringify(c))}catch(e){};refresh()};
-  const on=()=>{const c=cfg();return !!((c.key||c.lm)&&c.on!==false)};
+  const on=()=>{const c=cfg();return !!((c.key||c.lm||c.jk)&&c.on!==false)};
   const today=()=>new Date().toISOString().slice(0,10);
   const count=()=>{try{const o=JSON.parse(localStorage.getItem("uy_gem_cnt")||"{}");return o.d===today()?o.n:0}catch(e){return 0}};
   const bump=()=>{try{localStorage.setItem("uy_gem_cnt",JSON.stringify({d:today(),n:count()+1}))}catch(e){}};
@@ -3726,7 +3726,24 @@ Règles :
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j};
   }
-  /* IA de l'ordinateur (Ollama, celle qu'utilise Jarvis) : gratuite, rien ne sort du PC */
+  /* Jarvis (FreeLLMAPI sur le PC → modèles gratuits NVIDIA) : sans limite de questions par jour */
+  const JURL="http://127.0.0.1:31415/v1";
+  let jErr="";
+  async function askJarvis(c,user,ms){
+    const url=(c.ju||JURL).replace(/\/+$/,"");
+    const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),ms||60000);jErr="";
+    try{
+      const msgs=[{role:"system",content:SYS},...hist.slice(-8).map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts[0].text})),{role:"user",content:user}];
+      const r=await fetch(url+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.jk},body:JSON.stringify({model:c.jm||"auto",messages:msgs,max_tokens:400,temperature:.6,stream:false}),signal:ac.signal});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok){jErr=(r.status===401||r.status===403)?"jkey":"jprov";return null}
+      const m=((j.choices||[])[0]||{}).message||{};
+      let txt=String(m.content||"").replace(/<think>[\s\S]*?<\/think>/g,"").replace(/\*\*?|#+\s|`/g,"").replace(/https?:\/\/\S+/g,"").trim();
+      if(!txt){jErr="jprov";return null}
+      return txt;
+    }catch(e){jErr="jarvis";return null}finally{clearTimeout(tm)}
+  }
+  /* IA de l'ordinateur (Ollama) : gratuite, rien ne sort du PC */
   async function askLocal(c,user){
     const url=(c.lu||"http://localhost:11434").replace(/\/+$/,"");
     const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),90000);
@@ -3755,9 +3772,12 @@ Règles :
   }
   async function ask(q,ctx){
     await autoLocal();
-    const c=cfg();if(!c.key&&!c.lm)return {err:"nokey"};
+    const c=cfg();if(!c.key&&!c.lm&&!c.jk)return {err:"nokey"};
     if(BAD.test(" "+q+" "))return {txt:"Ça, c’est une question à poser à papa ou maman. Tu veux savoir pourquoi le ciel est bleu ?",blocked:true};
     const user=(ctx?`(Youssouf regarde en ce moment : ${ctx}.) `:"")+q;
+    if(c.jk){const jt=await askJarvis(c,user); // Jarvis d'abord : sans limite
+      if(jt){hist.push({role:"user",parts:[{text:user}]},{role:"model",parts:[{text:jt}]});hist=hist.slice(-12);log(q,"[Jarvis] "+jt);return {txt:jt,src:"jarvis",logged:true}}
+      if(!c.lm&&!c.key)return {err:jErr||"jarvis"}}
     if(c.lm){const lt=await askLocal(c,user); // IA du PC : sans limite
       if(lt){hist.push({role:"user",parts:[{text:user}]},{role:"model",parts:[{text:lt}]});hist=hist.slice(-12);log(q,"[PC] "+lt);return {txt:lt,src:"local",logged:true}}
       if(!c.key)return {err:"local"}}
@@ -3801,7 +3821,7 @@ Règles :
     const owl=$(".akowl");owl.classList.add("think");const wait=addMsg("bot",`<span class="dots3"><i></i><i></i><i></i></span>`);
     const r=await ask(q,ctxNow);owl.classList.remove("think");
     let t=r.txt;
-    if(!t)t={nokey:"Papa ou maman doit d’abord me réveiller dans les Réglages parents.",net:"Je n’arrive pas à aller sur internet. Vérifie que l’appareil est bien connecté.",key:"Ma clé magique ne marche pas. Papa ou maman doit la vérifier dans les Réglages parents.",quota:"J’ai répondu à trop de questions d’un coup ! Attends une minute et redemande-moi.",empty:"Hou hou… je n’ai pas bien compris. Tu peux redire ta question autrement ?",model:"Hou hou… je suis un peu fatigué. Réessaie dans un petit moment."}[r.err]||"Hou hou… réessaie.";
+    if(!t)t={jarvis:"Jarvis ne répond pas. Papa doit ouvrir FreeLLMAPI sur l’ordinateur.",jkey:"La clé de Jarvis ne marche pas. Papa doit la vérifier dans les Réglages parents.",jprov:"Hou hou… Jarvis est un peu fatigué. Réessaie dans un petit moment.",nokey:"Papa ou maman doit d’abord me réveiller dans les Réglages parents.",net:"Je n’arrive pas à aller sur internet. Vérifie que l’appareil est bien connecté.",key:"Ma clé magique ne marche pas. Papa ou maman doit la vérifier dans les Réglages parents.",quota:"J’ai répondu à trop de questions d’un coup ! Attends une minute et redemande-moi.",empty:"Hou hou… je n’ai pas bien compris. Tu peux redire ta question autrement ?",model:"Hou hou… je suis un peu fatigué. Réessaie dans un petit moment."}[r.err]||"Hou hou… réessaie.";
     wait.innerHTML=esc(t)+`<br><button class="btn alt" style="font-size:16px;padding:6px 14px;min-height:40px">🔊 Réécouter</button>`;
     wait.querySelector("button").onclick=()=>speak(t);
     if(!r.logged)log(q,r.err?("[erreur "+r.err+"] "+(r.detail||"")):t);
@@ -3846,12 +3866,17 @@ Règles :
   new MutationObserver(()=>{if(!on())return;document.querySelectorAll(".glcard:not([hidden])").forEach(c=>{if(c.querySelector(".askg"))return;const h=c.querySelector(".glkh");const t=h?h.textContent.replace(/\s+/g," ").trim():"";if(!t)return;const b=document.createElement("button");b.className="askg";b.innerHTML="🦉 Demande au Hibou";b.onclick=e=>{e.stopPropagation();open(t)};c.appendChild(b)})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
   /* --- réglages parents --- */
   function settingsHtml(){const c=cfg();let L=[];try{L=JSON.parse(localStorage.getItem("uy_gem_log")||"[]")}catch(e){}
-    return `<h2 style="color:var(--ink)">🦉 Le Hibou Savant (Gemini de Google)</h2>
+    return `<h2 style="color:var(--ink)">🦉 Le Hibou Savant</h2>
+    <div style="background:#eefbf1;border:2px solid #8fd6a3;border-radius:12px;padding:8px 12px;margin:8px 0"><b>🤖 Jarvis (FreeLLMAPI sur ce PC)</b> — gratuit et sans limite de questions par jour. Le Hibou l’utilise en premier. FreeLLMAPI doit être ouvert sur l’ordinateur. Les questions passent par internet chez NVIDIA.
+     <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Adresse</b><input id="gmju" value="${esc(c.ju||JURL)}" style="width:260px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"></div>
+     <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Clé</b><input id="gmjk" type="password" autocomplete="off" placeholder="Clé d’API unifiée de FreeLLMAPI" value="${esc(c.jk||"")}" style="flex:1;min-width:220px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"><button class="btn alt" id="gmjp" style="font-size:16px;padding:8px 14px">📋 Coller</button></div>
+     <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Modèle</b><input id="gmjm" value="${esc(c.jm||"auto")}" style="width:220px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"></div></div>
+    <h3 style="color:var(--ink);margin:10px 0 2px">Gemini de Google (relais)</h3>
     <p>Youssouf peut poser ses questions (avec sa voix ou au clavier) et le Hibou lui répond très simplement, à voix haute. Il marche aussi sur le globe et l’explorateur. Il faut internet et une <b>clé gratuite</b> Google AI Studio (aistudio.google.com → « Get API key »). La clé reste seulement sur cet appareil.</p>
     <p style="font-size:15px;background:#fff6e0;border-radius:12px;padding:8px 12px">⚠️ Les questions sont envoyées à Google. Avec la formule gratuite, Google peut les utiliser pour améliorer ses services : n’écrivez pas d’informations personnelles. Un filtre enfant est actif, et l’historique ci-dessous vous permet de tout relire.</p>
     <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Clé</b><input id="gmk" type="password" autocomplete="off" placeholder="Clé Gemini (AIza…)" value="${esc(c.key||"")}" style="flex:1;min-width:220px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"><button class="btn alt" id="gmp" style="font-size:16px;padding:8px 14px">📋 Coller</button></div>
     <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Modèle</b><input id="gmm" value="${esc(c.model||"gemini-flash-latest")}" style="width:220px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"><b>Questions / jour</b><input id="gmx" type="number" min="0" max="5000" title="0 = sans limite" value="${c.max===0?0:(+c.max||40)}" style="width:90px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"></div>
-    <div style="background:#eef6ff;border-radius:12px;padding:8px 12px;margin:8px 0"><b>💻 L’intelligence de l’ordinateur (Ollama, comme Jarvis)</b> — gratuite, les questions restent sur le PC. Si elle est choisie, le Hibou l’utilise d’abord, et Gemini prend le relais si elle ne répond pas.
+    <div style="background:#eef6ff;border-radius:12px;padding:8px 12px;margin:8px 0"><b>💻 L’intelligence de l’ordinateur (Ollama)</b> — gratuite, les questions restent sur le PC. Le Hibou l’utilise si Jarvis ne répond pas, et Gemini prend le relais en dernier.
      <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Adresse</b><input id="gml" value="${esc(c.lu||"http://localhost:11434")}" style="width:240px;font-size:16px;padding:8px;border-radius:10px;border:2px solid #c7d6f2"><button class="btn alt" id="gmfind" style="font-size:16px;padding:8px 14px">🔍 Chercher l’IA du PC</button></div>
      <div class="row" style="margin:6px 0;flex-wrap:wrap;gap:8px"><b style="width:90px">Modèle</b><select id="gmlm" style="font-size:16px;padding:8px;border-radius:10px;min-width:220px"><option value="">— Ne pas utiliser (Gemini seulement) —</option>${c.lm?`<option value="${esc(c.lm)}" selected>${esc(c.lm)}</option>`:""}</select><span id="gmlmsg"></span></div></div>
     <label class="row" style="gap:8px;margin:6px 0"><input type="checkbox" id="gmw" ${c.web===false?"":"checked"}> Chercher sur Google pour des réponses à jour</label>
@@ -3862,18 +3887,19 @@ Règles :
   function bindSettings(){
     const el=$("#gemset");if(!el)return;el.innerHTML=settingsHtml();
     $("#gmp").onclick=async()=>{try{$("#gmk").value=(await navigator.clipboard.readText()).trim()}catch(e){}};
+    $("#gmjp").onclick=async()=>{try{$("#gmjk").value=(await navigator.clipboard.readText()).trim()}catch(e){}};
     $("#gmclr").onclick=()=>{try{localStorage.removeItem("uy_gem_log")}catch(e){};bindSettings()};
     $("#gmfind").onclick=async()=>{$("#gmlmsg").textContent="⏳";const L=await localModels($("#gml").value.trim());const sel=$("#gmlm"),keep=sel.value;
       if(!L){$("#gmlmsg").textContent="❌ L’IA du PC ne répond pas : lance Ollama sur l’ordinateur.";return}
       if(!L.length){$("#gmlmsg").textContent="Ollama marche, mais aucun modèle n’est installé.";return}
       sel.innerHTML=`<option value="">— Ne pas utiliser (Gemini seulement) —</option>`+L.map(n=>`<option ${n===keep||(!keep&&n===L[0])?"selected":""}>${esc(n)}</option>`).join("");$("#gmlmsg").textContent="✅ "+L.length+" modèle(s) trouvé(s)"};
-    $("#gms").onclick=async()=>{const c={key:$("#gmk").value.trim(),model:$("#gmm").value.trim()||"gemini-flash-latest",max:$("#gmx").value===""?40:Math.max(0,+$("#gmx").value),web:$("#gmw").checked,on:$("#gmo").checked,lu:$("#gml").value.trim()||"http://localhost:11434",lm:$("#gmlm").value};set(c);
-      if(!c.key&&!c.lm){$("#gmmsg").textContent="Hibou désactivé (pas de clé ni d’IA du PC).";return}
+    $("#gms").onclick=async()=>{const c={key:$("#gmk").value.trim(),model:$("#gmm").value.trim()||"gemini-flash-latest",max:$("#gmx").value===""?40:Math.max(0,+$("#gmx").value),web:$("#gmw").checked,on:$("#gmo").checked,lu:$("#gml").value.trim()||"http://localhost:11434",lm:$("#gmlm").value,jk:$("#gmjk").value.trim(),ju:$("#gmju").value.trim()||JURL,jm:$("#gmjm").value.trim()||"auto"};set(c);
+      if(!c.key&&!c.lm&&!c.jk){$("#gmmsg").textContent="Hibou désactivé (pas de Jarvis, de clé ni d’IA du PC).";return}
       $("#gmmsg").textContent="⏳ Test…";hist=[];const r=await ask("Dis bonjour à Youssouf en une phrase.","");
-      $("#gmmsg").textContent=r.txt?"✅ Le Hibou est réveillé !":"❌ "+({local:"L’IA du PC ne répond pas (Ollama est-il lancé ?).",key:"Clé refusée.",net:"Pas d’internet.",quota:"Trop de questions, réessaie dans une minute.",model:"Modèle introuvable : essaie gemini-flash-latest."}[r.err]||"Ça ne marche pas.")+(r.detail?" ("+r.detail+")":"");
+      $("#gmmsg").textContent=r.txt?("✅ Le Hibou est réveillé !"+(r.src==="jarvis"?" (avec Jarvis)":r.src==="local"?" (avec Ollama)":" (avec Gemini)")):"❌ "+({jarvis:"Jarvis ne répond pas : FreeLLMAPI est-il ouvert ? (et la commande DASHBOARD_ORIGINS faite ?)",jkey:"Clé de Jarvis refusée : recopie la clé d’API unifiée de FreeLLMAPI.",jprov:"Jarvis répond, mais NVIDIA refuse : vérifie la clé NVIDIA dans FreeLLMAPI.",local:"L’IA du PC ne répond pas (Ollama est-il lancé ?).",key:"Clé refusée.",net:"Pas d’internet.",quota:"Trop de questions, réessaie dans une minute.",model:"Modèle introuvable : essaie gemini-flash-latest."}[r.err]||"Ça ne marche pas.")+(r.detail?" ("+r.detail+")":"");
       if(r.txt)say(r.txt)};
   }
-  return {open,close,ask,cfg,set,on,ready:()=>{const c=cfg();return !!(c.key||c.lm)},refresh,bindSettings,log,autoLocal,warm};
+  return {open,close,ask,cfg,set,on,ready:()=>{const c=cfg();return !!(c.key||c.lm||c.jk)},refresh,bindSettings,log,autoLocal,warm};
 })();
 GEM.refresh();GEM.autoLocal().then(()=>GEM.refresh());
 /*DESIGN27-END*/
@@ -4116,7 +4142,7 @@ const STUDIO=(()=>{
     if(!r.logged)GEM.log(q,r.err?("[erreur "+r.err+"] "+(r.detail||"")):r.txt);
     if((r.err==="quota"||r.err==="nokey")&&!GEM.cfg().lm)setInfo("Papa : ferme l’univers et rouvre-le avec son icône pour brancher l’IA du PC (sans limite).");
     o&&o.classList.remove("think");
-    const t=r.txt||({nokey:"Papa ou maman doit d’abord me réveiller dans les Réglages parents.",net:"Je n’arrive pas à aller sur internet.",key:"Ma clé magique ne marche pas. Papa ou maman doit la vérifier.",quota:"J’ai répondu à trop de questions ! Attends une minute.",local:"L’intelligence de l’ordinateur ne répond pas. Papa doit allumer Ollama.",empty:"Hou hou… je n’ai pas compris. Tu peux redire ?"}[r.err]||"Hou hou… réessaie dans un petit moment.");
+    const t=r.txt||({jarvis:"Jarvis ne répond pas. Papa doit ouvrir FreeLLMAPI sur l’ordinateur.",jkey:"La clé de Jarvis ne marche pas. Papa doit la vérifier dans les Réglages parents.",jprov:"Hou hou… Jarvis est un peu fatigué. Réessaie dans un petit moment.",nokey:"Papa ou maman doit d’abord me réveiller dans les Réglages parents.",net:"Je n’arrive pas à aller sur internet.",key:"Ma clé magique ne marche pas. Papa ou maman doit la vérifier.",quota:"J’ai répondu à trop de questions ! Attends une minute.",local:"L’intelligence de l’ordinateur ne répond pas. Papa doit allumer Ollama.",empty:"Hou hou… je n’ai pas compris. Tu peux redire ?"}[r.err]||"Hou hou… réessaie dans un petit moment.");
     busy=false;
     owlSay(t,()=>{if(talkOn&&$("#stu.on")&&!recOn)listen()});
   }
