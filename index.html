@@ -3726,8 +3726,26 @@ Règles :
 - Si la question parle de violence, de choses pour les grands, de dangers, de médicaments, ou d’informations personnelles (adresse, téléphone, mots de passe), réponds gentiment : « Ça, c’est une question à poser à papa ou maman. » et propose une autre question amusante.
 - Ne demande jamais d’informations personnelles. Ne prétends pas être un humain.
 - Si tu ne sais pas, dis-le simplement et propose de demander à papa ou maman.
-- Termine souvent par une petite question pour donner envie d’apprendre encore.`;
+- Termine souvent par une petite question pour donner envie d’apprendre encore.
+- Ne montre jamais ta réflexion : écris seulement ta réponse finale pour Youssouf, en français, entre <reponse> et </reponse>.`;
   let hist=[];
+  /* Certains modèles (NVIDIA, Qwen…) écrivent leur réflexion en anglais avant la réponse : on ne garde que la réponse pour Youssouf */
+  function cleanAns(t){
+    t=String(t||"");
+    t=t.replace(/<think>[\s\S]*?<\/think>/gi,"");
+    if(/<\/think>/i.test(t))t=t.split(/<\/think>/i).pop();
+    const tags=[...t.matchAll(/<reponse>([\s\S]*?)(<\/reponse>|$)/gi)].map(m=>m[1].trim()).filter(Boolean);
+    if(tags.length)t=tags[tags.length-1];
+    else if(/thinking process|analy[sz]e (the )?user|response goals|drafting|final (answer|response|output|polish)|check constraints/i.test(t)){
+      const parts=t.split(/final (?:answer|response|output|polish|version)[^:\n]*:/i);
+      let zone=parts.length>1?parts[parts.length-1]:t;
+      if(parts.length<2){const d=t.split(/drafting[^:\n]*:/i);if(d.length>1)zone=d[d.length-1]}
+      const q=[...zone.matchAll(/[«“"]\s*([^"”»\n]{12,}?)\s*[»”"]/g)].map(m=>m[1].trim()).filter(x=>!/^(here|this|the|user|keep|no |end with)/i.test(x));
+      if(!q.length)return "";
+      t=q.join(" ");
+    }
+    return t.replace(/<\/?reponse>/gi,"").replace(/\*\*?|#+\s|`/g,"").replace(/https?:\/\/\S+/g,"").replace(/\n{2,}/g,"\n").trim();
+  }
   async function call(model,body,key){
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j};
@@ -3740,11 +3758,11 @@ Règles :
     const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),ms||60000);jErr="";
     try{
       const msgs=[{role:"system",content:SYS},...hist.slice(-8).map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts[0].text})),{role:"user",content:user}];
-      const r=await fetch(url+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.jk},body:JSON.stringify({model:c.jm||"auto",messages:msgs,max_tokens:400,temperature:.6,stream:false}),signal:ac.signal});
+      const r=await fetch(url+"/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.jk},body:JSON.stringify({model:c.jm||"auto",messages:msgs,max_tokens:1500,temperature:.6,stream:false}),signal:ac.signal});
       const j=await r.json().catch(()=>({}));
       if(!r.ok){jErr=(r.status===401||r.status===403)?"jkey":"jprov";return null}
       const m=((j.choices||[])[0]||{}).message||{};
-      let txt=String(m.content||"").replace(/<think>[\s\S]*?<\/think>/g,"").replace(/\*\*?|#+\s|`/g,"").replace(/https?:\/\/\S+/g,"").trim();
+      const txt=cleanAns(m.content);
       if(!txt){jErr="jprov";return null}
       return txt;
     }catch(e){jErr="jarvis";return null}finally{clearTimeout(tm)}
@@ -3755,11 +3773,11 @@ Règles :
     const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),90000);
     try{
       const msgs=[{role:"system",content:SYS},...hist.slice(-8).map(h=>({role:h.role==="model"?"assistant":"user",content:h.parts[0].text})),{role:"user",content:user}];
-      const post=think=>fetch(url+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({model:c.lm,messages:msgs,stream:false,keep_alive:"30m",options:{num_predict:300,temperature:.6}},think===false?{think:false}:{})),signal:ac.signal});
+      const post=think=>fetch(url+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({model:c.lm,messages:msgs,stream:false,keep_alive:"30m",options:{num_predict:900,temperature:.6}},think===false?{think:false}:{})),signal:ac.signal});
       let r=await post(false); // pas de « réflexion » cachée : réponse plus rapide (Qwen 3.5…)
       if(!r.ok&&r.status===400)r=await post(null);
       const j=await r.json().catch(()=>({}));
-      let txt=((j.message&&j.message.content)||"").replace(/<think>[\s\S]*?<\/think>/g,"").replace(/\*\*?|#+\s|`/g,"").trim();
+      const txt=cleanAns(j.message&&j.message.content);
       return r.ok&&txt?txt:null;
     }catch(e){return null}finally{clearTimeout(tm)}
   }
@@ -3802,7 +3820,7 @@ Règles :
           if(j.promptFeedback&&j.promptFeedback.blockReason)return {txt:"Ça, c’est une question à poser à papa ou maman. Tu veux qu’on parle des animaux de la savane ?",blocked:true};
           const cd=(j.candidates||[])[0]||{};
           if(cd.finishReason==="SAFETY"||cd.finishReason==="PROHIBITED_CONTENT")return {txt:"Ça, c’est une question à poser à papa ou maman. On découvre un pays ensemble ?",blocked:true};
-          let txt=((cd.content&&cd.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join(" ").trim();
+          let txt=cleanAns(((cd.content&&cd.content.parts)||[]).filter(p=>p.text&&!p.thought).map(p=>p.text).join(" "));
           txt=txt.replace(/\*\*?|#+\s|`/g,"").replace(/\[(\d+)\]/g,"").replace(/https?:\/\/\S+/g,"").replace(/\n{2,}/g,"\n").trim();
           if(!txt)return {err:"empty"};
           hist.push({role:"user",parts:[{text:user}]},{role:"model",parts:[{text:txt}]});hist=hist.slice(-12);
@@ -3851,15 +3869,27 @@ Règles :
     if(!on()){addMsg("bot",esc("Hou hou ! Je dors encore. Papa ou maman doit me réveiller dans les Réglages parents."));return}
     const hi=ctxNow?`Hou hou ! Tu veux savoir quelque chose sur ${ctxNow} ? Pose-moi ta question !`:"Hou hou ! Je suis le Hibou Savant. Pose-moi une question, avec ta voix ou en écrivant !";
     addMsg("bot",esc(hi));speak(hi);
+    if(mic)listen(); // le micro s'allume tout seul : Youssouf n'a qu'à parler
   }
-  function close(){try{rec&&rec.abort()}catch(e){};hush();if(box)box.classList.remove("on")}
+  function close(){wantMic=false;try{rec&&rec.abort()}catch(e){};hush();if(box)box.classList.remove("on")}
+  /* Micro : une seule écoute continue tant que le Hibou est ouvert (le micro n'est demandé qu'une fois, plus besoin de recliquer).
+     Pendant que le Hibou réfléchit ou parle, on ignore ce que le micro entend. */
+  let wantMic=false,recOn=false;
+  function deaf(){const o=$(".akowl");return !!(o&&(o.classList.contains("think")||o.classList.contains("talk")))}
   function listen(mic){
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;hush();
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+    if(wantMic&&mic){wantMic=false;try{rec&&rec.abort()}catch(e){};mic.classList.remove("on");return} // 2e appui : on coupe
+    wantMic=true;if(recOn)return;
     try{rec&&rec.abort()}catch(e){}
-    rec=new SR();rec.lang="fr-FR";rec.interimResults=true;rec.maxAlternatives=1;mic.classList.add("on");
-    rec.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;$("#akin").value=t;if(e.results[e.results.length-1].isFinal){mic.classList.remove("on");send(t)}};
-    rec.onerror=rec.onend=()=>mic.classList.remove("on");
-    try{rec.start()}catch(e){mic.classList.remove("on")}
+    rec=new SR();rec.lang="fr-FR";rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+    const m=()=>$("#akmic");
+    rec.onstart=()=>{recOn=true;m()&&m().classList.add("on")};
+    rec.onresult=e=>{if(deaf())return;
+      for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i],t=x[0].transcript.trim();if(!t)continue;
+        const inp=$("#akin");if(inp)inp.value=t;if(x.isFinal)send(t)}};
+    rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture")wantMic=false};
+    rec.onend=()=>{recOn=false;const mm=m();if(wantMic&&box&&box.classList.contains("on")){setTimeout(()=>listen(),300)}else mm&&mm.classList.remove("on")};
+    try{rec.start()}catch(e){}
   }
   /* --- bouton flottant + bouton sur le globe --- */
   let fab=null;
