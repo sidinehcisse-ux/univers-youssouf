@@ -248,6 +248,8 @@ h1{font-size:clamp(32px,5vw,52px)} h2{font-size:clamp(26px,3.6vw,38px)}
 .tabs{gap:8px;margin-top:8px}.tab{background:var(--soft);border-radius:999px;padding:8px 16px;font-weight:800;font-size:18px;color:var(--ink);min-height:44px}.tab.on{background:var(--sky);color:#fff}
 .conj{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
 .cl{background:var(--soft);border-radius:16px;padding:12px 16px;font-size:24px;font-weight:700;text-align:left;color:var(--ink);box-shadow:0 4px 0 #c3d2ee}
+.cl{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.cl .pronsvg{width:100%;max-width:240px;height:auto;flex:none;background:#fff;border-radius:12px}
+.pronrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:12px 0}.pronrow .prc{display:block;width:100%;line-height:1.2;background:var(--soft);border-radius:16px;padding:10px;text-align:center;font-weight:800;color:var(--ink);font-size:22px;box-shadow:0 4px 0 #c3d2ee}.pronrow .prc .pronsvg{width:100%;max-width:200px;height:auto;background:#fff;border-radius:12px;display:block;margin:0 auto 6px}.pronrow .pc small{display:block;font-size:15px;color:#5a6690;font-weight:700}
 .edl{display:grid;gap:8px}.edr{display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 56px;gap:6px;align-items:center}
 .edr input{font:600 16px "Baloo 2",sans-serif;border:2px solid #c3d2ee;border-radius:12px;padding:8px;min-height:44px;width:100%}
 @media(max-width:700px){.edr{grid-template-columns:60px minmax(0,1fr) 56px}.edr input[data-k="2"],.edr input[data-k="3"]{grid-column:1/-1}}
@@ -3395,10 +3397,12 @@ function lecon(i){
   view.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h1 style="color:var(--ink)">${g.e} ${g.n}</h1><button class="btn" id="lis">🔊 Écouter</button></div>
   <p style="font-size:clamp(20px,2.6vw,25px);font-weight:600">${g.t}</p>
   <p style="font-weight:800;color:#5a6690;margin-bottom:6px">Exemples</p><div class="facts" style="margin-top:0">${g.ex.map(x=>`<div class="fact" data-t="${x}"><span class="em">✏️</span><div><span>${x}</span></div></div>`).join("")}</div>
+  ${g.n==="Les pronoms"?`<p style="font-weight:800;color:#5a6690;margin:12px 0 0">Qui fait l’action ? Regarde les flèches !</p><div class="pronrow">${["je","tu","il / elle","nous","vous","ils / elles"].map((x,p)=>`<button class="prc" data-p="${p}">${pronSVG(p)}<b style="display:block;font-size:24px">${x}</b><span style="display:block;font-size:15px;color:#5a6690;font-weight:700">${PRON_DIT[p].split(":")[1].trim()}</span></button>`).join("")}</div>`:""}
   <div class="fact" style="margin-top:14px;background:#fff7d6"><span class="em">💡</span><div><b>À retenir</b><span>${g.sv}</span></div></div>
   <div class="row" style="justify-content:center;margin-top:16px">${i>0?`<button class="btn alt" id="pv">⬅️ Leçon d’avant</button>`:""}${i<GRAM.length-1?`<button class="btn" id="nx">Leçon suivante ➡️</button>`:""}</div></div>`;
   const all=g.n+". "+g.t+" Par exemple : "+g.ex.join(". ")+". À retenir : "+g.sv;
   say(all);$("#lis").onclick=()=>say(all);bindFacts();
+  view.querySelectorAll(".pronrow .prc").forEach(b=>b.onclick=()=>say(PRON_DIT[+b.dataset.p]));
   const mv=j=>{cur.arg=j;clearT();hush();lecon(j);window.scrollTo(0,0)};
   if($("#pv"))$("#pv").onclick=()=>mv(i-1);if($("#nx"))$("#nx").onclick=()=>mv(i+1);
 }
@@ -3420,17 +3424,51 @@ function conjugaison(){
   say("La conjugaison ! Choisis un verbe pour voir comment il change.");bindFacts();
   bindTiles(VERBES,(v,i)=>go(verbe,[i,0]));$("#cj").onclick=()=>go(jeuConj);
 }
+/* ---- Illustrations des pronoms : qui fait l'action ? (flèches et doigts qui montrent) ---- */
+function pronSVG(p){
+  // un enfant : x,y = pieds ; c = couleur du tee-shirt ; k = peau ; hl = mis en valeur ; me = c'est « moi » (Youssouf) ; f = fille
+  const kid=(x,y,c,k,o={})=>{const s=o.s||1,hair=o.f?`<path d="M${x-11*s},${y-48*s} q${11*s},-${16*s} ${22*s},0 v${10*s} q-${4*s},-${8*s} -${11*s},-${8*s} q-${7*s},0 -${11*s},${8*s}z" fill="#2b1a12"/><circle cx="${x-12*s}" cy="${y-40*s}" r="${4*s}" fill="#2b1a12"/><circle cx="${x+12*s}" cy="${y-40*s}" r="${4*s}" fill="#2b1a12"/>`:`<path d="M${x-10*s},${y-46*s} q${10*s},-${11*s} ${20*s},0 q-${10*s},-${4*s} -${20*s},0z" fill="#2b1a12"/>`;
+    return `${o.hl?`<ellipse cx="${x}" cy="${y-24*s}" rx="${20*s}" ry="${33*s}" fill="#ffe27a" opacity=".75"/>`:""}
+    <rect x="${x-9*s}" y="${y-30*s}" width="${18*s}" height="${22*s}" rx="${7*s}" fill="${c}"/>
+    <rect x="${x-7*s}" y="${y-10*s}" width="${5*s}" height="${10*s}" rx="${2*s}" fill="#3a4a8a"/><rect x="${x+2*s}" y="${y-10*s}" width="${5*s}" height="${10*s}" rx="${2*s}" fill="#3a4a8a"/>
+    <circle cx="${x}" cy="${y-40*s}" r="${11*s}" fill="${k}"/>${hair}
+    <circle cx="${x-4*s}" cy="${y-41*s}" r="${1.6*s}" fill="#2b1a12"/><circle cx="${x+4*s}" cy="${y-41*s}" r="${1.6*s}" fill="#2b1a12"/>
+    <path d="M${x-4*s},${y-36*s} q${4*s},${4*s} ${8*s},0" stroke="#2b1a12" stroke-width="${1.5*s}" fill="none" stroke-linecap="round"/>
+    ${o.me?`<text x="${x}" y="${y+12}" font-size="10" font-weight="800" text-anchor="middle" fill="#5a2fd6">moi</text>`:""}`};
+  // bras qui montre : de l'épaule (x,y) vers (tx,ty), avec une petite main au bout
+  const arm=(x,y,tx,ty,k)=>{const a=Math.atan2(ty-y,tx-x),L=16,ex=x+Math.cos(a)*L,ey=y+Math.sin(a)*L;return `<line x1="${x}" y1="${y}" x2="${ex}" y2="${ey}" stroke="${k}" stroke-width="5" stroke-linecap="round"/><circle cx="${ex}" cy="${ey}" r="3.6" fill="${k}"/><line x1="${ex}" y1="${ey}" x2="${ex+Math.cos(a)*6}" y2="${ey+Math.sin(a)*6}" stroke="${k}" stroke-width="2.6" stroke-linecap="round"/>`};
+  const arrow=(x1,y1,x2,y2,curve)=>{const mx=(x1+x2)/2,my=Math.min(y1,y2)-(curve||18),a=Math.atan2(y2-my,x2-mx);
+    return `<path d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" stroke="#ff7a1a" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-dasharray="1 6.5"/><path d="M${x2},${y2} l${-9*Math.cos(a-.5)},${-9*Math.sin(a-.5)} M${x2},${y2} l${-9*Math.cos(a+.5)},${-9*Math.sin(a+.5)}" stroke="#ff7a1a" stroke-width="3.5" stroke-linecap="round"/>`};
+  const K1="#8a5a3b",K2="#f1c7a0",K3="#c98d63",K4="#6b4128";
+  const Y=(x,o)=>kid(x,96,"#ffc83d",K1,Object.assign({me:true},o)); // Youssouf = moi
+  let g="";
+  if(p===0){ // je : je me montre moi-même
+    g=Y(80,{hl:true,s:1.25})+arm(70,60,86,64,K1)+`<path d="M44,40 q-14,18 14,26" stroke="#ff7a1a" stroke-width="3.5" fill="none" stroke-dasharray="1 6.5" stroke-linecap="round"/><path d="M58,66 l-9,-2 M58,66 l-4,-8" stroke="#ff7a1a" stroke-width="3.5" stroke-linecap="round"/>`;
+  }else if(p===1){ // tu : je parle à l'enfant en face de moi
+    g=Y(40)+arm(48,62,110,56,K1)+kid(122,96,"#4cc38a",K2,{hl:true})+arrow(52,38,110,40,14);
+  }else if(p===2){ // il / elle : on parle de quelqu'un d'autre, là-bas
+    g=kid(24,96,"#4cc38a",K2,{s:.9})+Y(56,{s:.9})+arm(64,64,118,60,K1)+kid(118,96,"#5aa9ff",K3,{hl:true,s:.85})+kid(146,96,"#ff6fa8",K4,{hl:true,s:.85,f:true})+arrow(64,42,128,48,16)+`<text x="132" y="18" font-size="11" font-weight="800" text-anchor="middle" fill="#5a6690">lui / elle</text>`;
+  }else if(p===3){ // nous : moi + mes copains, tous ensemble
+    g=`<rect x="10" y="22" width="140" height="86" rx="30" fill="#ffe27a" opacity=".6"/>`+kid(38,96,"#4cc38a",K2,{s:.95})+Y(80,{s:1})+kid(122,96,"#ff6fa8",K4,{s:.95,f:true})+`<path d="M52,70 h14 M94,70 h14" stroke="${K1}" stroke-width="5" stroke-linecap="round"/>`;
+  }else if(p===4){ // vous : je parle à plusieurs enfants en face de moi
+    g=Y(28)+arm(36,62,96,56,K1)+`<rect x="88" y="26" width="70" height="82" rx="26" fill="#ffe27a" opacity=".6"/>`+kid(106,96,"#4cc38a",K2,{s:.9})+kid(140,96,"#ff6fa8",K4,{s:.9,f:true})+arrow(40,36,104,36,14);
+  }else{ // ils / elles : on parle d'un groupe là-bas
+    g=kid(20,96,"#4cc38a",K2,{s:.85})+Y(48,{s:.85})+arm(55,66,104,62,K1)+`<rect x="92" y="34" width="68" height="74" rx="24" fill="#ffe27a" opacity=".6"/>`+kid(108,96,"#5aa9ff",K3,{s:.75})+kid(128,96,"#ff6fa8",K4,{s:.75,f:true})+kid(148,96,"#b07cff",K1,{s:.75})+arrow(56,44,122,46,14)+`<text x="126" y="22" font-size="11" font-weight="800" text-anchor="middle" fill="#5a6690">eux / elles</text>`;
+  }
+  return `<svg class="pronsvg" viewBox="0 0 160 112" aria-hidden="true">${g}</svg>`;
+}
+const PRON_DIT=["Je : c’est moi qui parle. Je me montre.","Tu : je parle à une personne, en face de moi.","Il ou elle : je parle d’une autre personne, là-bas.","Nous : moi et mes copains, tous ensemble.","Vous : je parle à plusieurs personnes, en face de moi.","Ils ou elles : je parle de plusieurs personnes, là-bas."];
 function verbe([i,t]){
   const V=VERBES[i],T=TEMPS[t];title(V.v);
   const forms=V.c[T].map((f,p)=>conjForm(p,f));
   view.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h1 style="color:var(--ink)">${V.e} ${V.v}</h1><small style="font-size:18px;color:#5a6690;font-weight:700">${V.g}</small></div>
   <div class="row tabs">${TEMPS.map((x,j)=>`<button class="tab ${j===t?"on":""}" data-j="${j}">${x}</button>`).join("")}</div>
   <p style="font-size:19px;color:#5a6690;margin:10px 0">${TEMPS_INFO[T]}</p>
-  <div class="conj">${forms.map((f,p)=>`<button class="cl" data-p="${p}">${f}</button>`).join("")}</div>
+  <div class="conj">${forms.map((f,p)=>`<button class="cl" data-p="${p}">${pronSVG(p)}<span>${f}</span></button>`).join("")}</div>
   <div class="row" style="margin-top:14px"><button class="btn" id="all">🔊 Tout écouter</button></div></div>`;
   say(V.v+", au "+T.toLowerCase()+".");
   view.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{cur.arg=[i,+b.dataset.j];clearT();hush();verbe(cur.arg)});
-  view.querySelectorAll(".cl").forEach(b=>b.onclick=()=>say(forms[+b.dataset.p].replace(" / elle","").replace(" / elles","")));
+  view.querySelectorAll(".cl").forEach(b=>b.onclick=()=>{const p=+b.dataset.p;say(PRON_DIT[p]+" "+forms[p].replace(" / elle","").replace(" / elles",""))});
   $("#all").onclick=()=>say(forms.map(f=>f.replace(" / elle","").replace(" / elles","")).join(", "),null,"fr-FR",.8);
 }
 function jeuConj(){
@@ -3439,7 +3477,7 @@ function jeuConj(){
     const pool=new Set([good]);let guard=0;while(pool.size<3&&guard++<50){const t2=rnd(0,2),p2=rnd(0,5);pool.add(V.c[TEMPS[t2]][p2])}
     const opts=[...pool].sort(()=>Math.random()-.5);
     const pr=PRON[p].split(" / ")[0];
-    view.innerHTML=`<div class="panel"><p style="text-align:center;color:#5a6690;font-weight:700;margin:0">Verbe ${V.v} · ${TEMPS[t]}</p><p class="q" style="text-align:center">${pr==="je"?"je / j’":pr} … ?</p>
+    view.innerHTML=`<div class="panel"><p style="text-align:center;color:#5a6690;font-weight:700;margin:0">Verbe ${V.v} · ${TEMPS[t]}</p><div style="text-align:center">${pronSVG(p).replace('class="pronsvg"','class="pronsvg" style="width:200px;height:auto;background:#fff;border-radius:14px"')}</div><p class="q" style="text-align:center">${pr==="je"?"je / j’":pr} … ?</p>
     <div class="opts">${opts.map(o=>`<button class="opt" data-o="${o}">${o}</button>`).join("")}</div><div class="fb" id="fb"></div><p style="text-align:center;color:#5a6690">Score : ${score} ⭐</p></div>`;
     say("Le verbe "+V.v+", au "+TEMPS[t].toLowerCase()+". "+pr+", comment ça fait ?");
     view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(b.dataset.o===good){b.classList.add("ok");score++;addStar();const f=conjForm(p,good).replace(" / elle","").replace(" / elles","");$("#fb").textContent="Bravo ! "+f;view.querySelectorAll(".opt").forEach(x=>x.onclick=null);say("Bravo ! "+f,()=>{if(cur&&cur.fn===jeuConj)q()})}else{b.classList.add("no");say("Essaie encore !")}});
