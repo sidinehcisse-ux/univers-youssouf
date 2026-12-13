@@ -434,7 +434,9 @@ $page = "file:///" + ($Dest -replace '\\','/') + "/index.html?pc=verrou"
 function Stop-Edge { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$profileDir*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force } }
 function Start-Edge {
   Stop-Edge
-  $a2 = "--kiosk `"$page`" --edge-kiosk-type=fullscreen --user-data-dir=`"$profileDir`" --no-first-run --use-fake-ui-for-media-stream --test-type --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --disable-features=Translate,msUndersideButton --overscroll-history-navigation=0"
+  # Pas de --kiosk : le mode kiosque d'Edge est une navigation InPrivate qui efface tout à la fermeture
+  # (connexion YouTube Kids / Netflix, étoiles, réglages parents). Fenêtre appli plein écran + clavier bloqué par le Gardien à la place.
+  $a2 = "--app=`"$page`" --start-fullscreen --user-data-dir=`"$profileDir`" --no-first-run --use-fake-ui-for-media-stream --test-type --allow-file-access-from-files --autoplay-policy=no-user-gesture-required --disable-features=Translate,msUndersideButton --overscroll-history-navigation=0"
   Start-Process -FilePath $edge -ArgumentList $a2 -PassThru
 }
 function Our-Pids { @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -like "*$profileDir*" } | ForEach-Object { [uint32]$_.ProcessId }) }
