@@ -12,7 +12,7 @@ Changer aussi `CACHE` dans sw.js (univers-vNN) pour la version web.
 - index.html : toute l'interface. Le script principal est dans un bloc `{ ... }` : les const ($, view, esc, flag…) n'y sont pas globales. Ajouter le code DANS ce bloc.
   Le globe 3D est entre /*GLOBE-START*/ et /*GLOBE-END*/ (la copie lisible est dans outils/globe-source.js).
 - data.js : les contenus (pays, lettres, sons, histoires, langues…).
-- emo.js : icônes vectorielles Fluent Emoji (EMO[caractère]). Un emoji absent d'EMO s'affiche en emoji système : l'ajouter depuis @iconify-json/fluent-emoji.
+- emo.js : icônes vectorielles OpenMoji, style « contour dessiné » (EMO[caractère], grille 72, enveloppées dans <g transform="translate(-4.32 -4.32) scale(1.12)"> pour remplir la case ; licence CC BY-SA 4.0, crédit dans Réglages parents). Les chiffres en carré (1️⃣…8️⃣) restent en Fluent Emoji. Un emoji absent d'EMO s'affiche en emoji système : l'ajouter depuis @iconify-json/openmoji (même enveloppe).
 - L’explorateur « comme Google Earth » (MapLibre, carte/) est entre /*EXPLORER-START*/ et /*EXPLORER-END*/ (copie dans outils/explorer-source.js). Il utilise internet : OpenFreeMap, satellite Esri, Wikipédia, Nominatim. Les monuments racontés sont dans monuments.js (MONU).
 - L’espace de jeux est entre /*JEUX-START*/ et /*JEUX-END*/ (copie dans outils/jeux-source.js). Attention : course() existe déjà (cours de langue), le jeu de course s’appelle courseJeu().
 - L’école virtuelle (maîtresse Christel, Tibile Sara, Kassim), l’atelier de cuisine et les jeux ombres/intrus/labyrinthe/Simon sont entre /*ECOLE-START*/ et /*ECOLE-END*/ (copie dans outils/ecole-source.js). say() accepte un 5e paramètre : la hauteur de voix (pitch) de chaque personnage.
