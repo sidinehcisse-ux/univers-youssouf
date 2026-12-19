@@ -24,7 +24,58 @@ $regPath = Join-Path $Dest "gardien.json"
 $jrnPath = Join-Path $Dest "journal.json"
 $runKey  = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
 $me      = $MyInvocation.MyCommand.Path
+# ---------- L'univers remplace le bureau de Windows (19 déc. 2026) ----------
+# Au démarrage de la session, Windows lance demarrage-univers.vbs à la place du bureau (stratégie « Shell » de l'utilisateur) :
+# l'enfant ne voit jamais le bureau ni la barre des tâches. Le bureau normal (explorer.exe) ne s'ouvre que quand le parent
+# quitte avec Ctrl + Maj + Q et le code. Sécurité : si le gardien plante 3 fois de suite en moins d'une minute, le bureau s'ouvre.
+$polSys = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\System"
+$vbsPath = Join-Path $Dest "demarrage-univers.vbs"
+function Set-Coquille([bool]$on) {
+  try {
+    if ($on) {
+      if (-not $me -or -not (Test-Path $me)) { return $false }
+      $ps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+      $v = @"
+Set sh = CreateObject("WScript.Shell")
+Set fso = CreateObject("Scripting.FileSystemObject")
+dest = "$Dest"
+gardien = "$me"
+flag = dest & "\quitter.flag"
+If fso.FileExists(flag) Then fso.DeleteFile flag
+fails = 0
+Do
+  If Not fso.FileExists(gardien) Then Exit Do
+  t0 = Timer
+  sh.Run """$ps"" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File """ & gardien & """ -Dest """ & dest & """", 0, True
+  If fso.FileExists(flag) Then
+    fso.DeleteFile flag
+    Exit Do
+  End If
+  If Abs(Timer - t0) < 60 Then fails = fails + 1 Else fails = 0
+  If fails >= 3 Then Exit Do
+Loop
+sh.Run "explorer.exe", 1, False
+"@
+      Set-Content -Path $vbsPath -Value $v -Encoding Unicode
+      if (-not (Test-Path $vbsPath)) { return $false }
+      New-Item -Path $polSys -Force | Out-Null
+      Set-ItemProperty -Path $polSys -Name Shell -Value ("wscript.exe `"" + $vbsPath + "`"") -Type String
+      Write-Log "L'univers est maintenant le premier écran de Windows (à la place du bureau)"
+    } else {
+      Remove-ItemProperty -Path $polSys -Name Shell -ErrorAction SilentlyContinue
+      Write-Log "Le bureau Windows normal est rétabli au démarrage"
+    }
+    return $true
+  } catch { Write-Log ("Coquille : " + $_); return $false }
+}
+function Get-Coquille { [bool](Get-ItemProperty -Path $polSys -Name Shell -ErrorAction SilentlyContinue) }
 function Get-Hash([string]$s) { $b = [Text.Encoding]::UTF8.GetBytes("uy-" + $s); ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))) -replace "-","" }
+
+# Une seule fois (demande du parent, 19 déc. 2026) : l'univers devient le premier écran de Windows, avant le bureau
+$mk2 = Join-Path $Dest "coquille.done"
+if (-not $Parent -and -not $MajSeule -and -not (Test-Path $mk2)) {
+  if (Set-Coquille $true) { Remove-ItemProperty -Path $runKey -Name "GardienYoussouf" -ErrorAction SilentlyContinue; Set-Content -Path $mk2 -Value (Get-Date).ToString("s") -Encoding ASCII }
+}
 
 # ---------- Une seule fois à la fois (sauf l'espace parent seul) ----------
 if (-not $Parent -and -not $Fenetre -and -not $MajSeule) {
@@ -200,8 +251,8 @@ function Show-Parent([bool]$standalone) {
     @{ pin = (Get-Hash $c1.Text) } | ConvertTo-Json | Set-Content -Path $cfgPath -Encoding UTF8; $c1.Text = ""; $c2.Text = ""
     [Windows.Forms.MessageBox]::Show("Nouveau code enregistré.") | Out-Null })
   $lc2 = New-Object Windows.Forms.Label; $lc2.Text = "(nouveau code, puis le même pour confirmer)"; $lc2.ForeColor = [Drawing.Color]::DimGray; $lc2.SetBounds(20,82,460,22); $t4.Controls.Add($lc2)
-  $cs = New-Object Windows.Forms.CheckBox; $cs.Text = "Ouvrir le mode enfant automatiquement au démarrage de Windows"; $cs.SetBounds(16,124,560,26)
-  $cs.Checked = [bool](Get-ItemProperty -Path $runKey -Name "GardienYoussouf" -ErrorAction SilentlyContinue); $t4.Controls.Add($cs)
+  $cs = New-Object Windows.Forms.CheckBox; $cs.Text = "Au démarrage de Windows, ouvrir directement l'univers (sans le bureau)"; $cs.SetBounds(16,124,560,26)
+  $cs.Checked = (Get-Coquille) -or [bool](Get-ItemProperty -Path $runKey -Name "GardienYoussouf" -ErrorAction SilentlyContinue); $t4.Controls.Add($cs)
   $lt2 = New-Object Windows.Forms.Label; $lt2.ForeColor = [Drawing.Color]::DimGray; $lt2.SetBounds(16,156,560,100)
   $lt2.Text = "Conseil : pour une protection maximale, crée une session Windows « Youssouf » (compte enfant, sans droits d'administrateur) et coche cette case dans cette session. Youssouf arrivera directement dans son univers."
   $t4.Controls.Add($lt2)
@@ -220,7 +271,7 @@ function Show-Parent([bool]$standalone) {
     $script:R.pauseToutes = [int]$np.Value; $script:R.pauseDuree = [int]$nd.Value
     Save-Rules; Save-Journal
     $cmd = "`"$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$me`" -Dest `"$Dest`""
-    if ($cs.Checked) { New-ItemProperty -Path $runKey -Name "GardienYoussouf" -Value $cmd -PropertyType String -Force | Out-Null } else { Remove-ItemProperty -Path $runKey -Name "GardienYoussouf" -ErrorAction SilentlyContinue }
+    if ($cs.Checked) { [void](Set-Coquille $true); Remove-ItemProperty -Path $runKey -Name "GardienYoussouf" -ErrorAction SilentlyContinue } else { [void](Set-Coquille $false); Remove-ItemProperty -Path $runKey -Name "GardienYoussouf" -ErrorAction SilentlyContinue }
     $f.Tag = "ok"; $f.DialogResult = "OK"; $f.Close() })
   $f.Add_Shown({ $f.Activate() })
   [void]$f.ShowDialog()
@@ -341,7 +392,7 @@ if ($MajSeule) { Write-Log "Mise à jour en arrière-plan"; Update-App; Prep-PC;
 if ($Parent) { Prep-PC }
 # Une seule fois (demande du parent) : démarrage automatique avec Windows, et plus de limite de temps (réglable dans l'espace parent)
 $mk = Join-Path $Dest "verrou-auto.done"
-if (-not $Parent -and -not (Test-Path $mk)) {
+if (-not $Parent -and -not (Test-Path $mk) -and -not (Get-Coquille)) {
   try {
     $cmdRun = "`"$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$me`" -Dest `"$Dest`""
     New-ItemProperty -Path $runKey -Name "GardienYoussouf" -Value $cmdRun -PropertyType String -Force | Out-Null
@@ -570,6 +621,8 @@ function Wanted-State {
   "jeu"
 }
 function Quit-All {
+  try { Set-Content -Path (Join-Path $Dest "quitter.flag") -Value "1" -Encoding ASCII } catch {}
+  if (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) { try { Start-Process explorer.exe } catch {} }
   $script:quitting = $true; $timer.Stop(); [KioskHook]::Stop(); [KioskHook]::Taskbar($true); Set-TaskMgr $false; Save-Journal; Stop-Edge
   $lock.Close(); $badge.Close(); $homeF.Close(); $form.Close()
 }
