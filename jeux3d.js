@@ -394,5 +394,176 @@ function bulles(ctx){addCss();const W=ctx.W;W.style.position="relative";W.style.
   requestAnimationFrame(loop)};requestAnimationFrame(loop);
 }
 
-return {kart,cubes,animal,bulles,kit};
+/* =====================================================================
+   5. MON POTAGER : planter des graines, arroser, voir pousser, récolter (uy_potager)
+   ===================================================================== */
+const SEEDS=[{k:"tomate",n:"la tomate",pl:"tomates",e:"🍅",c:"#e8463b"},{k:"carotte",n:"la carotte",pl:"carottes",e:"🥕",c:"#ff8c1a"},{k:"salade",n:"la salade",pl:"salades",e:"🥬",c:"#62c46b"},{k:"fraise",n:"la fraise",pl:"fraises",e:"🍓",c:"#ff3b5c"},{k:"mais",n:"le maïs",pl:"épis de maïs",e:"🌽",c:"#ffd23f"},{k:"tournesol",n:"le tournesol",pl:"tournesols",e:"🌻",c:"#ffc300"}];
+const STAGE_TXT=["La graine dort dans la terre. Arrose-la !","Une petite pousse sort de la terre !","La plante grandit !","Des fleurs apparaissent !","C’est prêt ! Tu peux récolter !"];
+function potager(ctx){addCss();const T=window.T3,W=ctx.W;W.style.position="relative";
+ const K=kit(T,W,{fov:40,sky1:"#ffbf75",sky2:"#fff0cf",groundLight:"#c99a5a",shadowSize:14});const {S,C,B,Ball,Cyl,Cone,mesh,mat}=K;S.fog=new T.Fog("#fff0cf",50,110);const anim=[];
+ const gr=mesh(new T.CircleGeometry(90,48),"#e8c98a",0,-.01,0,S,{cast:false});gr.rotation.x=-Math.PI/2;
+ // décor : mur ocre, manguier, palmier, puits, poules
+ for(let i=0;i<9;i++){B(2.2,1.1,.4,-8.8+i*2.2,0,-7,"#e9a15f",S,{r:.12});B(.35,.12,.1,-8.8+i*2.2,.75,-6.78,i%2?"#ffffff":"#2a9d8f",S,{ol:0,r:.03})}
+ K.tree(-10,-4,1.1,"rond");K.tree(10,-4.5,1,"palmier");K.tree(11,3,.9,"baobab");for(let i=0;i<5;i++)K.cloud(-30+i*15,16+(i%2)*3,-30,1.8,anim);
+ // les 6 carrés de potager
+ const beds=[];const st=ctx.get("uy_potager",null)||{beds:[],panier:{}};st.panier=st.panier||{};
+ for(let r=0;r<2;r++)for(let c=0;c<3;c++){const i=r*3+c,x=-5+c*5,z=-2+r*4.2;const g=new T.Group();g.position.set(x,0,z);S.add(g);
+   B(3.8,.45,3,0,0,0,"#8b5a2b",g,{r:.1});const soil=mesh(K.rbox(3.4,.1,2.6,.05),"#6b4423",0,.45,0,g,{ol:0});soil.userData.bed=i;const plant=new T.Group();plant.position.y=.5;g.add(plant);
+   const sign=new T.Group();sign.position.set(-1.6,0,1.55);g.add(sign);Cyl(.05,.05,.9,0,0,0,"#8b5a33",sign,{ol:.02});
+   const b=Object.assign({i,g,soil,plant,sign,seed:null,stage:0,wet:0,grow:0,weeds:0},st.beds[i]||{});b.g=g;b.soil=soil;b.plant=plant;b.sign=sign;beds.push(b)}
+ const save=()=>ctx.set("uy_potager",{beds:beds.map(b=>({seed:b.seed,stage:b.stage,wet:b.wet,weeds:b.weeds})),panier:st.panier});
+ const drawSign=b=>{b.sign.children.slice(1).forEach(c=>b.sign.remove(c));if(!b.seed)return;const sd=SEEDS.find(x=>x.k===b.seed);const cv=document.createElement("canvas");cv.width=cv.height=128;const g2=cv.getContext("2d");g2.fillStyle="#fff";g2.fillRect(0,0,128,128);g2.strokeStyle="#3a2a3f";g2.lineWidth=10;g2.strokeRect(0,0,128,128);const im=ctx.img(sd.e);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
+   if(im){const I=new Image();I.onload=()=>{g2.drawImage(I,14,14,100,100);tx.needsUpdate=true};I.src=im}else{g2.font="90px sans-serif";g2.textAlign="center";g2.textBaseline="middle";g2.fillText(sd.e,64,70)}
+   const pl=new T.Mesh(new T.PlaneGeometry(.6,.6),new T.MeshBasicMaterial({map:tx}));pl.position.set(0,1,.04);b.sign.add(pl)};
+ // dessiner la plante selon son âge
+ const drawPlant=b=>{const P=b.plant;P.clear();const sd=SEEDS.find(x=>x.k===b.seed);
+   // mauvaises herbes
+   for(let w=0;w<b.weeds;w++){const wx=-1.3+((w*1.7)%2.6),wz=-1+((w*1.3)%2);for(let j=0;j<3;j++){const l=Cone(.06,.35,wx+(j-1)*.08,0,wz,"#7a9a2a",P,{ol:.015});l.rotation.z=(j-1)*.4}}
+   if(!sd)return;const s=b.stage,spots=[[-.9,-.6],[0,-.6],[.9,-.6],[-.9,.6],[0,.6],[.9,.6]];
+   spots.forEach(([x,z])=>{const g=new T.Group();g.position.set(x,0,z);P.add(g);
+    if(s===0){const m=Ball(.22,0,0,0,"#5a3820",g,{ol:.02});m.scale.y=.4;return}
+    const leaf=(h,ang,sz,col)=>{const l=Ball(sz,Math.sin(ang)*sz*.9,h,Math.cos(ang)*sz*.9,col||"#4cbf56",g,{ol:.02});l.scale.set(.6,.25,1.2);l.rotation.y=ang};
+    if(s===1){Cyl(.025,.03,.25,0,0,0,"#3c9a3c",g,{ol:.01});leaf(.25,0,.12);leaf(.25,Math.PI,.12);return}
+    if(sd.k==="salade"){const n=s===2?4:s===3?7:10;for(let j=0;j<n;j++){const l=Ball(.12+s*.05,Math.sin(j*2.4)*.1*s,.08+j*.02,Math.cos(j*2.4)*.1*s,j%2?"#62c46b":"#8fe08f",g,{ol:.02});l.scale.y=.6}return}
+    if(sd.k==="carotte"){for(let j=0;j<(s+1)*2;j++){const l=Cone(.04,.3+s*.12,Math.sin(j)*.06,0,Math.cos(j)*.06,"#2f9e44",g,{ol:.015});l.rotation.z=Math.sin(j*1.3)*.4;l.rotation.x=Math.cos(j*1.3)*.4}if(s>=4){const ca=Cone(.12,.35,0,-.25,0,"#ff8c1a",g,{ol:.02});ca.rotation.x=Math.PI;ca.position.y=.1}return}
+    if(sd.k==="fraise"){for(let j=0;j<5;j++)leaf(.08,j*1.25,.14+s*.03);if(s===3)for(let j=0;j<3;j++)Ball(.06,Math.sin(j*2)*.2,.2,Math.cos(j*2)*.2,"#ffffff",g,{ol:.015});if(s>=4)for(let j=0;j<3;j++){const f=Cone(.08,.16,Math.sin(j*2)*.22,.02,Math.cos(j*2)*.22,"#ff3b5c",g,{ol:.02});f.rotation.x=Math.PI}return}
+    const hgt=sd.k==="mais"?[0,0,.7,1.3,1.7][s]:sd.k==="tournesol"?[0,0,.7,1.4,1.9][s]:[0,0,.45,.7,.8][s];
+    Cyl(.035,.05,hgt,0,0,0,"#3c9a3c",g,{ol:.015});for(let j=0;j<s+1;j++)leaf(hgt*(.3+j*.18),j*2.1,.12+.03*s,sd.k==="mais"?"#57b947":"#4cbf56");
+    if(sd.k==="tournesol"&&s>=3){const fl=new T.Group();fl.position.set(0,hgt,.05);g.add(fl);const sc=s>=4?1:.55;for(let j=0;j<12;j++){const pt=Ball(.09*sc,Math.sin(j/12*Math.PI*2)*.2*sc,Math.cos(j/12*Math.PI*2)*.2*sc,0,"#ffc300",fl,{ol:.015});pt.scale.set(.6,1.4,.4);pt.rotation.z=-j/12*Math.PI*2}Ball(.13*sc,0,0,.03,"#7a4a2a",fl,{ol:.02}).scale.z=.5;return}
+    if(sd.k==="mais"&&s>=4){[-1,1].forEach(sd2=>{const cob=Ball(.1,sd2*.1,hgt*.6,0,"#ffd23f",g,{ol:.02});cob.scale.y=2.2;cob.rotation.z=sd2*.3})}
+    if(sd.k==="tomate"){if(s===3)for(let j=0;j<3;j++)Ball(.05,Math.sin(j*2)*.15,hgt*.75,Math.cos(j*2)*.15,"#ffd23f",g,{ol:.015});if(s>=4)for(let j=0;j<3;j++)Ball(.11,Math.sin(j*2)*.16,hgt*.55+j*.08,Math.cos(j*2)*.16,"#e8463b",g,{ol:.02})}
+   });
+   if(b.stage<4&&b.seed&&b.wet<=0){const d=K.label("💧 ?",.45,P);d.position.set(0,1.6,0)}
+   if(b.stage>=4){const d=K.label("🧺 Prêt !",.5,P);d.position.set(0,2.2,0)}};
+ beds.forEach(b=>{drawPlant(b);drawSign(b)});
+ // arrosoir animé
+ const can=new T.Group();S.add(can);Cyl(.35,.35,.6,0,0,0,"#4dabf7",can);const sp2=Cyl(.05,.09,.8,.45,.25,0,"#4dabf7",can);sp2.rotation.z=-1;const hd=mesh(K.geo("hdl",()=>new T.TorusGeometry(.25,.05,6,14,Math.PI)),"#4dabf7",-.05,.6,0,can,{ol:.02});can.position.set(7.5,0,3.5);
+ const drops=[];
+ // Youssouf jardinier
+ const yo=K.kid({},S);yo.position.set(0,0,5.5);yo.rotation.y=Math.PI;const hat=Cyl(.5,.5,.06,0,1.95,0,"#f2d48b",yo,{n:20});Cyl(.3,.32,.25,0,1.98,0,"#f2d48b",yo,{n:20});
+ // interface
+ let tool="planter",seed=null;
+ const ui=el(`<div class="j3ui"><div class="j3hud"><button class="j3b on" id="tP">🌱 Planter</button><button class="j3b" id="tA">🚿 Arroser</button><button class="j3b" id="tH">🌿 Désherber</button><button class="j3b" id="tR">🧺 Récolter</button><span class="j3pill" id="pan">🧺 0</span></div>
+  <div class="j3pal" id="seeds">${SEEDS.map((sd,i)=>`<button class="j3sw" data-i="${i}" style="width:64px;height:64px" aria-label="${sd.n}">${ctx.img(sd.e)?`<img src="${ctx.img(sd.e)}" style="width:44px">`:sd.e}</button>`).join("")}</div></div>`);W.appendChild(ui);const $u=s2=>ui.querySelector(s2);
+ const panTxt=()=>{const n=Object.values(st.panier).reduce((a,b)=>a+b,0);$u("#pan").textContent="🧺 "+n};panTxt();
+ const setTool=t=>{tool=t;["tP","tA","tH","tR"].forEach((id,i)=>$u("#"+id).classList.toggle("on",["planter","arroser","desherber","recolter"][i]===t));$u("#seeds").style.display=t==="planter"?"":"none";can.visible=true};
+ $u("#tP").onclick=()=>{setTool("planter");ctx.say("Choisis une graine en bas, puis touche un carré de terre.")};
+ $u("#tA").onclick=()=>{setTool("arroser");ctx.say("Touche une plante pour l’arroser.")};
+ $u("#tH").onclick=()=>{setTool("desherber");ctx.say("Les mauvaises herbes prennent l’eau des plantes. Touche-les pour les arracher !")};
+ $u("#tR").onclick=()=>{setTool("recolter");ctx.say("Touche les plantes prêtes pour les récolter.")};
+ ui.querySelectorAll("#seeds .j3sw").forEach(b2=>b2.onclick=()=>{seed=SEEDS[+b2.dataset.i];ui.querySelectorAll("#seeds .j3sw").forEach(x=>x.classList.toggle("on",x===b2));setTool("planter");ctx.say("Des graines de "+seed.n.replace(/^l[ae] |^l’/,"")+". Touche un carré de terre pour les planter.")});
+ const walkTo=(x,z,cb)=>{yo.userData.walk={x0:yo.position.x,z0:yo.position.z,x,z,p:0,cb}};
+ const act=b=>{const bx=b.g.position.x,bz=b.g.position.z;
+  if(tool==="planter"){if(b.seed){ctx.say(b.stage>=4?"Cette plante est prête. Récolte-la !":"Il y a déjà une plante ici.");return}if(!seed){ctx.say("Choisis d’abord une graine en bas.");return}
+    walkTo(bx,bz+2,()=>{b.seed=seed.k;b.stage=0;b.wet=0;drawPlant(b);drawSign(b);sfx.place();save();ctx.say("Tu as planté "+seed.n+" ! Maintenant, il faut l’arroser.")})}
+  else if(tool==="arroser"){if(!b.seed){ctx.say("Il n’y a rien de planté ici.");return}if(b.stage>=4){ctx.say("Elle est prête ! Récolte-la.");return}if(b.wet>0){ctx.say("Elle a déjà assez d’eau. Attends un peu qu’elle pousse !");return}
+    walkTo(bx+1.6,bz+1.8,()=>{can.position.set(bx+1.2,1.4,bz+.9);can.userData.pour=1.6;b.wet=1;sfx.boost();setTimeout(()=>{if(!alive(W))return;b.grow=b.weeds>0?14:6;drawPlant(b);save();ctx.say(b.weeds>0?"Glou glou ! Mais attention, les mauvaises herbes boivent l’eau. Arrache-les !":"Glou glou ! La plante boit. Regarde, elle va pousser !")},400)})}
+  else if(tool==="desherber"){if(!b.weeds){ctx.say("Pas de mauvaises herbes ici, bravo !");return}walkTo(bx,bz+2,()=>{b.weeds=0;drawPlant(b);sfx.pop();save();ctx.say("Bravo ! Les mauvaises herbes sont parties.");if(b.grow>6)b.grow=4})}
+  else{if(!b.seed||b.stage<4){ctx.say(b.seed?"Pas encore prête. Il faut l’arroser et attendre.":"Il n’y a rien à récolter ici.");return}
+    walkTo(bx,bz+2,()=>{const sd=SEEDS.find(x=>x.k===b.seed);st.panier[sd.k]=(st.panier[sd.k]||0)+6;b.seed=null;b.stage=0;b.wet=0;drawPlant(b);drawSign(b);panTxt();sfx.win();ctx.star(2);save();ctx.say("Super récolte ! Tu as ramassé six "+sd.pl+" ! Elles vont dans ton panier.")})}};
+ // toucher
+ const ray=new T.Raycaster(),v2=new T.Vector2(),ce=K.R.domElement;let down=null;
+ ce.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+ ce.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>10)return;const r=ce.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,C);
+   const hit=ray.intersectObjects(beds.map(b=>b.g),true)[0];if(!hit)return;let o=hit.object;while(o&&!beds.find(b=>b.g===o))o=o.parent;const b=beds.find(x=>x.g===o);if(b)act(b)});
+ // caméra douce qui bouge un peu au glisser
+ let camX=0;ce.addEventListener("pointermove",e=>{if(e.buttons&&down)camX=Math.max(-4,Math.min(4,camX-(e.movementX||0)*.02))});
+ C.position.set(0,11,16);C.lookAt(0,0,0);
+ ctx.say(st.beds.length?"Te revoilà dans ton potager ! Va voir tes plantes.":"Bienvenue dans ton potager ! Choisis une graine, plante-la, puis arrose-la pour qu’elle pousse.");
+ // des mauvaises herbes poussent parfois
+ let weedT=25;
+ K.loop((dt,t)=>{anim.forEach(f=>f(t));
+  C.position.x+=(camX-C.position.x)*dt*3;C.lookAt(C.position.x*.5,0,0);
+  const w=yo.userData.walk;if(w){w.p+=dt*1.6/Math.max(.6,Math.hypot(w.x-w.x0,w.z-w.z0)/3);const p=Math.min(1,w.p);yo.position.x=w.x0+(w.x-w.x0)*p;yo.position.z=w.z0+(w.z-w.z0)*p;yo.rotation.y=Math.atan2(w.x-w.x0,w.z-w.z0);yo.position.y=Math.abs(Math.sin(t*12))*.06;if(p>=1){yo.userData.walk=null;yo.rotation.y=Math.PI;yo.position.y=0;w.cb&&w.cb()}}
+  else{yo.userData.armR.rotation.z=Math.sin(t*2)*.1}
+  if(can.userData.pour>0){can.userData.pour-=dt;can.rotation.z=-.7;if(Math.random()<.6){const d=Ball(.05,can.position.x+.6,can.position.y+.1,can.position.z,"#7fd3ff",S,{ol:0,cast:false});d.userData.v=0;drops.push(d)}if(can.userData.pour<=0){can.rotation.z=0;can.position.set(7.5,0,3.5)}}
+  for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.userData.v+=dt*9;d.position.y-=d.userData.v*dt;if(d.position.y<.5){S.remove(d);drops.splice(i,1)}}
+  beds.forEach(b=>{if(b.grow>0){b.grow-=dt;if(b.grow<=0&&b.weeds===0){b.stage=Math.min(4,b.stage+1);b.wet=0;drawPlant(b);save();sfx.star();ctx.say(STAGE_TXT[b.stage])}else if(b.grow<=0){b.wet=0;drawPlant(b);save()}}
+    b.plant.children.forEach((c,i)=>{c.rotation.z=Math.sin(t*1.5+i)*.03})});
+  weedT-=dt;if(weedT<0){weedT=40+Math.random()*30;const cand=beds.filter(b=>b.seed&&b.weeds<2&&b.stage<4);if(cand.length){const b=cand[Math.floor(Math.random()*cand.length)];b.weeds++;drawPlant(b);save()}}
+ });
+}
+
+/* =====================================================================
+   6. LE PARC DES COPAINS EN 3D : choisis un enfant, touche un jeu du parc
+   ===================================================================== */
+function parc(ctx){addCss();const T=window.T3,W=ctx.W;W.style.position="relative";
+ const K=kit(T,W,{fov:42,sky1:"#69b8ff",sky2:"#dff4ff",shadowSize:24});const {S,C,B,Ball,Cyl,Cone,mesh,beam}=K;S.fog=new T.Fog("#dff4ff",60,130);const anim=[];
+ const gr=mesh(new T.CircleGeometry(100,56),"#6cc94e",0,-.01,0,S,{cast:false});gr.rotation.x=-Math.PI/2;
+ // allées
+ const path=mesh(new T.RingGeometry(9,11,64),"#e9d8b4",0,.01,0,S,{cast:false});path.rotation.x=-Math.PI/2;
+ // barrière + arbres + fleurs
+ for(let i=0;i<70;i++){const a=i/70*Math.PI*2,x=Math.cos(a)*22,z=Math.sin(a)*22;if(z>18&&Math.abs(x)<3)continue;const p=B(.22,1,.12,x,0,z,"#ffffff",S,{r:.05});p.rotation.y=-a+Math.PI/2}
+ [[-18,-8,"rond"],[-15,10,"rose"],[16,-12,"sapin"],[18,6,"rond"],[-6,-17,"sapin"],[7,-18,"rond"],[-19,2,"sapin"],[12,15,"rose"]].forEach(([x,z,k])=>K.tree(x,z,1.1,k));
+ for(let i=0;i<6;i++)K.cloud(-40+i*16,20+(i%2)*4,-40,2,anim);
+ const pick=[];const zone=(id,g)=>{g.userData.zone=id;pick.push(g);return g};
+ // toboggan
+ const tob=zone("toboggan",new T.Group());tob.position.set(-7,0,-4);tob.rotation.y=.6;S.add(tob);
+ [[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]].forEach(([x,z])=>Cyl(.1,.1,2.4,x,0,z,"#ff5a5a",tob));B(1.6,.15,1.6,0,2.4,0,"#ffd23f",tob,{r:.06});
+ for(let i=0;i<6;i++)B(1,.1,.3,0,.35+i*.38,-1-i*.05,"#4dabf7",tob,{r:.04});[-.55,.55].forEach(x=>beam(x,0,-1.4,x,2.5,-.7,.06,"#4dabf7",tob));
+ const sl=B(1.1,.12,3.6,0,1.2,2.1,"#51cf66",tob,{r:.05});sl.rotation.x=.62;[-.6,.6].forEach(x=>{const r=B(.1,.3,3.6,x,1.3,2.1,"#2bb673",tob,{r:.04});r.rotation.x=.62});
+ // balançoire
+ const bal=zone("balancoire",new T.Group());bal.position.set(7,0,-5);bal.rotation.y=-.5;S.add(bal);[-1.8,1.8].forEach(x=>[-.9,.9].forEach(z=>beam(x,0,z,x,3.1,0,.09,"#c96b3c",bal)));beam(-2,3.05,0,2,3.05,0,.1,"#c96b3c",bal);
+ const seats=[-.9,.9].map(x=>{const g=new T.Group();g.position.set(x,3.05,0);bal.add(g);[-.35,.35].forEach(z2=>Cyl(.02,.02,2.3,z2,-2.3,0,"#666",g,{ol:0}));B(.9,.08,.4,0,-2.35,0,x<0?"#ff8fab":"#ffd23f",g,{r:.03});return g});
+ // bascule
+ const bas=zone("bascule",new T.Group());bas.position.set(8,0,5);bas.rotation.y=-1.2;S.add(bas);Cone(.5,.7,0,0,0,"#9b5de5",bas,{n:4});const plank=new T.Group();plank.position.y=.7;bas.add(plank);B(4.2,.15,.45,0,0,0,"#ffd23f",plank,{r:.05});[-1.9,1.9].forEach(x=>{Cyl(.04,.04,.4,x,.05,0,"#ff5a5a",plank);B(.2,.08,.5,x,.45,0,"#ff5a5a",plank,{r:.03})});
+ // tourniquet
+ const tou=zone("tourniquet",new T.Group());tou.position.set(-1,0,6.5);S.add(tou);const disk=new T.Group();tou.add(disk);mesh(K.cylG(1.6,1.6,.18,28),"#ff9a1f",0,.3,0,disk,{ol:.06});mesh(K.cylG(1.62,1.62,.06,28),"#ffd23f",0,.42,0,disk,{ol:0});Cyl(.08,.08,1.2,0,.4,0,"#666",disk);[0,1,2,3].forEach(i=>{const a=i*Math.PI/2;beam(0,1.4,0,Math.cos(a)*1.4,1,Math.sin(a)*1.4,.05,"#ff5a5a",disk)});
+ // bac à sable
+ const bac=zone("sable",new T.Group());bac.position.set(-8,0,5);S.add(bac);[[0,-1.7,4,.4],[0,1.7,4,.4],[-1.8,0,.4,3],[1.8,0,.4,3]].forEach(([x,z,w,d])=>B(w,.45,d,x,0,z,"#c98a4b",bac,{r:.1}));mesh(K.rbox(3.4,.2,3,.1),"#f2d48b",0,.2,0,bac,{ol:0});const castle=new T.Group();castle.position.set(.4,.3,-.2);bac.add(castle);
+ B(.3,.25,.3,-.6,0,.6,"#ff5a5a",bac,{r:.05});Cyl(.12,.18,.3,-.3,.3,.8,"#4dabf7",bac);
+ // lac et canards
+ const lac=zone("lac",new T.Group());lac.position.set(1,0,-12);S.add(lac);const water=mesh(new T.CircleGeometry(4.5,48),new T.MeshPhongMaterial({color:"#4fc3f7",shininess:100,emissive:"#1b6fa0",emissiveIntensity:.2}),0,.04,0,lac,{cast:false});water.rotation.x=-Math.PI/2;water.scale.set(1.4,1,1);const rim=mesh(K.geo("prim",()=>new T.TorusGeometry(4.5,.3,8,48)),"#cfc6b5",0,.07,0,lac,{ol:.03});rim.rotation.x=-Math.PI/2;rim.scale.set(1.4,1,1);
+ const ducks=[];for(let i=0;i<4;i++){const g=new T.Group();lac.add(g);const c=i===3?"#8b5a2b":"#ffd23f";Ball(.32,0,.15,0,c,g);Ball(.2,.25,.48,0,i===3?"#2f7d3a":c,g);const bk=Cone(.07,.18,.48,.42,0,"#ff9a1f",g,{ol:.02});bk.rotation.z=-Math.PI/2;Ball(.035,.36,.55,.11,"#222",g,{ol:0});Ball(.035,.36,.55,-.11,"#222",g,{ol:0});ducks.push({g,ph:i*1.6,r:2+i*.7})}
+ for(let i=0;i<4;i++){const lp=mesh(K.cylG(.4,.4,.03,16),"#3fae4c",-3+i*1.8,.06,1.5-(i%2)*2.5,lac,{ol:.02})}
+ // banc, glaces, ballons
+ const banc=new T.Group();banc.position.set(0,0,-3);S.add(banc);B(2.4,.12,.6,0,.5,0,"#c98a4b",banc,{r:.04});B(2.4,.5,.1,0,.65,-.28,"#c98a4b",banc,{r:.04});[-1,1].forEach(x=>B(.12,.5,.5,x,0,0,"#555",banc,{r:.03}));
+ const glace=zone("glace",new T.Group());glace.position.set(13,0,-1);glace.rotation.y=-1.4;S.add(glace);B(2.2,1.2,1.2,0,0,0,"#ffffff",glace,{r:.15});[[-.6,"#ff8fab"],[0,"#ffffff"],[.6,"#ff8fab"]].forEach(([x,c])=>B(.6,.2,1.25,x,1.2,0,c,glace,{r:.05}));[-1,1].forEach(x=>Cyl(.04,.04,1.4,x,1.2,0,"#999",glace));B(2.6,.15,1.6,0,2.6,0,"#ff5a5a",glace,{r:.08});const cone=new T.Group();cone.position.set(0,3,0);glace.add(cone);const ck=Cone(.25,.6,0,0,0,"#e8a86b",cone,{n:12});ck.rotation.x=Math.PI;ck.position.y=-.3;Ball(.28,0,.15,0,"#ff8fab",cone);Ball(.22,0,.48,0,"#7a4a2a",cone);
+ const balloons=[];[["#ff5a5a",-12,-2],["#4dabf7",-11.5,-2.3],["#ffd23f",-12.3,-2.5]].forEach(([c,x,z],i)=>{const b=Ball(.4,x,3.2+i*.3,z,c,S);b.scale.y=1.2;beam(x,0,z,x,2.8+i*.3,z,.01,"#666",S);balloons.push(b)});
+ // les copains
+ const WHO={youssouf:{n:"Youssouf",skin:"#7a4a2c",shirt:"#ff7a2f"},sara:{n:"Sara",skin:"#8d5a3b",shirt:"#ff8fab",hair:"tresses",pants:"#9b5de5"},kassim:{n:"Kassim",skin:"#6b3f24",shirt:"#51cf66",pants:"#2d4f9e"},ousmane:{n:"Ousmane",skin:"#5a3520",shirt:"#4dabf7",pants:"#343a40"}};
+ const kids={};Object.keys(WHO).forEach((k,i)=>{const g=K.kid(WHO[k]);const home=[-2.25+i*1.5,0,13];g.position.set(...home);g.rotation.y=Math.PI;const lb=K.label(WHO[k].n,.55,g);lb.position.set(0,2.5,0);kids[k]={g,home,busy:false,k,lb};g.rotation.y=0;g.userData.kid=k;pick.push(g)});
+ let who="youssouf";
+ const ui=el(`<div class="j3ui"><div class="j3hud">${Object.keys(WHO).map(k=>`<button class="j3b${k===who?" on":""}" data-k="${k}">${WHO[k].n}</button>`).join("")}</div></div>`);W.appendChild(ui);
+ const sayK=(k,t)=>ctx.sayAs?ctx.sayAs(k,t):ctx.say(t);
+ ui.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{who=b.dataset.k;ui.querySelectorAll("[data-k]").forEach(x=>x.classList.toggle("on",x===b));const g=kids[who].g;g.userData.jump=1;sayK(who,"C’est moi, "+WHO[who].n+" ! Touche un jeu du parc !")});
+ // déplacement et animations de jeu
+ const SPOTS={toboggan:{p:()=>tob.localToWorld(new T.Vector3(0,0,-1.9)),say:"Je monte l’échelle… et je glisse ! Wiiii !",dur:4.5},balancoire:{p:()=>bal.localToWorld(new T.Vector3(-.9,0,.9)),say:"Je me balance très haut ! Pousse-moi !",dur:6},bascule:{p:()=>bas.localToWorld(new T.Vector3(-1.9,0,.8)),say:"En haut, en bas ! La bascule, c’est rigolo !",dur:6},tourniquet:{p:()=>tou.localToWorld(new T.Vector3(1.4,0,1.4)),say:"Ça tourne, ça tourne ! J’ai la tête qui tourne !",dur:5},sable:{p:()=>bac.localToWorld(new T.Vector3(0,0,2.2)),say:"Je construis un château de sable !",dur:5},lac:{p:()=>lac.localToWorld(new T.Vector3(0,0,7.2)),say:"Coucou les canards ! Coin coin !",dur:4},glace:{p:()=>glace.localToWorld(new T.Vector3(0,0,1.6)),say:"Une glace à la fraise et au chocolat, s’il vous plaît !",dur:4}};
+ const goPlay=(k,z)=>{const kd=kids[k];if(kd.busy)return;kd.busy=true;const to=SPOTS[z].p();kd.walk={x0:kd.g.position.x,z0:kd.g.position.z,x:to.x,z:to.z,p:0,cb:()=>{kd.play={z,t:0,dur:SPOTS[z].dur};sayK(k,SPOTS[z].say);ctx.star&&Math.random()<.3&&ctx.star(1)}}};
+ const goHome=kd=>{kd.walk={x0:kd.g.position.x,z0:kd.g.position.z,x:kd.home[0],z:kd.home[2],p:0,cb:()=>{kd.busy=false;kd.g.rotation.y=Math.PI}}};
+ // caméra
+ const cam={th:0,ph:1.02,rad:27},goal={th:0,ph:1.02,rad:27};const ce=K.R.domElement,ptr=new Map();let moved=0;
+ ce.addEventListener("pointerdown",e=>{ce.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0});
+ ce.addEventListener("pointermove",e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1];goal.th-=dx*.006;goal.ph=Math.max(.5,Math.min(1.35,goal.ph-dy*.004));ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy)});
+ ce.addEventListener("wheel",e=>{e.preventDefault();goal.rad=Math.max(14,Math.min(55,goal.rad*(e.deltaY>0?1.1:.9)))},{passive:false});
+ const ray=new T.Raycaster(),v2=new T.Vector2();
+ ce.addEventListener("pointerup",e=>{ptr.delete(e.pointerId);if(moved>8)return;const r=ce.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,C);const hit=ray.intersectObjects(pick,true)[0];if(!hit)return;let o=hit.object;while(o&&!o.userData.zone&&!o.userData.kid)o=o.parent;if(!o)return;
+   if(o.userData.kid){const k=o.userData.kid;who=k;ui.querySelectorAll("[data-k]").forEach(x=>x.classList.toggle("on",x.dataset.k===k));kids[k].g.userData.jump=1;sayK(k,["Salut ! On joue ensemble ?","Coucou ! J’adore le parc !","Viens, on va au toboggan !","Bonjour ! Il fait beau aujourd’hui !"][Math.floor(Math.random()*4)]);return}
+   if(o.userData.zone==="lac"){ducks.forEach(d=>d.quack=1)}goPlay(who,o.userData.zone)});
+ ctx.say("Bienvenue au parc des copains ! Choisis un enfant en haut, puis touche un jeu : le toboggan, la balançoire, la bascule, le tourniquet, le bac à sable, le lac ou le marchand de glaces !");
+ K.loop((dt,t)=>{anim.forEach(f=>f(t));
+  const k=1-Math.pow(.003,dt);cam.th+=(goal.th-cam.th)*k;cam.ph+=(goal.ph-cam.ph)*k;cam.rad+=(goal.rad-cam.rad)*k;C.position.set(cam.rad*Math.sin(cam.ph)*Math.sin(cam.th),cam.rad*Math.cos(cam.ph),5+cam.rad*Math.sin(cam.ph)*Math.cos(cam.th));C.lookAt(0,0,0);
+  ducks.forEach(d=>{const a=t*.35+d.ph;d.g.position.set(Math.cos(a)*d.r*1.3,.05+Math.sin(t*2+d.ph)*.03,Math.sin(a)*d.r*.75);d.g.rotation.y=-a;if(d.quack>0){d.quack-=dt;d.g.position.y+=Math.abs(Math.sin(d.quack*20))*.15}});
+  balloons.forEach((b,i)=>{b.position.y=3.2+i*.3+Math.sin(t*1.5+i)*.12});cone.rotation.y=t;
+  // les balançoires et la bascule bougent toujours un peu
+  let balPlay=null,basPlay=null,touPlay=null;
+  Object.values(kids).forEach(kd=>{const g=kd.g,{armL,armR,head}=g.userData;
+   if(g.userData.jump>0){g.userData.jump-=dt*2;g.position.y=Math.abs(Math.sin(g.userData.jump*6))*.5}
+   if(kd.walk){const w=kd.walk;const d=Math.hypot(w.x-w.x0,w.z-w.z0);w.p+=dt*3.2/Math.max(.5,d);const p=Math.min(1,w.p);g.position.x=w.x0+(w.x-w.x0)*p;g.position.z=w.z0+(w.z-w.z0)*p;g.rotation.y=Math.atan2(w.x-w.x0,w.z-w.z0);g.position.y=Math.abs(Math.sin(t*12))*.08;armL.rotation.x=Math.sin(t*12)*.6;armR.rotation.x=-Math.sin(t*12)*.6;if(p>=1){kd.walk=null;armL.rotation.x=armR.rotation.x=0;g.position.y=0;w.cb&&w.cb()}return}
+   if(kd.play){const P=kd.play;P.t+=dt;const f=P.t/P.dur;
+    if(P.z==="toboggan"){const top=tob.localToWorld(new T.Vector3(0,2.55,0)),bot=tob.localToWorld(new T.Vector3(0,0,3.9)),start=tob.localToWorld(new T.Vector3(0,0,-1.9));
+      if(f<.4){const q=f/.4;g.position.lerpVectors(start,top,q);g.position.y=top.y*q}else if(f<.75){const q=(f-.4)/.35;g.position.lerpVectors(top,bot,q);g.position.y=top.y*(1-q)+.1;armL.rotation.z=-2.4;armR.rotation.z=2.4;g.rotation.y=tob.rotation.y}else{armL.rotation.z=armR.rotation.z=0;g.position.y=Math.abs(Math.sin(t*10))*.2}}
+    else if(P.z==="balancoire"){balPlay=kd;const sw=Math.sin(P.t*2.4)*Math.min(1,P.t*.5)*.8;seats[0].rotation.x=sw;const pp=seats[0].localToWorld(new T.Vector3(0,-2.5,0));g.position.copy(pp);g.rotation.y=bal.rotation.y;armL.rotation.z=-2.8;armR.rotation.z=2.8}
+    else if(P.z==="bascule"){basPlay=kd;plank.rotation.z=Math.sin(P.t*2.5)*.3;const pp=plank.localToWorld(new T.Vector3(-1.9,.1,0));g.position.copy(pp);g.position.y-=.6;g.rotation.y=bas.rotation.y+Math.PI/2}
+    else if(P.z==="tourniquet"){touPlay=kd;disk.rotation.y+=dt*(2+P.t*.3);const pp=disk.localToWorld(new T.Vector3(1.2,.45,0));g.position.copy(pp);g.rotation.y=-disk.rotation.y;head.rotation.z=Math.sin(t*6)*.2}
+    else if(P.z==="sable"){armR.rotation.x=-1+Math.sin(t*8)*.5;g.position.y=-.3;if(castle.children.length<Math.floor(f*6)){const n=castle.children.length;const tw=Cyl(.18,.22,.4,-.6+(n%3)*.5,0,Math.floor(n/3)*.5,"#e8c070",castle,{n:8});Cone(.2,.25,0,.4,0,"#e8c070",tw,{n:8})}}
+    else if(P.z==="lac"){armR.rotation.z=2.4+Math.sin(t*8)*.4}
+    else if(P.z==="glace"){if(f>.4){armR.rotation.x=-1.4}}
+    if(f>=1){kd.play=null;armL.rotation.set(0,0,0);armR.rotation.set(0,0,0);head.rotation.z=0;if(P.z==="sable"&&castle.children.length>8)castle.clear();g.position.y=0;goHome(kd)}return}
+   head.rotation.y=Math.sin(t*.8+kd.home[0])*.3;armR.rotation.z=Math.sin(t*3+kd.home[0])>0.92?2.4:0});
+  if(!balPlay){seats.forEach((s2,i)=>s2.rotation.x=Math.sin(t*1.2+i)*.08)}if(!basPlay)plank.rotation.z*=.95;if(!touPlay)disk.rotation.y+=dt*.15;
+ });
+}
+
+return {kart,cubes,animal,bulles,potager,parc,kit};
 })();

@@ -1103,6 +1103,8 @@ const JEUX=[
  {e:"🧱",n:"Mon monde en cubes",s:"Nouveau ! Construis tout en 3D",c:"c8",go:()=>go(cubes3d)},
  {e:"🐾",n:"Mon animal magique",s:"Nouveau ! Adopte et prends soin de lui",c:"c4",go:()=>go(animal3d)},
  {e:"🫧",n:"Les bulles magiques",s:"Nouveau ! Éclate-les avec tes mains",c:"c6",go:()=>go(bulles3d)},
+ {e:"🌱",n:"Mon potager",s:"Nouveau ! Plante, arrose et récolte",c:"c2",go:()=>go(potager3d)},
+ {e:"🛝",n:"Le parc des copains",s:"Nouveau en 3D !",c:"c3",go:()=>go(parc3d)},
  {e:"🎨",n:"Coloriage magique",s:"Touche une couleur, puis une partie du dessin",c:"c4",go:()=>go(colorMenu)},
  {e:"🖍️",n:"Dessin libre",s:"Dessine ce que tu veux",c:"c7",go:()=>go(dessin)},
  {e:"✨",n:"Relie les points",s:"1, 2, 3… un dessin apparaît !",c:"c5",go:()=>go(pointsMenu)},
@@ -1127,7 +1129,7 @@ const JEUX=[
 function j3(k,t){title(t);document.body.classList.add("nodock");
   view.innerHTML=`<div class="j3wrap" id="j3"><div class="mload">⏳ Le jeu se prépare…</div></div>`;
   const ctx={W:null,say:(x,cb)=>say(x,cb),star:n=>addStar(n||1),get:(key,d)=>{try{const v=JSON.parse(localStorage.getItem(key));return v==null?d:v}catch(e){return d}},set:(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}},
-    img:ch=>{const e=EMO[ch]||EMO[ch+"\ufe0f"];return e?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 ${e[1]} ${e[2]}">${e[0]}</svg>`):null}};
+    sayAs:(k,x)=>{try{parcSay(k,x)}catch(e){say(x)}},img:ch=>{const e=EMO[ch]||EMO[ch+"\ufe0f"];return e?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 ${e[1]} ${e[2]}">${e[0]}</svg>`):null}};
   loadScript("three-lite.js").then(()=>loadScript("jeux3d.js")).then(()=>{const w=$("#j3");if(!w)return;w.innerHTML="";ctx.W=w;J3[k](ctx)}).catch(()=>{const w=$("#j3");if(w)w.innerHTML=`<div class="mload">😕 Ce jeu ne peut pas s’ouvrir ici.</div>`})}
 function kart3d(){j3("kart","Le grand prix des copains")}
 function cubes3d(){j3("cubes","Mon monde en cubes")}
@@ -1358,7 +1360,7 @@ const MROOMS=[
  {id:"salon",n:"Le salon ouvert",e:"🛋️",t:"Le salon est ouvert sur la cuisine : c’est là qu’on se retrouve en famille. Et ici, il y a le studio magique pour discuter avec le Hibou !",go:()=>go(studio),b:"🎭 Parler avec le Hibou"},
  {id:"cuisine",n:"La cuisine américaine",e:"🍳",t:"Une cuisine américaine, c’est une cuisine ouverte sur le salon, avec un comptoir. On y prépare de bons petits plats !",go:()=>go(cuisine),b:"👩‍🍳 Cuisiner une recette"},
  {id:"sdb",n:"La salle de bain",e:"🛁",t:"Dans la salle de bain, on se lave les mains, on prend son bain et on se brosse les dents matin et soir.",go:()=>go(corps),b:"🧍 Découvrir mon corps"},
- {id:"jardin",n:"Le jardin potager",e:"🥕",t:"Dans le potager, on plante des graines. On arrose, et ça pousse : des tomates, des carottes, des salades !",go:()=>go(aliments),b:"🍎 Les fruits et légumes"},
+ {id:"jardin",n:"Le jardin potager",e:"🥕",t:"Dans le potager, on plante des graines. On arrose, et ça pousse : des tomates, des carottes, des salades !",go:()=>go(potager3d),b:"🌱 Cultiver mon potager"},
  {id:"balcon",n:"Le balcon",e:"🌙",t:"Du balcon, on regarde le ciel. Le soir, on voit la Lune et les étoiles !",go:()=>go(espace),b:"🚀 Voyager dans l’espace"},
  {id:"jeux",n:"L’espace de jeux",e:"🎮",t:"Au premier étage, voici l’espace de jeux, avec les ballons, le petit toboggan et les jouets.",go:()=>go(jeux),b:"🎮 Jouer"},
  {id:"detente",n:"L’espace détente",e:"🌙",t:"L’espace détente, pour se reposer sur les gros coussins et écouter une histoire tout doucement.",go:()=>go(contes),b:"📖 Écouter une histoire"},
@@ -2520,7 +2522,8 @@ const SECTIONS=[
  {e:"🏡",n:"La maison de Youssouf",k:"jouer",s:"Une maison en 3D à visiter",c:"c5",go:()=>go(maison)},
  {e:"🎭",n:"Le studio magique",k:"jouer",s:"Ton avatar parle avec le Hibou !",c:"c8",go:()=>go(studio)},
  {e:"🏫",n:"Mon école",k:"apprendre",s:"Avec Christel, Sara, Kassim et Ousmane",c:"c3",go:()=>go(ecole)},
- {e:"🛝",n:"Le parc des copains",k:"jouer",s:"Toboggans, balançoire, lac et canards",c:"c2",go:()=>go(parc)},
+ {e:"🛝",n:"Le parc des copains",k:"jouer",s:"Nouveau en 3D : toboggan, balançoire, lac…",c:"c2",go:()=>go(parc3d)},
+ {e:"🌱",n:"Mon potager",k:"jouer",s:"Plante, arrose et récolte",c:"c4",go:()=>go(potager3d)},
  {e:"👩‍🍳",n:"L’atelier de cuisine",k:"creer",s:"Crêpes, pizza, bissap…",c:"c4",go:()=>go(cuisine)},
  {e:"🎮",n:"Les jeux",k:"jouer",s:"19 jeux : labyrinthe, morpion, pêche…",c:"c1",go:()=>go(jeux)},
  {e:"🎥",n:"Le cinéma des découvertes",k:"regarder",s:"40 vraies vidéos pour apprendre",c:"c7",go:()=>go(videos)},
