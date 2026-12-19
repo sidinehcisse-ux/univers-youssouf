@@ -4156,6 +4156,7 @@ PDB.akeys().then(k=>k.forEach(x=>AUD.add(x))).catch(()=>{});
 async function playRec(key,onend){try{const r=await PDB.aget(key);if(!r)return false;try{NATIVE?AndroidTTS.stop():speechSynthesis.cancel()}catch(e){}stopAudio();const a=new Audio(URL.createObjectURL(r.blob));curAudio=a;if(onend)a.onended=onend;await a.play();return true}catch(e){return false}}
 function speakItem(key,label,fallback){if(recMode&&!locked){recorder(key,label);return}if(sound&&AUD.has(key)){playRec(key).then(ok=>{if(!ok)fallback()})}else fallback()}
 function recorder(key,label,onSaved){
+  if(locked){say("Pour enregistrer ta voix, papa ou maman doit d’abord déverrouiller avec le cadenas.");return}
   let mr=null,chunks=[],blob=null,stream=null;
   const had=AUD.has(key);
   modin.innerHTML=`<div style="font-size:48px">🎙️</div><h2 style="color:var(--ink)">Enregistrer ta voix</h2><p style="font-size:20px;font-weight:700">${esc(label)}</p>
@@ -4246,7 +4247,7 @@ function reglages(){
 /* ================= MODE VERROUILLÉ ================= */
 const mod=$("#mod"),modin=$("#modin");
 function lockOn(silent){
-  locked=true;try{localStorage.setItem("uy_locked","1")}catch(e){}document.body.classList.add("locked");$("#bLock").textContent="🔒";
+  locked=true;recMode=false;document.body.classList.remove("recm");try{localStorage.setItem("uy_locked","1")}catch(e){}document.body.classList.add("locked");$("#bLock").textContent="🔒";
   if(window.AndroidApp){try{AndroidApp.lock()}catch(e){}}else{try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d).catch?.(()=>{})}catch(e){}}
   if(!silent)say("Mode enfant activé. Amuse-toi bien !");
 }
@@ -4895,7 +4896,8 @@ function studio(){STUDIO.page(true);STUDIO.open()} // on entre directement : il 
 try{if(!NATIVE&&"serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 /* ---------- départ ---------- */
 go(home,null,false);
-try{if(localStorage.getItem("uy_locked")==="1")setTimeout(()=>lockOn(true),800)}catch(e){}
+// Au démarrage, l’univers est TOUJOURS en mode enfant (demande du papa, déc. 2026) : seul un parent peut le déverrouiller, jusqu’au prochain démarrage.
+setTimeout(()=>lockOn(true),300);
 }
 </script>
 </body>

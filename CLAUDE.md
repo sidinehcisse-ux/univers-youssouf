@@ -43,7 +43,7 @@ Changer aussi `CACHE` dans sw.js (univers-vNN) pour la version web.
 - Pas de personnages ni de marques protégés (Disney, Pokémon…), pas de photos de personnes réelles.
 - Garder les données des enfants (localStorage uy_*, IndexedDB univers_photos) : ne jamais changer leur format sans migration.
 - Tester avec Playwright (node --check sur le script, puis capture d'écran) avant de pousser.
-- Ne rien casser du verrouillage (lockOn, AndroidApp) ni des voix enregistrées par le parent.
+- Ne rien casser du verrouillage (lockOn, AndroidApp) ni des voix enregistrées par le parent. Depuis déc. 2026, l’appli démarre TOUJOURS en mode enfant (lockOn(true) au chargement) ; en mode enfant, aucun enregistrement au micro n’est possible (recorder() refuse, recMode coupé par lockOn, boutons 🎙️ cachés).
 - Wolof : WOLOF / WOLOF_THEMES dans data.js (29 thèmes ; les nouveaux thèmes s’ajoutent À LA FIN, car les corrections des parents sont rangées par numéro de thème uy_lang_wo_tN). Alphabet et lecture d’après le manuel CI « Njàng » (CC BY 4.0 IGO). Thème 32 « À table au Sénégal » d’après la page Facebook « Apprendre le Wolof » (Ludovic Baron, 59 K abonnés ; surtout des vidéos, peu de texte). Thèmes 33 « Ce que je ressens », 34 « Ma semaine » et 35 « Saluer comme à Ndar » d’après la page Facebook « Wolof Ak Becks Prof ».
 - Sur Android (AndroidApp/AndroidTTS) le globe 3D est retiré (trop lent) : globe() renvoie vers monde().
 - Langue de l’appli : UIL (uy_uilang fr/wo/sk, traductions des parents uy_uitr_wo / uy_uitr_sk « français = traduction »), remplace les textes affichés via un MutationObserver ; .noTr pour exclure.
