@@ -1116,7 +1116,7 @@ const JEUX=[
  {e:"🃏",n:"Memory",s:"Retrouve les paires",c:"c2",go:()=>go(memory,0)},
  {e:"🧩",n:"Puzzle",s:"Remets les morceaux en place",c:"c8",go:()=>go(puzzleMenu)},
  {e:"🎈",n:"Éclate les ballons",s:"Trouve le bon ballon",c:"c3",go:()=>go(ballons)},
- {e:"🏃",n:"La course de Youssouf",s:"Saute par-dessus les cailloux !",c:"c1",go:()=>go(courseJeu)},
+ {e:"🏃",n:"La course de Youssouf",s:"Nouveau en 3D : 5 mondes, lettres à ramasser",c:"c1",go:()=>go(course3d)},
  {e:"🗺️",n:"La chasse au trésor",s:"Une grande aventure autour du monde",c:"c6",go:()=>go(tresor)},
  {e:"🌑",n:"Le jeu des ombres",s:"À qui est cette ombre ?",c:"c2",go:()=>go(ombres)},
  {e:"🔍",n:"Trouve l’intrus",s:"Lequel n’est pas pareil ?",c:"c4",go:()=>go(intrus)},
@@ -1142,6 +1142,7 @@ function animal3d(){j3("animal","Mon animal magique")}
 function bulles3d(){j3("bulles","Les bulles magiques")}
 function potager3d(){j3("potager","Mon potager")}
 function parc3d(){j3("parc","Le parc des copains")}
+function course3d(){j3("course","La course de Youssouf")}
 function jeux(){
   title("Les jeux");
   view.innerHTML=`<h1>🎮 L’espace de jeux</h1><p class="lead">Dessine, colorie, réfléchis et pars à l’aventure !</p>`+tiles(JEUX,"grid big");
@@ -2497,7 +2498,7 @@ function bigText(){
 }
 addEventListener("resize",()=>{clearTimeout(bigText.t);bigText.t=setTimeout(bigText,200)});
 function heroize(){
-  try{const n=cur&&cur.fn&&cur.fn.name;document.body.classList.toggle("plmode",n==="contes");document.body.classList.toggle("nodock",["maison","contes","dessin","globe","explorer","coloriage","points","courseJeu","ecrTrace","labyrinthe","puzzle","ballons","tresorEtape","vidPlay","kart3d","cubes3d","animal3d","bulles3d","potager3d","parc3d"].includes(n))}catch(e){}
+  try{const n=cur&&cur.fn&&cur.fn.name;document.body.classList.toggle("plmode",n==="contes");document.body.classList.toggle("nodock",["maison","contes","dessin","globe","explorer","coloriage","points","courseJeu","ecrTrace","labyrinthe","puzzle","ballons","tresorEtape","vidPlay","kart3d","cubes3d","animal3d","bulles3d","potager3d","parc3d","course3d"].includes(n))}catch(e){}
   bigText();
   const h1=view.firstElementChild;if(!h1||h1.tagName!=="H1")return;
   let txt=h1.textContent.trim(),icon="";

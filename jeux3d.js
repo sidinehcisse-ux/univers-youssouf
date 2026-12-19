@@ -79,14 +79,14 @@ function kit(T,W,o){o=o||{};
  const beam=(x1,y1,z1,x2,y2,z2,r,c,par)=>{const a=new T.Vector3(x1,y1,z1),b=new T.Vector3(x2,y2,z2),d=b.clone().sub(a),L=d.length();const m=mesh(cylG(r,r,L,10),c,0,0,0,par,{ol:.04});m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return m};
  // enfant dessin animé (Youssouf et les copains)
  const kid=(o2,par)=>{o2=o2||{};const g=new T.Group();const skin=o2.skin||"#7a4a2c",shirt=o2.shirt||"#ff7a2f";
-   if(!o2.sit){Cyl(.09,.09,.55,-.13,0,0,o2.pants||"#2d4f9e",g);Cyl(.09,.09,.55,.13,0,0,o2.pants||"#2d4f9e",g)}
+   let legL=null,legR=null;if(!o2.sit){[-.13,.13].forEach((x,i)=>{const lg=new T.Group();lg.position.set(x,.55,0);g.add(lg);Cyl(.09,.09,.55,0,-.55,0,o2.pants||"#2d4f9e",lg);if(o2.shoes)B(.2,.12,.3,0,-.58,.05,o2.shoes,lg,{r:.05});i?legR=lg:legL=lg})}
    mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),shirt,0,.95,0,g,{ol:OL});const head=new T.Group();head.position.set(0,1.6,0);g.add(head);Ball(.36,0,0,0,skin,head);
    if(o2.helmet){}else if(o2.hair==="tresses"){Ball(.37,0,.1,-.05,"#1d1410",head).scale.set(1,.75,1);Ball(.13,-.33,.05,-.05,"#1d1410",head);Ball(.13,.33,.05,-.05,"#1d1410",head)}else Ball(.37,0,.1,-.05,o2.hairC||"#1d1410",head).scale.set(1,.7,1);
    if(o2.helmet){const hm=Ball(.42,0,.08,0,o2.helmet,head);hm.scale.set(1,.85,1);B(.5,.08,.2,0,.1,.32,"#bfe9ff",head,{r:.03,ol:0})}
    [-.13,.13].forEach(e=>{Ball(.07,e,.05,.31,"#ffffff",head,{ol:.02});Ball(.04,e,.05,.37,"#1b1b1b",head,{ol:0})});const sm=mesh(geo("smile",()=>new T.TorusGeometry(.1,.022,6,12,Math.PI)),"#5a1f1f",0,-.1,.33,head,{cast:false});sm.rotation.z=Math.PI;
    const armL=new T.Group();armL.position.set(-.3,1.18,0);g.add(armL);mesh(geo("arm",()=>new T.CapsuleGeometry(.08,.35,4,8)),shirt,0,-.25,0,armL,{ol:.03});Ball(.09,0,-.5,0,skin,armL);
    const armR=new T.Group();armR.position.set(.3,1.18,0);g.add(armR);mesh(geo("arm",()=>0),shirt,0,-.25,0,armR,{ol:.03});Ball(.09,0,-.5,0,skin,armR);
-   g.userData={head,armL,armR};(par||S).add(g);return g};
+   g.userData={head,armL,armR,legL,legR};(par||S).add(g);return g};
  let dead=false;const ro=()=>{if(dead||!alive(R.domElement))return;const w2=W.clientWidth,h2=W.clientHeight;if(!w2||!h2)return;R.setSize(w2,h2);C.aspect=w2/h2;C.updateProjectionMatrix()};addEventListener("resize",ro);
  const loop=f=>{let last=performance.now();const L=t=>{if(dead||!alive(R.domElement)){dead=true;try{R.dispose()}catch(e){};removeEventListener("resize",ro);return}const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);R.render(S,C);requestAnimationFrame(L)};requestAnimationFrame(L)};
  return {T,R,S,C,sun,hemi,sky,mat,geo,rbox,sph,cylG,coneG,mesh,B,Ball,Cyl,Cone,tree,cloud,label,beam,kid,loop,OL,stop:()=>{dead=true}}}
@@ -565,5 +565,86 @@ function parc(ctx){addCss();const T=window.T3,W=ctx.W;W.style.position="relative
  });
 }
 
-return {kart,cubes,animal,bulles,potager,parc,kit};
+/* =====================================================================
+   7. LA COURSE DE YOUSSOUF EN 3D : 3 couloirs, sauter, glisser, ramasser les lettres d’un mot
+   ===================================================================== */
+const CLV=[{n:"La savane",mot:"LION",sky:["#ffb86b","#ffe9c4"],gr:"#e8c98a",side:"#d9b46a",trees:["baobab","palmier"],e:"🦁"},
+ {n:"La plage",mot:"MER",sky:["#5fc0ff","#e0f6ff"],gr:"#f2d48b",side:"#4fc3f7",trees:["palmier"],e:"🏖️"},
+ {n:"La forêt",mot:"ARBRE",sky:["#7cc8ff","#e3f7d8"],gr:"#6cc94e",side:"#4caf50",trees:["sapin","rond"],e:"🌲"},
+ {n:"Le village",mot:"MAISON",sky:["#9ad0ff","#fff3e0"],gr:"#cfd8dc",side:"#7ed957",trees:["rond","rose"],e:"🏘️"},
+ {n:"La nuit étoilée",mot:"LUNE",sky:["#14204a","#3b4a8a"],gr:"#5c6bc0",side:"#3949ab",trees:["sapin"],e:"🌙",night:true}];
+function course(ctx){addCss();const W=ctx.W;W.style.position="relative";const T=window.T3;let unlocked=ctx.get("uy_course_niv",0);
+ const ui=el(`<div class="j3ui"><div class="j3panel" id="cm"></div></div>`);W.appendChild(ui);
+ const img=e=>ctx.img(e)?`<img src="${ctx.img(e)}" alt="">`:`<span class="e">${e}</span>`;
+ const menu=()=>{const m=ui.querySelector("#cm");m.innerHTML=`<h2>🏃 La course de Youssouf</h2><p>Cours, saute, glisse, et ramasse les lettres du mot !</p><div class="j3row">${CLV.map((l,i)=>`<button class="j3card" data-i="${i}" ${i>unlocked?"disabled style=\"opacity:.45\"":""}>${img(i>unlocked?"🔒":l.e)}${i+1}. ${l.n}</button>`).join("")}</div>`;
+  ctx.say("La course de Youssouf ! Choisis un monde.");m.querySelectorAll(".j3card").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>unlocked){ctx.say("Termine d’abord le monde d’avant !");return}ui.remove();run(i)})};menu();
+ function run(lv){const L=CLV[lv];const K=kit(T,W,{fov:60,sky1:L.sky[0],sky2:L.sky[1],shadowSize:18,groundLight:L.night?"#3949ab":"#6fb45a"});const {S,C,B,Ball,Cyl,Cone,mesh}=K;S.fog=new T.Fog(L.sky[1],40,95);
+  if(L.night){K.sun.intensity=.7;K.hemi.intensity=.8;for(let i=0;i<120;i++){const st=mesh(K.sph(.15,6),new T.MeshBasicMaterial({color:"#fff8c0"}),(Math.random()-.5)*160,15+Math.random()*40,-60-Math.random()*60,S,{cast:false});st.userData.tw=Math.random()*6}const moon=mesh(K.sph(4,24),new T.MeshBasicMaterial({color:"#fff3b0"}),25,30,-90,S,{cast:false})}
+  const LANES=[-2.2,0,2.2];
+  // sol qui défile : tuiles recyclées
+  const tiles=[];for(let i=0;i<14;i++){const g=new T.Group();g.position.z=-i*10;S.add(g);mesh(K.rbox(7.8,.4,10,.1),L.gr,0,-.2,0,g,{ol:0,cast:false});[-1.1,1.1].forEach(x=>{const ln=mesh(new T.PlaneGeometry(.12,8),new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.5}),x,.02,0,g,{cast:false});ln.rotation.x=-Math.PI/2});
+   [-1,1].forEach(sd=>{const sid=mesh(new T.PlaneGeometry(40,10),L.side,sd*23.9,-.05,0,g,{cast:false});sid.rotation.x=-Math.PI/2});
+   if(i%2===0)[-1,1].forEach(sd=>{if(lv===3&&Math.random()<.6){const h=new T.Group();h.position.set(sd*(8+Math.random()*4),0,(Math.random()-.5)*6);g.add(h);B(3,2.4,3,0,0,0,["#ffe0b3","#ffd6e0","#d6f3e1","#e6dcff"][Math.floor(Math.random()*4)],h,{r:.1});const rf=Cone(2.6,1.6,0,2.4,0,["#e5573f","#7b5cff","#2a9d8f"][Math.floor(Math.random()*3)],h,{n:4});rf.rotation.y=Math.PI/4;B(.7,1.2,.1,0,0,1.52,"#8b5a33",h,{r:.05})}else K.tree(sd*(6+Math.random()*7),(Math.random()-.5)*6,.9+Math.random()*.5,L.trees[Math.floor(Math.random()*L.trees.length)],g)});
+   if(lv===1&&i%3===0){const w=mesh(new T.PlaneGeometry(30,10),new T.MeshPhongMaterial({color:"#29b6f6",shininess:90}),22,-.03,0,g,{cast:false});w.rotation.x=-Math.PI/2}
+   tiles.push(g)}
+  for(let i=0;i<6;i++)K.cloud(-40+i*16,18+(i%2)*4,-70,2.2);
+  // Youssouf
+  const yo=K.kid({shoes:"#ffffff"});yo.rotation.y=Math.PI;const shadowB=null;
+  // objets
+  const objs=[];const word=L.mot;let next=0;
+  const letterTex=ch=>{const cv=document.createElement("canvas");cv.width=cv.height=128;const g2=cv.getContext("2d");g2.fillStyle="#ffd23f";g2.beginPath();g2.arc(64,64,58,0,7);g2.fill();g2.lineWidth=8;g2.strokeStyle="#3a2a3f";g2.stroke();g2.fillStyle="#3a2a3f";g2.font="bold 80px 'Baloo 2',sans-serif";g2.textAlign="center";g2.textBaseline="middle";g2.fillText(ch,64,70);const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;return t};
+  const spawn=(z)=>{const r=Math.random(),lane=Math.floor(Math.random()*3);let o;
+   if(r<.22){o={k:"rocher",lane,z,m:new T.Group()};const rk=Ball(.75,0,.45,0,"#9aa3ad",o.m,{d:8});rk.scale.set(1.2,.75,1);}
+   else if(r<.36){o={k:"barre",lane,z,m:new T.Group()};[-1,1].forEach(sd=>Cyl(.12,.12,1.9,sd*.95,0,0,"#ff7a2f",o.m));B(2.2,.35,.3,0,1.45,0,"#ffffff",o.m,{r:.08});for(let k=0;k<3;k++)B(.35,.37,.32,-.7+k*.7,1.44,0,"#ff5a5a",o.m,{r:.05,ol:0})}
+   else if(r<.46){o={k:"bloc",lane,z,m:new T.Group()};if(lv===1)K.tree(0,0,.6,"palmier",o.m);else{B(1.7,1.6,1.2,0,0,0,"#c98a4b",o.m,{r:.12});B(1.75,.2,1.25,0,.55,0,"#8b5a33",o.m,{r:.05,ol:0})}}
+   else{const n=3+Math.floor(Math.random()*3);for(let k=0;k<n;k++){const f={k:"fruit",lane,z:z-k*1.6,m:new T.Group()};const fc=["#ff4d4d","#ffd23f","#ff9a1f","#51cf66"][Math.floor(Math.random()*4)];Ball(.32,0,.9,0,fc,f.m);Cyl(.03,.03,.2,0,1.2,0,"#5a3820",f.m,{ol:0});f.m.position.set(LANES[lane],0,f.z);S.add(f.m);objs.push(f)}return}
+   o.m.position.set(LANES[lane],0,z);S.add(o.m);objs.push(o)};
+  const spawnLetter=z=>{if(next>=word.length)return;const lane=Math.floor(Math.random()*3);const o={k:"lettre",ch:word[next],lane,z,m:new T.Group()};const sp=new T.Sprite(new T.SpriteMaterial({map:letterTex(word[next])}));sp.scale.set(1.3,1.3,1);sp.position.y=1.1;o.m.add(sp);o.m.position.set(LANES[lane],0,z);S.add(o.m);objs.push(o);
+   // on dégage le couloir de la lettre
+   objs.forEach(x=>{if(x!==o&&x.k!=="fruit"&&x.lane===lane&&Math.abs(x.z-z)<6){S.remove(x.m);x.dead=true}})};
+  // interface
+  const ui2=el(`<div class="j3ui"><div class="j3hud"><span class="j3pill" id="rW"></span><span class="j3pill" id="rH">❤️❤️❤️</span><span class="j3pill" id="rF">🍎 0</span></div>
+   <button class="j3b" id="bL" style="position:absolute;left:14px;bottom:14px;width:96px;height:96px;font-size:44px">◀</button><button class="j3b" id="bD" style="position:absolute;left:122px;bottom:14px;width:96px;height:96px;font-size:40px">⤓</button>
+   <button class="j3b" id="bU" style="position:absolute;right:122px;bottom:14px;width:96px;height:96px;font-size:40px">⤒</button><button class="j3b" id="bR" style="position:absolute;right:14px;bottom:14px;width:96px;height:96px;font-size:44px">▶</button><div class="j3big" id="rBig"></div></div>`);W.appendChild(ui2);const $u=q=>ui2.querySelector(q);
+  const drawWord=()=>{$u("#rW").innerHTML="🔤 "+word.split("").map((c,i)=>`<span style="color:${i<next?"#2bb673":"#c9b8ff"}">${c}</span>`).join(" ")};drawWord();
+  let lane=1,x=0,y=0,vy=0,slide=0,hearts=3,inv=0,fruits=0,v=9,dist=0,state="go",spawnZ=-30,letterT=6,t0=0;
+  const left=()=>{if(lane>0){lane--;sfx.place()}},right=()=>{if(lane<2){lane++;sfx.place()}},jump=()=>{if(y<=.01&&state==="go"){vy=9;slide=0;sfx.boost()}},duck=()=>{if(state!=="go")return;slide=.75;if(y>0)vy=-12};
+  $u("#bL").onpointerdown=e=>{e.preventDefault();left()};$u("#bR").onpointerdown=e=>{e.preventDefault();right()};$u("#bU").onpointerdown=e=>{e.preventDefault();jump()};$u("#bD").onpointerdown=e=>{e.preventDefault();duck()};
+  const kd=e=>{if(!alive(W))return removeEventListener("keydown",kd);if(e.key==="ArrowLeft"||e.key==="q")left();else if(e.key==="ArrowRight"||e.key==="d")right();else if(e.key==="ArrowUp"||e.key===" "||e.key==="z")jump();else if(e.key==="ArrowDown"||e.key==="s")duck();else return;e.preventDefault()};addEventListener("keydown",kd);
+  let sw=null;const ce=K.R.domElement;ce.addEventListener("pointerdown",e=>{sw=[e.clientX,e.clientY]});ce.addEventListener("pointerup",e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1];sw=null;if(Math.max(Math.abs(dx),Math.abs(dy))<25){jump();return}if(Math.abs(dx)>Math.abs(dy))dx<0?left():right();else dy<0?jump():duck()});
+  const big=t=>{$u("#rBig").innerHTML=`<b>${t}</b>`;setTimeout(()=>{if(alive(W))$u("#rBig").innerHTML=""},1000)};
+  ctx.say(L.n+" ! Ramasse les lettres du mot "+word.split("").join(", ")+" : "+word.toLowerCase()+". Saute par-dessus les rochers, glisse sous les barrières !");
+  K.loop((dt,t)=>{
+   if(state==="go"){v=Math.min(17,9+dist/90);dist+=v*dt;yo.position.z-=v*dt;
+    // spawn
+    while(spawnZ>yo.position.z-80){spawn(spawnZ);spawnZ-=8+Math.random()*6}
+    letterT-=dt;if(letterT<0&&next<word.length&&!objs.some(o=>o.k==="lettre"&&!o.dead)){spawnLetter(yo.position.z-60);letterT=4}}
+   // mouvements
+   x+=(LANES[lane]-x)*Math.min(1,dt*12);vy-=26*dt;y=Math.max(0,y+vy*dt);if(y===0)vy=Math.max(0,vy);slide=Math.max(0,slide-dt);
+   yo.position.x=x;yo.position.y=y;const ud=yo.userData,ph=t*(v*1.3);
+   if(state==="go"&&y===0&&slide<=0){ud.legL.rotation.x=Math.sin(ph)*.9;ud.legR.rotation.x=-Math.sin(ph)*.9;ud.armL.rotation.x=-Math.sin(ph)*.9;ud.armR.rotation.x=Math.sin(ph)*.9;yo.position.y=Math.abs(Math.sin(ph))*.12}
+   else if(y>0){ud.legL.rotation.x=-.8;ud.legR.rotation.x=.4;ud.armL.rotation.z=-2.4;ud.armR.rotation.z=2.4}
+   if(y===0)ud.armL.rotation.z=ud.armR.rotation.z=0;
+   yo.scale.y=slide>0?.5:1;yo.rotation.x=slide>0?-.5:0;yo.visible=inv>0?Math.floor(t*12)%2===0:true;inv=Math.max(0,inv-dt);
+   // tuiles recyclées
+   tiles.forEach(g=>{if(g.position.z>yo.position.z+15)g.position.z-=140});
+   // collisions
+   objs.forEach(o=>{if(o.dead)return;if(o.z>yo.position.z+8){S.remove(o.m);o.dead=true;return}
+    if(o.k==="fruit"||o.k==="lettre"){o.m.rotation.y+=dt*3}
+    if(Math.abs(o.z-yo.position.z)<.8&&o.lane===lane&&state==="go"){
+     if(o.k==="fruit"){if(y<1.8){S.remove(o.m);o.dead=true;fruits++;$u("#rF").textContent="🍎 "+fruits;sfx.star()}}
+     else if(o.k==="lettre"){S.remove(o.m);o.dead=true;next++;drawWord();sfx.win();ctx.say(o.ch.toLowerCase()==="l"?"Le L !":"La lettre "+o.ch+" !");if(next>=word.length)win()}
+     else if(inv<=0){const ok=(o.k==="rocher"&&y>.7)||(o.k==="barre"&&slide>0);if(!ok){hearts--;inv=1.5;sfx.bad();$u("#rH").textContent="❤️".repeat(Math.max(0,hearts))+"🤍".repeat(3-Math.max(0,hearts));if(hearts<=0)lose();else ctx.say(o.k==="rocher"?"Aïe ! Saute par-dessus les rochers !":o.k==="barre"?"Glisse sous la barrière !":"Change de couloir !")}}}});
+   for(let i=objs.length-1;i>=0;i--)if(objs[i].dead)objs.splice(i,1);
+   // caméra
+   C.position.set(x*.5,4.2,yo.position.z+7.5);C.lookAt(x*.6,1.2,yo.position.z-6);K.sun.position.set(x+10,22,yo.position.z+14);K.sun.target.position.set(x,0,yo.position.z-4);
+  });
+  function win(){state="fin";ctx.star(3);sfx.win();big("🏆");const nx=lv+1;if(nx>unlocked&&nx<CLV.length){unlocked=nx;ctx.set("uy_course_niv",nx)}
+   ctx.say("Bravo ! Tu as trouvé le mot "+word.toLowerCase()+" ! Et tu as ramassé "+fruits+" fruits !");setTimeout(()=>{if(!alive(W))return;const p=el(`<div class="j3panel"><h2>🏆 ${word}</h2><p>Bravo ! Tu as trouvé toutes les lettres !</p><p>🍎 ${fruits} fruits</p><div class="j3row">${lv+1<CLV.length?`<button class="j3b" id="nx">➡️ Monde suivant</button>`:""}<button class="j3b" id="ag">🔁 Rejouer</button></div></div>`);ui2.appendChild(p);
+    const rs=i=>{K.stop();W.innerHTML="";const u=el(`<div class="j3ui"></div>`);W.appendChild(u);run(i)};p.querySelector("#ag").onclick=()=>rs(lv);const n=p.querySelector("#nx");if(n)n.onclick=()=>rs(lv+1)},2000)}
+  function lose(){state="fin";ctx.say("Oh non ! Ce n’est pas grave, essaie encore !");setTimeout(()=>{if(!alive(W))return;const p=el(`<div class="j3panel"><h2>💪 Essaie encore !</h2><p>Tu as trouvé ${next} lettre${next>1?"s":""} sur ${word.length}.</p><div class="j3row"><button class="j3b" id="ag">🔁 Recommencer</button></div></div>`);ui2.appendChild(p);p.querySelector("#ag").onclick=()=>{K.stop();W.innerHTML="";run(lv)}},1500)}
+ }
+}
+
+return {kart,cubes,animal,bulles,potager,parc,course,kit};
 })();
