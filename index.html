@@ -2525,7 +2525,7 @@ const SECTIONS=[
  {e:"🔬",n:"Les sciences",k:"apprendre",s:"Physique, biologie, géographie",c:"c6",go:()=>go(sciences)},
  {e:"🍎",n:"Les aliments",k:"apprendre",s:"Fruits, légumes, bien manger",c:"c2",go:()=>go(aliments)},
  {e:"🎬",n:"Dessins animés",k:"regarder",s:"Histoires qui bougent",c:"c4",go:()=>go(cartoons)},
- {e:"📺",n:"La télé de Youssouf",k:"regarder",s:"YouTube Kids et Netflix",c:"c2",go:()=>go(tvKids)},
+ {e:"📺",n:"La télé de Youssouf",k:"regarder",s:"Netflix (profil Enfants)",c:"c2",go:()=>go(tvKids)},
  {e:"❓",n:"Les quiz",k:"jouer",s:"Culture, drapeaux, capitales",c:"c1",go:()=>go(quizMenu)},
  {e:"🔢",n:"Les maths",k:"apprendre",s:"Nombres jusqu’à 100, calculs, l’heure",c:"c8",go:()=>go(calcul)},
  {e:"🎨",n:"Atelier dessin",k:"creer",s:"Dessine ce que tu veux",c:"c7",go:()=>go(dessin)},
@@ -2877,11 +2877,9 @@ const STORIES=[
   {s:`<rect width="800" height="450" fill="#1b2350"/>${starsBg(70)}<circle cx="650" cy="80" r="34" fill="#f1f1d4"/><circle cx="664" cy="72" r="30" fill="#1b2350"/><path d="M0,340 Q200,290 400,330 T800,320 V450 H0Z" fill="#7a5a3a"/><path d="M500,340 L580,250 L660,340Z" fill="#e9d6b0" stroke="#c9a46a" stroke-width="4"/><path d="M565,340 L580,290 L595,340Z" fill="#7a5a3a"/>${camel(250,320,.8)}`,t:"Le soir, sous les étoiles, Baba se repose près de la tente. Les étoiles guident les voyageurs du désert. Bonne nuit, Baba !"}
  ]}
 ];
-/* La télé : YouTube Kids et Netflix (profil enfant) s'ouvrent dans une fenêtre à part, sans barre d'adresse.
+/* La télé : Netflix seulement (profil enfant ; YouTube Kids retiré à la demande du papa, déc. 2026) s'ouvrent dans une fenêtre à part, sans barre d'adresse.
    Ces sites ne peuvent pas s'afficher à l'intérieur de l'appli (ils l'interdisent) ; la connexion faite une fois par le parent est gardée. */
 const TV=[
- {k:"ytk",n:"YouTube Kids",s:"Les vidéos pour enfants",url:"https://www.youtubekids.com/",bg:"linear-gradient(135deg,#ff4b4b,#ff8a3d)",
-  ic:`<svg viewBox="0 0 100 70" width="150"><rect x="4" y="4" width="92" height="62" rx="18" fill="#fff"/><path d="M40,20 L68,35 L40,50Z" fill="#ff3b3b"/></svg>`,dit:"YouTube Kids ! Des vidéos rien que pour les enfants."},
  {k:"nfx",n:"Netflix",s:"Choisis le profil « Enfants »",url:"https://www.netflix.com/browse",bg:"linear-gradient(135deg,#1a1a1a,#b20710)",
   ic:`<svg viewBox="0 0 100 70" width="150"><rect x="4" y="4" width="92" height="62" rx="18" fill="#fff"/><rect x="22" y="14" width="56" height="34" rx="5" fill="#b20710"/><rect x="40" y="50" width="20" height="5" rx="2" fill="#b20710"/><rect x="30" y="56" width="40" height="5" rx="2.5" fill="#b20710"/></svg>`,dit:"Netflix ! Choisis bien le profil des enfants."}
 ];
@@ -2900,8 +2898,8 @@ function tvKids(){
   title("La télé de Youssouf");
   view.innerHTML=`<h1>📺 La télé de Youssouf</h1><p class="lead">Touche une télé ! Pour revenir dans ton univers, touche la maison 🏠 jaune en bas à gauche de l’écran.</p>
   <div class="tvgrid">${TV.map(t=>`<button class="tvc" data-k="${t.k}" style="background:${t.bg}">${t.ic}<b>${t.n}</b><span>${t.s}</span></button>`).join("")}</div>
-  <div class="fact" style="margin-top:18px;background:#fff7d6"><span class="em">👨‍👩‍👦</span><div><b>Pour papa ou maman</b><span>La première fois, connecte-toi dans la fenêtre qui s’ouvre (compte YouTube Kids, compte Netflix). La connexion reste enregistrée. Sur Netflix, choisis le profil « Enfants » et mets un code sur les profils des adultes (Netflix → Gérer les profils → Verrouillage du profil). Le temps passé ici compte dans le temps d’écran du Gardien.</span></div></div>`;
-  say("La télé de Youssouf ! Choisis YouTube Kids ou Netflix.");
+  <div class="fact" style="margin-top:18px;background:#fff7d6"><span class="em">👨‍👩‍👦</span><div><b>Pour papa ou maman</b><span>La première fois, connecte-toi dans la fenêtre qui s’ouvre (compte Netflix). La connexion reste enregistrée. Sur Netflix, choisis le profil « Enfants » et mets un code sur les profils des adultes (Netflix → Gérer les profils → Verrouillage du profil). Le temps passé ici compte dans le temps d’écran du Gardien.</span></div></div>`;
+  say("La télé de Youssouf ! Touche Netflix pour regarder tes dessins animés.");
   view.querySelectorAll(".tvc").forEach(b=>b.onclick=()=>{const t=TV.find(x=>x.k===b.dataset.k);say(t.dit+" Pour revenir, touche la maison jaune.");setTimeout(()=>tvOpen(t),2600)});
 }
 function cartoons(){
@@ -4112,6 +4110,7 @@ $("#bLock").onclick=()=>{if(!locked){
 document.addEventListener("fullscreenchange",()=>{if(locked&&!document.fullscreenElement){say("Oups ! Je reviens.");}});
 document.addEventListener("keydown",e=>{if(locked&&(e.key==="Escape"||e.key==="F11")){e.preventDefault()}});
 document.addEventListener("contextmenu",e=>{const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;e.preventDefault()});
+if(/pc=verrou/.test(location.search)){["auxclick","dragstart"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),true));document.addEventListener("mousedown",e=>{if(e.button===1)e.preventDefault()},true);document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[target=_blank]");if(a){e.preventDefault()}},true);addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false})}
 window.__androidBack=()=>{if(mod.classList.contains("on")){if(!locked)mod.classList.remove("on");return}if(document.querySelector(".diapo")){document.querySelector(".diapo .dclose").click();return}$("#bBack").click()};
 
 /* ---------- langue de l'appli (français, wolof, soninké) : remplace les textes affichés ; les parents peuvent compléter ---------- */

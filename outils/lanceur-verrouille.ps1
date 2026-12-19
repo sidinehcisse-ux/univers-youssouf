@@ -387,6 +387,7 @@ Add-Type -ReferencedAssemblies System.Windows.Forms -TypeDefinition @"
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 public static class KioskHook {
   const int WH_KEYBOARD_LL = 13, WM_KEYDOWN = 0x100, WM_SYSKEYDOWN = 0x104;
   delegate IntPtr Proc(int nCode, IntPtr wParam, IntPtr lParam);
@@ -403,6 +404,27 @@ public static class KioskHook {
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  // Garde des fenêtres : seules l'univers, Petite Lune et Netflix ont le droit d'être ouverts.
+  // Toute autre fenêtre d'Edge (nouvelle fenêtre, autre site, « Enregistrer sous », outils…) est fermée.
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  public static string LastClosed = "";
+  public static int Guard(uint[] pids) {
+    int good = 0, bad = 0;
+    EnumProc f = (h, l) => {
+      if (!IsWindowVisible(h)) return true;
+      uint p; GetWindowThreadProcessId(h, out p); if (Array.IndexOf(pids, p) < 0) return true;
+      var sb = new StringBuilder(512); GetWindowText(h, sb, 512); string t = sb.ToString(); if (t.Length == 0) return true;
+      string tl = t.ToLowerInvariant();
+      if (tl.Contains("youssouf") || tl.Contains("netflix") || tl.Contains("petite lune")) good++;
+      else { bad++; LastClosed = t; PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero); }
+      return true; };
+    EnumWindows(f, IntPtr.Zero); GC.KeepAlive(f);
+    return (good == 0 && bad > 0) ? 1 : 0;
+  }
   static bool Down(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
   public static void Start() { using (var p = Process.GetCurrentProcess()) using (var m = p.MainModule) hook = SetWindowsHookEx(WH_KEYBOARD_LL, proc, GetModuleHandle(m.ModuleName), 0); }
   public static void Stop() { if (hook != IntPtr.Zero) UnhookWindowsHookEx(hook); hook = IntPtr.Zero; }
@@ -443,7 +465,15 @@ function Our-Pids { @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" 
 
 # Gestionnaire des tâches désactivé pendant le mode enfant (rétabli à la sortie)
 $polKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\System"
-function Set-TaskMgr([bool]$off) { if ($off) { New-Item -Path $polKey -Force | Out-Null; Set-ItemProperty -Path $polKey -Name DisableTaskMgr -Value 1 -Type DWord } else { Remove-ItemProperty -Path $polKey -Name DisableTaskMgr -ErrorAction SilentlyContinue } }
+$expKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer"
+# Pendant le mode enfant : pas de Gestionnaire des tâches, pas de Win+L, pas de « Changer le mot de passe » ni « Se déconnecter » (Ctrl+Alt+Suppr), pas de barre d'outils. Tout est rétabli à la sortie.
+function Set-TaskMgr([bool]$off) {
+  if ($off) { New-Item -Path $polKey -Force | Out-Null; New-Item -Path $expKey -Force | Out-Null
+    foreach ($n in "DisableTaskMgr","DisableLockWorkstation","DisableChangePassword") { Set-ItemProperty -Path $polKey -Name $n -Value 1 -Type DWord }
+    Set-ItemProperty -Path $expKey -Name NoLogoff -Value 1 -Type DWord }
+  else { foreach ($n in "DisableTaskMgr","DisableLockWorkstation","DisableChangePassword") { Remove-ItemProperty -Path $polKey -Name $n -ErrorAction SilentlyContinue }
+    Remove-ItemProperty -Path $expKey -Name NoLogoff -ErrorAction SilentlyContinue }
+}
 
 # ---------- Écran de fin / pause / nuit (plein écran, au-dessus de tout) ----------
 $lock = New-Object Windows.Forms.Form
@@ -571,6 +601,9 @@ $timer.Add_Tick({
     if (-not $homeF.Visible) { $homeF.Show() }; $homeF.TopMost = $true
     # Relance si l'appli a été fermée
     if ($script:tick % 3 -eq 0) { $script:pids = Our-Pids; if ($script:pids.Count -eq 0) { Start-Edge | Out-Null; return } }
+    # Ferme toute fenêtre d'Edge qui n'est pas l'univers, Petite Lune ou Netflix ; si l'univers a quitté ces sites, on le relance
+    if ($script:pids.Count -gt 0) { $g = [KioskHook]::Guard([uint32[]]$script:pids); if ([KioskHook]::LastClosed) { Write-Log ("Fenêtre fermée : " + [KioskHook]::LastClosed); [KioskHook]::LastClosed = "" }
+      if ($g -eq 1) { Write-Log "Sortie de l'univers détectée : relance"; Start-Edge | Out-Null; Start-Sleep -Milliseconds 800; $script:pids = Our-Pids; return } }
     # Remet l'appli devant si autre chose prend la place
     $fg = [KioskHook]::GetForegroundWindow(); [uint32]$fpid = 0; [KioskHook]::GetWindowThreadProcessId($fg, [ref]$fpid) | Out-Null
     if ($script:pids.Count -gt 0 -and -not ($script:pids -contains $fpid) -and $fpid -ne $PID) {
