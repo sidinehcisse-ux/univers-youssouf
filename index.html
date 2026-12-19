@@ -4252,11 +4252,15 @@ function lockOn(silent){
   if(!silent)say("Mode enfant activé. Amuse-toi bien !");
 }
 function askParent(){
-  const a=rnd(6,9),b=rnd(6,9);
-  modin.innerHTML=`<div style="font-size:54px">🔒</div><h2 style="color:var(--ink)">Pour les parents</h2><p style="font-size:20px">Combien font ${a} × ${b} ?</p><input id="pa" inputmode="numeric" autocomplete="off"><div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="pok">Déverrouiller</button><button class="btn alt" id="pno">Annuler</button></div><p id="perr" style="color:#c0392b;font-weight:700;min-height:1.4em"></p>`;
+  // Calcul compliqué pour les parents (ex. 47 × 8 + 26) ; après 3 erreurs, on attend 1 minute
+  let wait=0;try{wait=+localStorage.getItem("uy_lockwait")||0}catch(e){}
+  if(Date.now()<wait){modin.innerHTML=`<div style="font-size:54px">⏳</div><h2 style="color:var(--ink)">Trop d’erreurs</h2><p style="font-size:20px">Réessaie dans ${Math.ceil((wait-Date.now())/1000)} secondes.</p><div class="row" style="justify-content:center"><button class="btn alt" id="pno">OK</button></div>`;mod.classList.add("on");$("#pno").onclick=()=>mod.classList.remove("on");return}
+  const a=rnd(23,89),b=rnd(6,9),c=rnd(11,79);let err=0;
+  modin.innerHTML=`<div style="font-size:54px">🔒</div><h2 style="color:var(--ink)">Pour les parents</h2><p style="font-size:22px;font-weight:800">Combien font ${a} × ${b} + ${c} ?</p><input id="pa" inputmode="numeric" autocomplete="off"><div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="pok">Déverrouiller</button><button class="btn alt" id="pno">Annuler</button></div><p id="perr" style="color:#c0392b;font-weight:700;min-height:1.4em"></p>`;
   mod.classList.add("on");$("#pa").focus();
   $("#pno").onclick=()=>mod.classList.remove("on");
-  $("#pok").onclick=()=>{if(+$("#pa").value===a*b){mod.classList.remove("on");locked=false;try{localStorage.removeItem("uy_locked")}catch(e){}document.body.classList.remove("locked");$("#bLock").textContent="🔓";try{if(window.AndroidApp)AndroidApp.unlock();else if(document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen()}catch(e){}}else $("#perr").textContent="Ce n’est pas ça."};
+  $("#pok").onclick=()=>{if(+$("#pa").value===a*b+c){mod.classList.remove("on");locked=false;try{localStorage.removeItem("uy_locked")}catch(e){}document.body.classList.remove("locked");$("#bLock").textContent="🔓";try{if(window.AndroidApp)AndroidApp.unlock();else if(document.exitFullscreen&&document.fullscreenElement&&!/pc=verrou/.test(location.search))document.exitFullscreen()}catch(e){}}
+    else{err++;if(err>=3){try{localStorage.setItem("uy_lockwait",Date.now()+60000)}catch(e){}mod.classList.remove("on");say("Ce n’est pas ça.")}else $("#perr").textContent="Ce n’est pas ça."}};
 }
 $("#bLock").onclick=()=>{if(!locked){
   modin.innerHTML=`<div style="font-size:54px">🔒</div><h2 style="color:var(--ink)">Mode enfant</h2><p style="font-size:19px">L’appli passe en plein écran. Pour sortir, il faudra répondre à une multiplication (réservé aux parents).</p><div class="row" style="justify-content:center"><button class="btn" id="lk">Activer</button><button class="btn alt" id="lkn">Annuler</button></div><hr style="border:0;border-top:2px solid #e3eaf7;margin:16px 0"><button class="btn alt" id="rg">⚙️ Réglages parents (voix, enregistrements)</button>`;

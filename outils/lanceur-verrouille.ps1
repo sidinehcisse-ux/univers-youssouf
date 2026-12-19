@@ -1,4 +1,4 @@
-﻿param([string]$Dest = "$env:LOCALAPPDATA\UniversYoussouf", [switch]$Parent, [switch]$Fenetre)
+﻿param([string]$Dest = "$env:LOCALAPPDATA\UniversYoussouf", [switch]$Parent, [switch]$Fenetre, [switch]$MajSeule)
 # ==================================================================================
 #  LE GARDIEN DE YOUSSOUF — contrôle parental de « L'univers de Youssouf » sur Windows
 #  - Mode enfant plein écran : l'enfant ne peut pas sortir (touches Windows, Alt+Tab, Alt+F4… bloquées)
@@ -27,7 +27,7 @@ $me      = $MyInvocation.MyCommand.Path
 function Get-Hash([string]$s) { $b = [Text.Encoding]::UTF8.GetBytes("uy-" + $s); ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($b))) -replace "-","" }
 
 # ---------- Une seule fois à la fois (sauf l'espace parent seul) ----------
-if (-not $Parent -and -not $Fenetre) {
+if (-not $Parent -and -not $Fenetre -and -not $MajSeule) {
   $mutex = New-Object System.Threading.Mutex($false, "UniversYoussoufVerrouille")
   $got = $false; try { $got = $mutex.WaitOne(0) } catch { $got = $true }
   if (-not $got) {
@@ -302,8 +302,14 @@ function Fix-ParentLnk {
   } catch { Write-Log ("Icônes : " + $_) }
 }
 
-Update-App
-Fix-ParentLnk
+# Démarrage rapide (19 déc. 2026) : la mise à jour et la préparation du PC (Ollama…) se font dans un 2e processus caché,
+# pour que l'univers s'ouvre tout de suite au démarrage de Windows (avant, l'enfant avait le temps d'ouvrir un navigateur).
+if (-not $MajSeule -and -not $Parent) {
+  try { Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$me`" -Dest `"$Dest`" -MajSeule" } catch { Update-App }
+  # Windows lance les programmes de démarrage tout de suite (sans le délai habituel de plusieurs secondes)
+  try { $sk = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize"; New-Item -Path $sk -Force | Out-Null; Set-ItemProperty -Path $sk -Name StartupDelayInMSec -Value 0 -Type DWord; Set-ItemProperty -Path $sk -Name WaitForIdleState -Value 0 -Type DWord } catch {}
+} elseif ($Parent) { Update-App }
+if (-not $MajSeule) { Fix-ParentLnk }
 function Prep-PC {
   # Studio magique : l'univers parle à l'IA du PC (Ollama, comme Jarvis), sans limite de questions
   try {
@@ -331,7 +337,8 @@ function Prep-PC {
     }
   } catch { Write-Log ("Autorisations Edge : " + $_) }
 }
-Prep-PC
+if ($MajSeule) { Write-Log "Mise à jour en arrière-plan"; Update-App; Prep-PC; Write-Log "Mise à jour en arrière-plan terminée"; exit }
+if ($Parent) { Prep-PC }
 # Une seule fois (demande du parent) : démarrage automatique avec Windows, et plus de limite de temps (réglable dans l'espace parent)
 $mk = Join-Path $Dest "verrou-auto.done"
 if (-not $Parent -and -not (Test-Path $mk)) {
@@ -424,6 +431,28 @@ public static class KioskHook {
       return true; };
     EnumWindows(f, IntPtr.Zero); GC.KeepAlive(f);
     return (good == 0 && bad > 0) ? 1 : 0;
+  }
+  // Toute fenêtre qui n'est pas à l'univers (navigateur, Roblox, explorateur, jeux…) est réduite ou fermée.
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string c, string t);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr p, IntPtr after, string c, string t);
+  public static string LastHidden = "";
+  public static void Enforce(uint[] ok, uint self) {
+    EnumProc f = (h, l) => {
+      if (!IsWindowVisible(h) || IsIconic(h)) return true;
+      uint p; GetWindowThreadProcessId(h, out p); if (p == self || Array.IndexOf(ok, p) >= 0) return true;
+      var cb = new StringBuilder(256); GetClassName(h, cb, 256); string c = cb.ToString();
+      if (c == "Shell_TrayWnd" || c == "Shell_SecondaryTrayWnd" || c == "Progman" || c == "WorkerW" || c == "Windows.UI.Core.CoreWindow" || c == "IME" || c == "tooltips_class32") return true;
+      var sb = new StringBuilder(256); GetWindowText(h, sb, 256); string t = sb.ToString();
+      if (c == "CabinetWClass" || c == "ExploreWClass") { PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero); LastHidden = "Explorateur " + t; return true; }
+      if (t.Length == 0) return true;
+      ShowWindow(h, 6); LastHidden = t; return true; };
+    EnumWindows(f, IntPtr.Zero); GC.KeepAlive(f);
+  }
+  public static void Taskbar(bool show) {
+    IntPtr h = FindWindow("Shell_TrayWnd", null); if (h != IntPtr.Zero) ShowWindow(h, show ? 5 : 0);
+    IntPtr s2 = IntPtr.Zero; while ((s2 = FindWindowEx(IntPtr.Zero, s2, "Shell_SecondaryTrayWnd", null)) != IntPtr.Zero) ShowWindow(s2, show ? 5 : 0);
   }
   static bool Down(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
   public static void Start() { using (var p = Process.GetCurrentProcess()) using (var m = p.MainModule) hook = SetWindowsHookEx(WH_KEYBOARD_LL, proc, GetModuleHandle(m.ModuleName), 0); }
@@ -520,6 +549,15 @@ function Hide-Lock { if ($lock.Visible) { $lock.Hide() } }
 Write-Log "Lancement du mode enfant"
 Set-TaskMgr $true
 [KioskHook]::Start()
+[KioskHook]::Taskbar($false)
+# Programmes interdits pendant le mode enfant : fermés aussitôt (navigateurs, Roblox, jeux, outils système)
+$script:interdits = @("RobloxPlayerBeta","RobloxPlayerLauncher","RobloxStudioBeta","RobloxStudioLauncherBeta","Roblox","RobloxPlayerInstaller","Windows10Universal","chrome","firefox","opera","opera_gx","brave","vivaldi","iexplore","WindowsTerminal","cmd","regedit","mmc","Taskmgr","SystemSettings","WinStore.App","steam","EpicGamesLauncher","Minecraft.Windows","MinecraftLauncher","Discord","TikTok","WhatsApp","Telegram")
+function Enforce-Kiosk {
+  try { Get-Process -Name $script:interdits -ErrorAction SilentlyContinue | ForEach-Object { Write-Log ("Programme interdit fermé : " + $_.ProcessName); Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue } } catch {}
+  if ($script:tick % 4 -eq 0) { try { Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -notlike "*$profileDir*" -and $_.CommandLine -notlike "*--type=*" } | ForEach-Object { Write-Log "Autre fenêtre Edge fermée"; Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } } catch {} }
+  try { [KioskHook]::Enforce([uint32[]]@($script:pids), [uint32]$PID); if ([KioskHook]::LastHidden) { Write-Log ("Fenêtre cachée : " + [KioskHook]::LastHidden); [KioskHook]::LastHidden = "" } } catch {}
+  [KioskHook]::Taskbar($false)
+}
 $script:state = ""; $script:pids = @(); $script:tick = 0; $script:busy = $false; $script:quitting = $false
 $script:last = Get-Date; $script:cont = 0.0; $script:pauseFin = $null; $script:warn = @{}; $script:saveT = 0; $script:dayKey = Today
 
@@ -532,7 +570,7 @@ function Wanted-State {
   "jeu"
 }
 function Quit-All {
-  $script:quitting = $true; $timer.Stop(); [KioskHook]::Stop(); Set-TaskMgr $false; Save-Journal; Stop-Edge
+  $script:quitting = $true; $timer.Stop(); [KioskHook]::Stop(); [KioskHook]::Taskbar($true); Set-TaskMgr $false; Save-Journal; Stop-Edge
   $lock.Close(); $badge.Close(); $homeF.Close(); $form.Close()
 }
 
@@ -546,7 +584,7 @@ $timer.Add_Tick({
 
   # ----- Espace parent demandé (Ctrl+Maj+Q ou bouton) -----
   if ([KioskHook]::UnlockAsked) {
-    [KioskHook]::UnlockAsked = $false; $script:busy = $true; [KioskHook]::Paused = $true
+    [KioskHook]::UnlockAsked = $false; $script:busy = $true; [KioskHook]::Paused = $true; [KioskHook]::Taskbar($true)
     $lock.TopMost = $false; $badge.Hide(); $homeF.Hide()
     if (Ask-Code) {
       Save-Journal
@@ -554,8 +592,11 @@ $timer.Add_Tick({
       if ($res -eq "quit") { Quit-All; return }
       $script:warn = @{}; $script:state = ""
     }
-    $lock.TopMost = $true; [KioskHook]::Paused = $false; $script:busy = $false; $script:last = Get-Date; return
+    $lock.TopMost = $true; [KioskHook]::Paused = $false; [KioskHook]::Taskbar($false); $script:busy = $false; $script:last = Get-Date; return
   }
+
+  # ----- Mode enfant : rien d'autre que l'univers (programmes interdits fermés, autres fenêtres réduites, barre des tâches cachée) -----
+  if (-not [KioskHook]::Paused) { if ($script:tick % 2 -eq 0) { $script:pids = Our-Pids }; Enforce-Kiosk }
 
   # ----- Quelqu'un a recliqué sur l'icône : on remet l'appli (ou l'écran de repos) devant -----
   $rf = Join-Path $Dest "relance.flag"
@@ -621,7 +662,7 @@ $timer.Add_Tick({
   $script:saveT += $dt; if ($script:saveT -ge 30) { $script:saveT = 0; Save-Journal }
 })
 $form.Add_Shown({ $timer.Start() })
-$form.Add_FormClosed({ [KioskHook]::Stop(); Set-TaskMgr $false })
+$form.Add_FormClosed({ [KioskHook]::Stop(); [KioskHook]::Taskbar($true); Set-TaskMgr $false })
 [Windows.Forms.Application]::Run($form)
 Write-Log "Fin du gardien"
 Save-Journal
