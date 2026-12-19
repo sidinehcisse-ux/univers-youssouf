@@ -105,6 +105,7 @@ body{padding-bottom:96px}body.nodock #dock{display:none}body.nodock{padding-bott
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
 .pcard{background:#fff;border-radius:24px;overflow:hidden;text-align:left;display:flex;flex-direction:column;box-shadow:0 8px 0 #c7d6f2,0 14px 24px rgba(20,50,120,.14);color:#24304f}
 .pcard img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#eef3fb}.pcard b{font-size:22px;padding:10px 14px 2px}.pcard small{font-size:16px;padding:0 14px;line-height:1.4}.pcard i{font-size:11px;opacity:.55;padding:8px 14px 12px}
+.j3wrap{position:relative;height:calc(100vh - 110px);min-height:440px;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#bfe6ff}
 .mwrap{position:relative;height:calc(100vh - 170px);min-height:440px;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#ffd9a8}
 .mcan{display:block;width:100%;height:100%;touch-action:none}.mload{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:800;color:#24304f}
 .mtop{position:absolute;top:10px;left:10px;display:flex;gap:8px;flex-wrap:wrap}.mtop .btn{min-height:44px;padding:8px 14px;font-size:17px}
@@ -1098,6 +1099,10 @@ function planet3D(box,tex,opt={}){
 /*JEUX-START*/
 /* ===================== L'ESPACE DE JEUX ===================== */
 const JEUX=[
+ {e:"🏎️",n:"Le grand prix des copains",s:"Nouveau ! Course de karts en 3D",c:"c1",go:()=>go(kart3d)},
+ {e:"🧱",n:"Mon monde en cubes",s:"Nouveau ! Construis tout en 3D",c:"c8",go:()=>go(cubes3d)},
+ {e:"🐾",n:"Mon animal magique",s:"Nouveau ! Adopte et prends soin de lui",c:"c4",go:()=>go(animal3d)},
+ {e:"🫧",n:"Les bulles magiques",s:"Nouveau ! Éclate-les avec tes mains",c:"c6",go:()=>go(bulles3d)},
  {e:"🎨",n:"Coloriage magique",s:"Touche une couleur, puis une partie du dessin",c:"c4",go:()=>go(colorMenu)},
  {e:"🖍️",n:"Dessin libre",s:"Dessine ce que tu veux",c:"c7",go:()=>go(dessin)},
  {e:"✨",n:"Relie les points",s:"1, 2, 3… un dessin apparaît !",c:"c5",go:()=>go(pointsMenu)},
@@ -1118,6 +1123,18 @@ const JEUX=[
  {e:"👕",n:"Habille-toi selon la météo",s:"Soleil, pluie ou neige ?",c:"c4",go:()=>go(habille)},
  {e:"❌",n:"Le morpion",s:"Aligne trois croix",c:"c7",go:()=>go(morpion)}
 ];
+/* ---------- Les jeux 3D (jeux3d.js) ---------- */
+function j3(k,t){title(t);document.body.classList.add("nodock");
+  view.innerHTML=`<div class="j3wrap" id="j3"><div class="mload">⏳ Le jeu se prépare…</div></div>`;
+  const ctx={W:null,say:(x,cb)=>say(x,cb),star:n=>addStar(n||1),get:(key,d)=>{try{const v=JSON.parse(localStorage.getItem(key));return v==null?d:v}catch(e){return d}},set:(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}},
+    img:ch=>{const e=EMO[ch]||EMO[ch+"\ufe0f"];return e?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 ${e[1]} ${e[2]}">${e[0]}</svg>`):null}};
+  loadScript("three-lite.js").then(()=>loadScript("jeux3d.js")).then(()=>{const w=$("#j3");if(!w)return;w.innerHTML="";ctx.W=w;J3[k](ctx)}).catch(()=>{const w=$("#j3");if(w)w.innerHTML=`<div class="mload">😕 Ce jeu ne peut pas s’ouvrir ici.</div>`})}
+function kart3d(){j3("kart","Le grand prix des copains")}
+function cubes3d(){j3("cubes","Mon monde en cubes")}
+function animal3d(){j3("animal","Mon animal magique")}
+function bulles3d(){j3("bulles","Les bulles magiques")}
+function potager3d(){j3("potager","Mon potager")}
+function parc3d(){j3("parc","Le parc des copains")}
 function jeux(){
   title("Les jeux");
   view.innerHTML=`<h1>🎮 L’espace de jeux</h1><p class="lead">Dessine, colorie, réfléchis et pars à l’aventure !</p>`+tiles(JEUX,"grid big");
@@ -2473,7 +2490,7 @@ function bigText(){
 }
 addEventListener("resize",()=>{clearTimeout(bigText.t);bigText.t=setTimeout(bigText,200)});
 function heroize(){
-  try{const n=cur&&cur.fn&&cur.fn.name;document.body.classList.toggle("plmode",n==="contes");document.body.classList.toggle("nodock",["maison","contes","dessin","globe","explorer","coloriage","points","courseJeu","ecrTrace","labyrinthe","puzzle","ballons","tresorEtape","vidPlay"].includes(n))}catch(e){}
+  try{const n=cur&&cur.fn&&cur.fn.name;document.body.classList.toggle("plmode",n==="contes");document.body.classList.toggle("nodock",["maison","contes","dessin","globe","explorer","coloriage","points","courseJeu","ecrTrace","labyrinthe","puzzle","ballons","tresorEtape","vidPlay","kart3d","cubes3d","animal3d","bulles3d","potager3d","parc3d"].includes(n))}catch(e){}
   bigText();
   const h1=view.firstElementChild;if(!h1||h1.tagName!=="H1")return;
   let txt=h1.textContent.trim(),icon="";
