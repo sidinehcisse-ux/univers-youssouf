@@ -1476,12 +1476,27 @@ function maison3D(T,W,style,opts){
    anim.push(t=>{const f=Math.sin(t*14+ph)*.9;wl.rotation.z=f;wr.rotation.z=-f;g.position.set(cx+Math.sin(t*.4+ph)*3,1.3+Math.sin(t*1.3+ph)*.5,cz+Math.sin(t*.27+ph*2)*3);g.rotation.y=t*.4+ph});return g};
  const kid=(x,z,par,o)=>{o=o||{};const g=new T.Group();g.position.set(x,0,z);const skin=o.skin||"#7a4a2c",sh=o.shirt||"#2b2b2b",ph=o.ph||0;
    Cyl(.09,.09,.55,-.13,0,0,o.pants||"#9aa3ad",g);Cyl(.09,.09,.55,.13,0,0,o.pants||"#9aa3ad",g);B(.22,.1,.32,-.13,0,.04,"#ffffff",g);B(.22,.1,.32,.13,0,.04,"#ffffff",g);
-   mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),sh,0,.95,0,g,{ol:OL});const head=new T.Group();head.position.set(0,1.66,0);g.add(head);Ball(.4,0,0,0,skin,head);[-1,1].forEach(sd=>Ball(.1,sd*.4,-.02,0,skin,head,{ol:.03}));
-   const cap=mesh(geo("haircap",()=>new T.SphereGeometry(.425,28,16,0,Math.PI*2,0,1.28)),"#1d1410",0,.02,-.01,head,{ol:.04});cap.rotation.x=-.38;
-   if(o.tresses){Ball(.17,-.3,.32,-.08,"#1d1410",head);Ball(.17,.3,.32,-.08,"#1d1410",head);Ball(.07,-.3,.32,.1,"#ff4f8b",head,{ol:.02});Ball(.07,.3,.32,.1,"#ff4f8b",head,{ol:.02})}
-   [-.15,.15].forEach(e=>{const w=Ball(.1,e,.06,.33,"#ffffff",head,{ol:.025});w.scale.set(.85,1,.6);Ball(.06,e,.05,.39,"#2b1a12",head,{ol:0});Ball(.022,e+.02,.09,.43,"#ffffff",head,{ol:0})});
-   [-.25,.25].forEach(x=>{const c=Ball(.07,x,-.07,.32,"#e86a6a",head,{ol:0});c.scale.set(1,.8,.4)});
-   const mo=mesh(geo("mouth",()=>new T.SphereGeometry(.12,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),"#b3262e",0,-.13,.33,head,{ol:.02,cast:false});mo.scale.set(1.15,.85,.45);B(.18,.035,.03,0,-.18,.37,"#ffffff",head,{ol:0,r:.01});
+   mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),sh,0,.95,0,g,{ol:OL});const head=new T.Group();head.position.set(0,1.66,0);g.add(head);
+   const FC=o.face||(o.hair==="tresses"||o.tresses?"sara":"youssouf"),HC=o.hairC||"#1d1410",SK=skin;
+   const hb=Ball(.4,0,0,0,SK,head);hb.scale.set(...({sara:[.95,1.05,.95],kassim:[.96,1.1,.95],ousmane:[1.06,.95,1]}[FC]||[1,1,1]));
+   const ear=FC==="ousmane"?.13:.1;[-1,1].forEach(sd=>Ball(ear,sd*.41,-.02,0,SK,head,{ol:.03}));
+   if(!o.helmet){
+    if(FC==="ousmane"){const cp=mesh(geo("haircap2",()=>new T.SphereGeometry(.415,28,16,0,Math.PI*2,0,1.15)),"#2e211a",0,.01,-.01,head,{ol:.03});cp.rotation.x=-.3;B(.16,.03,.03,.3,.24,.1,SK,head,{ol:0,r:.01}).rotation.z=-.5}
+    else{const cap=mesh(geo("haircap",()=>new T.SphereGeometry(.425,28,16,0,Math.PI*2,0,1.28)),HC,0,.02,-.01,head,{ol:.04});cap.rotation.x=-.38;
+     if(FC==="youssouf")for(let i=0;i<22;i++){const a=i*2.4,r=.1+((i*37)%10)/40;Ball(.075,Math.cos(a)*r,.4-r*.45,-.05+Math.sin(a)*r*.8,HC,head,{ol:0})}
+     if(FC==="sara"){[-1,1].forEach(sd=>{Ball(.22,sd*.3,.38,-.06,HC,head);const sc=mesh(geo("scr",()=>new T.TorusGeometry(.1,.035,6,16)),o.noeud||"#ff4f8b",sd*.24,.3,.02,head,{ol:.015});sc.rotation.y=sd*.7});B(.02,.02,.3,0,.4,0,SK,head,{ol:0,r:.005});[-1,1].forEach(sd=>Ball(.04,sd*.42,-.14,.02,"#ffd23f",head,{ol:.01}))}
+     if(FC==="kassim"){const ht=mesh(geo("hightop",()=>new T.CylinderGeometry(.33,.37,.2,20)),HC,0,.42,-.04,head,{ol:.04});for(let i=0;i<16;i++){const a=i*2.4,r=.05+(i%3)*.1;Ball(.09,Math.cos(a)*r,.52,-.04+Math.sin(a)*r,HC,head,{ol:0})}}}}
+   else{const hm=Ball(.46,0,.1,0,o.helmet,head);hm.scale.set(1,.85,1);B(.55,.08,.2,0,.14,.36,"#bfe9ff",head,{r:.03,ol:0})}
+   const ey=FC==="kassim"?.75:FC==="ousmane"?.85:1,er=FC==="ousmane"?.085:.1;
+   [-.15,.15].forEach(e=>{const w=Ball(er,e,.06,.33,"#ffffff",head,{ol:.025});w.scale.set(.85,ey,.6);Ball(.06*(er/.1),e,.05,.39,"#2b1a12",head,{ol:0});Ball(.022,e+.02,.09,.43,"#ffffff",head,{ol:0});
+     const br=B(FC==="kassim"?.14:.12,FC==="kassim"?.04:.025,.03,e,.2,.36,HC,head,{ol:0,r:.01});br.rotation.z=e>0?-.15:.15;
+     if(FC==="sara")for(let k=0;k<3;k++){const l=B(.015,.06,.015,e+(k-1)*.035,.15,.37,"#1b1b1b",head,{ol:0,r:.005});l.rotation.z=(k-1)*.4}
+     if(FC==="kassim"){const gl=mesh(geo("lunette",()=>new T.TorusGeometry(.105,.018,6,20)),"#3a2a3f",e,.06,.4,head,{ol:0,cast:false})}});
+   if(FC==="kassim")B(.08,.02,.02,0,.06,.41,"#3a2a3f",head,{ol:0,r:.005});
+   Ball(.045,0,-.04,.39,FC==="youssouf"?"#6b3f24":"#5a3520",head,{ol:0}).scale.set(1.2,.8,.6);
+   
+   const MS={youssouf:[1.15,.85],sara:[.85,.6],kassim:[1.4,.55],ousmane:[1.3,1.1]}[FC]||[1.15,.85];
+   const mo=mesh(geo("mouth",()=>new T.SphereGeometry(.12,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),"#b3262e",0,-.14,.33,head,{ol:.02,cast:false});mo.scale.set(MS[0],MS[1],.45);B(.17*MS[0]/1.15,.035,.03,0,-.155,.37,"#ffffff",head,{ol:0,r:.01});if(FC==="ousmane")Ball(.05,0,-.22,.35,"#ff8fa3",head,{ol:0}).scale.set(1.3,.6,.4);
    const armL=new T.Group();armL.position.set(-.3,1.18,0);g.add(armL);mesh(geo("arm",()=>new T.CapsuleGeometry(.08,.35,4,8)),sh,0,-.25,0,armL,{ol:.03});Ball(.09,0,-.5,0,skin,armL);
    const armR=new T.Group();armR.position.set(.3,1.18,0);g.add(armR);mesh(geo("arm",()=>0),sh,0,-.25,0,armR,{ol:.03});Ball(.09,0,-.5,0,skin,armR);armR.rotation.z=2.6;
    (par||S).add(g);anim.push(t=>{armR.rotation.z=(Math.sin(t*.7+ph)>-.2?2.5+Math.sin(t*6+ph)*.35:.1);head.rotation.z=Math.sin(t*2+ph)*.08;g.position.y=Math.abs(Math.sin(t*3+ph))*.04});if(o.id){g.traverse(m=>{if(m.isMesh&&!m.userData.ol){m.userData.room="ami:"+o.id;pick.push(m)}})}return g};
@@ -1638,7 +1653,7 @@ function maison3D(T,W,style,opts){
    Cyl(.9,.9,.8,-11.5,0,-1.5,"#c9a27a",G,{n:20,room:"jardin"});Cyl(.65,.65,.82,-11.5,0,-1.5,"#3d6e8f",G,{n:20,ol:0});[-1,1].forEach(z=>Cyl(.06,.06,1.6,-11.5,.8,-1.5+z*.75,"#8b5a33",G));const pb=Cyl(.06,.06,1.6,-11.5,2.35,-1.5,"#8b5a33",G);pb.rotation.x=Math.PI/2;pb.position.y=2.4;B(.3,.3,.3,-11.5,1.6,-1.5,"#b5651d",G,{r:.08});
    {const g=new T.Group();g.position.set(6.5,0,6.5);G.add(g);B(.9,.5,.45,0,.45,0,"#f5f0e6",g,{r:.2});[[-.3,-.15],[.3,-.15],[-.3,.15],[.3,.15]].forEach(([x,z])=>Cyl(.05,.05,.45,x,0,z,"#d8cfc0",g));B(.32,.32,.3,.55,.85,0,"#f5f0e6",g,{r:.12});Cone(.04,.2,.55,1.15,.08,"#8b6b4a",g,{ol:.02});Cone(.04,.2,.55,1.15,-.08,"#8b6b4a",g,{ol:.02});Ball(.04,.72,.95,.1,"#222",g,{ol:0});Ball(.04,.72,.95,-.1,"#222",g,{ol:0});Cone(.06,.18,.68,.6,0,"#f5f0e6",g,{ol:.02}).rotation.x=Math.PI;const ph=1.3;anim.push(t=>{g.rotation.y=Math.sin(t*.25)*1.5;g.children[5]&&(g.children[5].rotation.z=Math.sin(t*4)*.1)})}
    for(let i=0;i<9;i++)for(let j=0;j<3;j++){const p=B(1.1,.04,1.1,-4.8+i*1.2-4,0,5.4+j*1.2,(i+j)%2?"#d98e5b":"#e8a873",G,{ol:.02,r:.03,cast:false});if(Math.abs(-8.8+i*1.2+4.8+4)<0)p.visible=false}
-   kid(-3,5.5,G,{id:"youssouf"});kid(-6.8,6.6,G,{id:"sara",skin:"#8d5a3b",shirt:"#ff8fab",pants:"#9b5de5",tresses:1,ph:1.3}).rotation.y=.4;kid(7.8,3.6,G,{id:"kassim",skin:"#6b3f24",shirt:"#51cf66",pants:"#2d4f9e",ph:2.4}).rotation.y=-.6;kid(-7.6,1.2,G,{id:"ousmane",skin:"#5a3520",shirt:"#4dabf7",pants:"#343a40",ph:3.1}).rotation.y=.9;
+   kid(-3,5.5,G,{id:"youssouf"});kid(-6.8,6.6,G,{id:"sara",face:"sara",skin:"#8d5a3b",shirt:"#ff8fab",pants:"#9b5de5",tresses:1,ph:1.3}).rotation.y=.4;kid(7.8,3.6,G,{id:"kassim",face:"kassim",skin:"#6b3f24",shirt:"#51cf66",pants:"#2d4f9e",ph:2.4}).rotation.y=-.6;kid(-7.6,1.2,G,{id:"ousmane",face:"ousmane",skin:"#5a3520",shirt:"#4dabf7",pants:"#343a40",ph:3.1}).rotation.y=.9;
    flowerBed(0,-7,10,2,60,["#ff4fa3","#ffd23f","#ff7a2f"],G);
    grass(500,15,0,"#7fbf4d",(x,z)=>Math.hypot(x,z)>9);
    cloud(-20,22,-30,2.2);cloud(18,25,-34,2.6);cloud(30,20,-10,1.8);
@@ -1667,7 +1682,7 @@ function maison3D(T,W,style,opts){
    else{tree(-13,-3,1.15,"pommier",G);tree(13,-7,1.2,"rond",G);tree(-5,-11,1,"sapin",G);tree(4,-12,1.1,"sapin",G);tree(14,4,1,"cerisier",G);tree(-14,-2,.9,"rond",G);}
    bush(-7.4,4.8,.8,"#4cbf56",G,"#ff6b6b");bush(-2.2,5.2,.7,"#4cbf56",G,"#ffd43b");bush(7,5,.85,"#4cbf56",G,"#ff8fab");bush(-7,-4.7,.7,"#4cbf56",G);
    flowerBed(1.5,5.4,6,.9,70,["#ff6b6b","#ffd43b","#ff8fab","#ffffff","#a78bfa"],G);flowerBed(-9.5,9,4,3,60,["#ff6b6b","#ffd43b","#ff8fab","#a78bfa"],G);
-   kid(-2.6,7.4,G,{id:"youssouf"});kid(-5,9,G,{id:"sara",skin:"#8d5a3b",shirt:"#ff8fab",pants:"#9b5de5",tresses:1,ph:1.3}).rotation.y=.5;kid(5,7.5,G,{id:"kassim",skin:"#6b3f24",shirt:"#51cf66",pants:"#2d4f9e",ph:2.4}).rotation.y=-.5;kid(1,9,G,{id:"ousmane",skin:"#5a3520",shirt:"#4dabf7",pants:"#343a40",ph:3.1});
+   kid(-2.6,7.4,G,{id:"youssouf"});kid(-5,9,G,{id:"sara",face:"sara",skin:"#8d5a3b",shirt:"#ff8fab",pants:"#9b5de5",tresses:1,ph:1.3}).rotation.y=.5;kid(5,7.5,G,{id:"kassim",face:"kassim",skin:"#6b3f24",shirt:"#51cf66",pants:"#2d4f9e",ph:2.4}).rotation.y=-.5;kid(1,9,G,{id:"ousmane",face:"ousmane",skin:"#5a3520",shirt:"#4dabf7",pants:"#343a40",ph:3.1});
    grass(700,R0+(style==="ile"?2.5:20),0,style==="ile"?"#5cc457":"#5fc24a",(x,z)=>!(Math.abs(x)<7&&Math.abs(z)<5)&&!(Math.abs(x-gx)<2.6&&Math.abs(z)<4.2));
    if(style==="poupee"){cloud(-18,20,-30,2.2);cloud(16,24,-36,2.8);cloud(30,18,-12,1.8);cloud(-32,22,-6,2);
      // collines au loin

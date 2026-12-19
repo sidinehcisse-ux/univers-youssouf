@@ -80,18 +80,36 @@ function kit(T,W,o){o=o||{};
  // enfant dessin animé (Youssouf et les copains)
  const kid=(o2,par)=>{o2=o2||{};const g=new T.Group();const skin=o2.skin||"#7a4a2c",shirt=o2.shirt||"#2b2b2b";if(o2.pants==null&&o2.shirt==null){o2.pants="#9aa3ad";o2.shoes=o2.shoes||"#ffffff"}
    let legL=null,legR=null;if(!o2.sit){[-.13,.13].forEach((x,i)=>{const lg=new T.Group();lg.position.set(x,.55,0);g.add(lg);Cyl(.09,.09,.55,0,-.55,0,o2.pants||"#2d4f9e",lg);if(o2.shoes)B(.2,.12,.3,0,-.58,.05,o2.shoes,lg,{r:.05});i?legR=lg:legL=lg})}
-   mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),shirt,0,.95,0,g,{ol:OL});const head=new T.Group();head.position.set(0,1.66,0);g.add(head);Ball(.4,0,0,0,skin,head);
-   // visage d'enfant comme le dessin de Youssouf : cheveux courts avec une vraie ligne de cheveux, grands yeux, joues roses, oreilles, grand sourire
-   [-1,1].forEach(sd=>Ball(.1,sd*.4,-.02,0,skin,head,{ol:.03}));
-   const hairC=o2.hairC||"#1d1410";
-   if(!o2.helmet){const cap=mesh(geo("haircap",()=>new T.SphereGeometry(.425,28,16,0,Math.PI*2,0,1.28)),hairC,0,.02,-.01,head,{ol:.04});cap.rotation.x=-.38;
-     if(o2.hair==="tresses"){Ball(.17,-.3,.32,-.08,hairC,head);Ball(.17,.3,.32,-.08,hairC,head);Ball(.07,-.3,.32,.1,"#ff4f8b",head,{ol:.02});Ball(.07,.3,.32,.1,"#ff4f8b",head,{ol:.02})}}
+   mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),shirt,0,.95,0,g,{ol:OL});const head=new T.Group();head.position.set(0,1.66,0);g.add(head);
+   const FC=o2.face||(o2.hair==="tresses"||o2.tresses?"sara":"youssouf"),HC=o2.hairC||"#1d1410",SK=skin;
+   const hb=Ball(.4,0,0,0,SK,head);hb.scale.set(...({sara:[.95,1.05,.95],kassim:[.96,1.1,.95],ousmane:[1.06,.95,1]}[FC]||[1,1,1]));
+   const ear=FC==="ousmane"?.13:.1;[-1,1].forEach(sd=>Ball(ear,sd*.41,-.02,0,SK,head,{ol:.03}));
+   if(!o2.helmet){
+    if(FC==="ousmane"){const cp=mesh(geo("haircap2",()=>new T.SphereGeometry(.415,28,16,0,Math.PI*2,0,1.15)),"#2e211a",0,.01,-.01,head,{ol:.03});cp.rotation.x=-.3;B(.16,.03,.03,.3,.24,.1,SK,head,{ol:0,r:.01}).rotation.z=-.5}
+    else{const cap=mesh(geo("haircap",()=>new T.SphereGeometry(.425,28,16,0,Math.PI*2,0,1.28)),HC,0,.02,-.01,head,{ol:.04});cap.rotation.x=-.38;
+     if(FC==="youssouf")for(let i=0;i<22;i++){const a=i*2.4,r=.1+((i*37)%10)/40;Ball(.075,Math.cos(a)*r,.4-r*.45,-.05+Math.sin(a)*r*.8,HC,head,{ol:0})}
+     if(FC==="sara"){[-1,1].forEach(sd=>{Ball(.22,sd*.3,.38,-.06,HC,head);const sc=mesh(geo("scr",()=>new T.TorusGeometry(.1,.035,6,16)),o2.noeud||"#ff4f8b",sd*.24,.3,.02,head,{ol:.015});sc.rotation.y=sd*.7});B(.02,.02,.3,0,.4,0,SK,head,{ol:0,r:.005});[-1,1].forEach(sd=>Ball(.04,sd*.42,-.14,.02,"#ffd23f",head,{ol:.01}))}
+     if(FC==="kassim"){const ht=mesh(geo("hightop",()=>new T.CylinderGeometry(.33,.37,.2,20)),HC,0,.42,-.04,head,{ol:.04});for(let i=0;i<16;i++){const a=i*2.4,r=.05+(i%3)*.1;Ball(.09,Math.cos(a)*r,.52,-.04+Math.sin(a)*r,HC,head,{ol:0})}}}}
    else{const hm=Ball(.46,0,.1,0,o2.helmet,head);hm.scale.set(1,.85,1);B(.55,.08,.2,0,.14,.36,"#bfe9ff",head,{r:.03,ol:0})}
-   [-.15,.15].forEach(e=>{const w=Ball(.1,e,.06,.33,"#ffffff",head,{ol:.025});w.scale.set(.85,1,.6);Ball(.06,e,.05,.39,"#2b1a12",head,{ol:0});Ball(.022,e+.02,.09,.43,"#ffffff",head,{ol:0});const br=B(.12,.025,.03,e,.2,.36,hairC,head,{ol:0,r:.01});br.rotation.z=e>0?-.15:.15});
-   [-.25,.25].forEach(x=>{const c=Ball(.07,x,-.07,.32,"#e86a6a",head,{ol:0});c.scale.set(1,.8,.4)});
-   const mo=mesh(geo("mouth",()=>new T.SphereGeometry(.12,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),"#b3262e",0,-.13,.33,head,{ol:.02,cast:false});mo.scale.set(1.15,.85,.45);B(.18,.035,.03,0,-.145,.37,"#ffffff",head,{ol:0,r:.01});const sm=mo;
+   const ey=FC==="kassim"?.75:FC==="ousmane"?.85:1,er=FC==="ousmane"?.085:.1;
+   [-.15,.15].forEach(e=>{const w=Ball(er,e,.06,.33,"#ffffff",head,{ol:.025});w.scale.set(.85,ey,.6);Ball(.06*(er/.1),e,.05,.39,"#2b1a12",head,{ol:0});Ball(.022,e+.02,.09,.43,"#ffffff",head,{ol:0});
+     const br=B(FC==="kassim"?.14:.12,FC==="kassim"?.04:.025,.03,e,.2,.36,HC,head,{ol:0,r:.01});br.rotation.z=e>0?-.15:.15;
+     if(FC==="sara")for(let k=0;k<3;k++){const l=B(.015,.06,.015,e+(k-1)*.035,.15,.37,"#1b1b1b",head,{ol:0,r:.005});l.rotation.z=(k-1)*.4}
+     if(FC==="kassim"){const gl=mesh(geo("lunette",()=>new T.TorusGeometry(.105,.018,6,20)),"#3a2a3f",e,.06,.4,head,{ol:0,cast:false})}});
+   if(FC==="kassim")B(.08,.02,.02,0,.06,.41,"#3a2a3f",head,{ol:0,r:.005});
+   Ball(.045,0,-.04,.39,FC==="youssouf"?"#6b3f24":"#5a3520",head,{ol:0}).scale.set(1.2,.8,.6);
+   
+   const MS={youssouf:[1.15,.85],sara:[.85,.6],kassim:[1.4,.55],ousmane:[1.3,1.1]}[FC]||[1.15,.85];
+   const mo=mesh(geo("mouth",()=>new T.SphereGeometry(.12,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),"#b3262e",0,-.14,.33,head,{ol:.02,cast:false});mo.scale.set(MS[0],MS[1],.45);B(.17*MS[0]/1.15,.035,.03,0,-.155,.37,"#ffffff",head,{ol:0,r:.01});if(FC==="ousmane")Ball(.05,0,-.22,.35,"#ff8fa3",head,{ol:0}).scale.set(1.3,.6,.4);const sm=mo;
    const armL=new T.Group();armL.position.set(-.3,1.18,0);g.add(armL);mesh(geo("arm",()=>new T.CapsuleGeometry(.08,.35,4,8)),shirt,0,-.25,0,armL,{ol:.03});Ball(.09,0,-.5,0,skin,armL);
    const armR=new T.Group();armR.position.set(.3,1.18,0);g.add(armR);mesh(geo("arm",()=>0),shirt,0,-.25,0,armR,{ol:.03});Ball(.09,0,-.5,0,skin,armR);
+   if(o2.robe){const rb=mesh(geo("robe",()=>new T.ConeGeometry(.42,.6,20)),o2.robe,0,.62,0,g,{ol:OL});if(o2.robe2)for(let i=0;i<3;i++){const st=mesh(geo("rst",()=>new T.TorusGeometry(.3,.03,6,24)),o2.robe2,0,.45+i*.15,0,g,{ol:0});st.rotation.x=Math.PI/2;st.scale.setScalar(1.25-i*.18)}}
+   if(o2.boubou){const bb=mesh(geo("boubou",()=>new T.CylinderGeometry(.3,.5,.95,20)),o2.boubou,0,.78,0,g,{ol:OL});if(o2.boubou2){for(let i=0;i<4;i++)B(.06,.6,.02,-.15+i*.1,.55,.43-Math.abs(i-1.5)*.02,o2.boubou2,g,{ol:0,r:.01});B(.3,.05,.02,0,1.15,.27,o2.boubou2,g,{ol:0,r:.01})}}
+   if(o2.casquette){const cq=Ball(.44,0,.3,-.04,o2.casquette,head);cq.scale.set(1,.48,1);const vz=B(.4,.05,.34,0,.22,.42,o2.casquette,head,{r:.04})}
+   if(o2.noeud){[-1,1].forEach(sd=>{const n=Ball(.11,sd*.12,.42,-.05,o2.noeud,head);n.scale.set(1.3,.8,.5)});Ball(.05,0,.42,-.03,o2.noeud,head)}
+   if(o2.sac){B(.42,.5,.2,0,.72,-.3,o2.sac,g,{r:.08});[-.12,.12].forEach(x=>B(.05,.5,.05,x,.75,-.17,"#3a2a3f",g,{ol:0,r:.02}))}
+   if(o2.ecusson){const e=Ball(.07,.12,1.08,.26,o2.ecusson,g,{ol:.02});e.scale.z=.3}
+   if(o2.hs)head.scale.setScalar(o2.hs);if(o2.hs&&o2.hs>1)head.position.y+= (o2.hs-1)*.35;if(o2.bs){g.children.forEach(c=>{if(c!==head){c.scale.y*=o2.bs;c.position.y*=o2.bs}});head.position.y=1.66*o2.bs+(o2.hs>1?(o2.hs-1)*.35:0)}
    g.userData={head,armL,armR,legL,legR};(par||S).add(g);return g};
  let dead=false;const ro=()=>{if(dead||!alive(R.domElement))return;const w2=W.clientWidth,h2=W.clientHeight;if(!w2||!h2)return;R.setSize(w2,h2);C.aspect=w2/h2;C.updateProjectionMatrix()};addEventListener("resize",ro);
  const loop=f=>{let last=performance.now();const L=t=>{if(dead||!alive(R.domElement)){dead=true;try{R.dispose()}catch(e){};removeEventListener("resize",ro);return}const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;f(dt,t/1000);R.render(S,C);requestAnimationFrame(L)};requestAnimationFrame(L)};
@@ -136,7 +154,7 @@ function kart(ctx){addCss();const T=window.T3,W=ctx.W;W.style.position="relative
    const d=K.kid(Object.assign({sit:true},who),body);d.position.set(0,.05,-.15);d.scale.setScalar(.82);d.userData.armL.rotation.x=-1.1;d.userData.armR.rotation.x=-1.1;
    const nm=who.n==='Youssouf'?null:K.label(who.n,.5,g);if(nm)nm.position.set(0,2.4,0);
    S.add(g);return {g,body,wheels,nm,drv:d}};
- const WHO=[{n:"Youssouf",skin:"#7a4a2c",shirt:"#2b2b2b",helmet:"#1c7ed6",col:"#ff5a3c"},{n:"Sara",skin:"#8d5a3b",shirt:"#ff8fab",hair:"tresses",helmet:"#ff8fab",col:"#c64dff"},{n:"Kassim",skin:"#6b3f24",shirt:"#51cf66",helmet:"#51cf66",col:"#2bb673"},{n:"Ousmane",skin:"#5a3520",shirt:"#4dabf7",helmet:"#4dabf7",col:"#1c7ed6"}];
+ const WHO=[{n:"Youssouf",skin:"#7a4a2c",shirt:"#2b2b2b",helmet:"#1c7ed6",col:"#ff5a3c"},{n:"Sara",face:"sara",skin:"#8d5a3b",shirt:"#ff8fab",hair:"tresses",helmet:"#ff8fab",col:"#c64dff"},{n:"Kassim",face:"kassim",skin:"#6b3f24",shirt:"#51cf66",helmet:"#51cf66",col:"#2bb673"},{n:"Ousmane",face:"ousmane",skin:"#5a3520",shirt:"#4dabf7",helmet:"#4dabf7",col:"#1c7ed6"}];
  const karts=WHO.map((w,i)=>Object.assign(makeKart(w.col,w),{who:w,s:[-13,-2,-5.5,-9][i],lat:[0,-2,2,-1.5][i],v:0,lap:0,done:false,spin:0,boost:0,place:0,aiV:20+Math.random()*1.5,aiPh:Math.random()*6}));
  const me=karts[0];
  // ----- objets sur la piste : étoiles, flèches turbo, plots -----
@@ -539,7 +557,7 @@ function parc(ctx){addCss();const T=window.T3,W=ctx.W;W.style.position="relative
  const glace=zone("glace",new T.Group());glace.position.set(13,0,-1);glace.rotation.y=-1.4;S.add(glace);B(2.2,1.2,1.2,0,0,0,"#ffffff",glace,{r:.15});[[-.6,"#ff8fab"],[0,"#ffffff"],[.6,"#ff8fab"]].forEach(([x,c])=>B(.6,.2,1.25,x,1.2,0,c,glace,{r:.05}));[-1,1].forEach(x=>Cyl(.04,.04,1.4,x,1.2,0,"#999",glace));B(2.6,.15,1.6,0,2.6,0,"#ff5a5a",glace,{r:.08});const cone=new T.Group();cone.position.set(0,3,0);glace.add(cone);const ck=Cone(.25,.6,0,0,0,"#e8a86b",cone,{n:12});ck.rotation.x=Math.PI;ck.position.y=-.3;Ball(.28,0,.15,0,"#ff8fab",cone);Ball(.22,0,.48,0,"#7a4a2a",cone);
  const balloons=[];[["#ff5a5a",-12,-2],["#4dabf7",-11.5,-2.3],["#ffd23f",-12.3,-2.5]].forEach(([c,x,z],i)=>{const b=Ball(.4,x,3.2+i*.3,z,c,S);b.scale.y=1.2;beam(x,0,z,x,2.8+i*.3,z,.01,"#666",S);balloons.push(b)});
  // les copains
- const WHO={youssouf:{n:"Youssouf",skin:"#7a4a2c",shirt:"#2b2b2b",pants:"#9aa3ad",shoes:"#ffffff"},sara:{n:"Sara",skin:"#8d5a3b",shirt:"#ff8fab",hair:"tresses",pants:"#9b5de5"},kassim:{n:"Kassim",skin:"#6b3f24",shirt:"#51cf66",pants:"#2d4f9e"},ousmane:{n:"Ousmane",skin:"#5a3520",shirt:"#4dabf7",pants:"#343a40"}};
+ const WHO={youssouf:{n:"Youssouf",skin:"#7a4a2c",shirt:"#2b2b2b",pants:"#9aa3ad",shoes:"#ffffff"},sara:{n:"Sara",skin:"#8d5a3b",shirt:"#ff8fab",hair:"tresses",pants:"#9b5de5"},kassim:{n:"Kassim",face:"kassim",skin:"#6b3f24",shirt:"#51cf66",pants:"#2d4f9e"},ousmane:{n:"Ousmane",face:"ousmane",skin:"#5a3520",shirt:"#4dabf7",pants:"#343a40"}};
  const kids={};Object.keys(WHO).forEach((k,i)=>{const g=K.kid(WHO[k]);const home=[-2.25+i*1.5,0,13];g.position.set(...home);g.rotation.y=Math.PI;const lb=K.label(WHO[k].n,.55,g);lb.position.set(0,2.5,0);kids[k]={g,home,busy:false,k,lb};g.rotation.y=0;g.userData.kid=k;pick.push(g)});
  let who="youssouf";
  const ui=el(`<div class="j3ui"><div class="j3hud">${Object.keys(WHO).map(k=>`<button class="j3b${k===who?" on":""}" data-k="${k}">${WHO[k].n}</button>`).join("")}</div></div>`);W.appendChild(ui);
