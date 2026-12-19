@@ -81,26 +81,36 @@ function kit(T,W,o){o=o||{};
  const kid=(o2,par)=>{o2=o2||{};const g=new T.Group();const skin=o2.skin||"#7a4a2c",shirt=o2.shirt||"#2b2b2b";if(o2.pants==null&&o2.shirt==null){o2.pants="#9aa3ad";o2.shoes=o2.shoes||"#ffffff"}
    let legL=null,legR=null;if(!o2.sit){[-.13,.13].forEach((x,i)=>{const lg=new T.Group();lg.position.set(x,.55,0);g.add(lg);Cyl(.09,.09,.55,0,-.55,0,o2.pants||"#2d4f9e",lg);if(o2.shoes)B(.2,.12,.3,0,-.58,.05,o2.shoes,lg,{r:.05});i?legR=lg:legL=lg})}
    mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),shirt,0,.95,0,g,{ol:OL});const head=new T.Group();head.position.set(0,1.66,0);g.add(head);
-   const FC=o2.face||(o2.hair==="tresses"||o2.tresses?"sara":"youssouf"),HC=o2.hairC||"#1d1410",SK=skin;
-   const hb=Ball(.4,0,0,0,SK,head);hb.scale.set(...({sara:[.95,1.05,.95],kassim:[.96,1.1,.95],ousmane:[1.06,.95,1]}[FC]||[1,1,1]));
-   const ear=FC==="ousmane"?.13:.1;[-1,1].forEach(sd=>Ball(ear,sd*.41,-.02,0,SK,head,{ol:.03}));
+   const FC=o2.face||(o2.hair==="tresses"||o2.tresses?"sara":"youssouf"),HC=o2.hairC||"#1a110c",SK=skin,SKD="#"+new T.Color(SK).multiplyScalar(.8).getHexString(),SKL="#"+new T.Color(SK).lerp(new T.Color("#ffd2a6"),.18).getHexString();
+   const hb=Ball(.4,0,0,0,SK,head);hb.scale.set(...({sara:[.94,1.06,.95],kassim:[.97,1.08,.96],ousmane:[1.05,.96,1]}[FC]||[1,1,1]));
+   Ball(.2,0,-.2,.2,SK,head,{ol:0}).scale.set(1.25,.8,.9);
+   const ear=FC==="ousmane"?.12:.09;[-1,1].forEach(sd=>{Ball(ear,sd*.39,-.03,0,SK,head,{ol:.025}).scale.set(.6,1,.8);Ball(ear*.5,sd*.42,-.03,.02,SKD,head,{ol:0}).scale.set(.5,1,.6)});
    if(!o2.helmet){
-    if(FC==="ousmane"){const cp=mesh(geo("haircap2",()=>new T.SphereGeometry(.415,28,16,0,Math.PI*2,0,1.15)),"#2e211a",0,.01,-.01,head,{ol:.03});cp.rotation.x=-.3;B(.16,.03,.03,.3,.24,.1,SK,head,{ol:0,r:.01}).rotation.z=-.5}
-    else{const cap=mesh(geo("haircap",()=>new T.SphereGeometry(.425,28,16,0,Math.PI*2,0,1.28)),HC,0,.02,-.01,head,{ol:.04});cap.rotation.x=-.38;
-     if(FC==="youssouf")for(let i=0;i<22;i++){const a=i*2.4,r=.1+((i*37)%10)/40;Ball(.075,Math.cos(a)*r,.4-r*.45,-.05+Math.sin(a)*r*.8,HC,head,{ol:0})}
-     if(FC==="sara"){[-1,1].forEach(sd=>{Ball(.22,sd*.3,.38,-.06,HC,head);const sc=mesh(geo("scr",()=>new T.TorusGeometry(.1,.035,6,16)),o2.noeud||"#ff4f8b",sd*.24,.3,.02,head,{ol:.015});sc.rotation.y=sd*.7});B(.02,.02,.3,0,.4,0,SK,head,{ol:0,r:.005});[-1,1].forEach(sd=>Ball(.04,sd*.42,-.14,.02,"#ffd23f",head,{ol:.01}))}
-     if(FC==="kassim"){const ht=mesh(geo("hightop",()=>new T.CylinderGeometry(.33,.37,.2,20)),HC,0,.42,-.04,head,{ol:.04});for(let i=0;i<16;i++){const a=i*2.4,r=.05+(i%3)*.1;Ball(.09,Math.cos(a)*r,.52,-.04+Math.sin(a)*r,HC,head,{ol:0})}}}}
+    if(FC==="ousmane"){const cp=mesh(geo("haircap2",()=>new T.SphereGeometry(.412,28,16,0,Math.PI*2,0,1.12)),"#2a1e17",0,.01,-.01,head,{ol:.03});cp.rotation.x=-.28;B(.16,.025,.03,.3,.25,.1,SK,head,{ol:0,r:.01}).rotation.z=-.5}
+    else if(FC==="kassim"){const bn=mesh(geo("bonnet",()=>new T.SphereGeometry(.44,28,16,0,Math.PI*2,0,1.45)),"#23262d",0,.06,-.02,head,{ol:.04});bn.rotation.x=-.18;bn.scale.set(1,1.12,1);
+      const cu=mesh(geo("bcuff",()=>new T.CylinderGeometry(.445,.45,.17,28)),"#7f9472",0,.13,0,head,{ol:.03});cu.rotation.x=-.18;
+      for(let i=0;i<20;i++){const a=i/20*Math.PI*2;const rb=B(.02,.17,.02,Math.sin(a)*.452,.13,Math.cos(a)*.452,"#6c8060",head,{ol:0,r:.005});rb.rotation.y=a;rb.rotation.x=-.18}
+      for(let i=0;i<9;i++){const a=i*2.4,r=.04+(i%3)*.05;Ball(.09,Math.cos(a)*r,.6+Math.sin(i)*.03,-.08+Math.sin(a)*r,"#1b1d22",head,{ol:0})}Ball(.13,0,.62,-.08,"#23262d",head,{ol:.03})}
+    else{const cap=mesh(geo("haircap",()=>new T.SphereGeometry(.42,28,16,0,Math.PI*2,0,1.25)),HC,0,.02,-.01,head,{ol:.035});cap.rotation.x=-.36;
+     if(FC==="youssouf")for(let i=0;i<26;i++){const a=i*2.4,r=.08+((i*37)%10)/38;Ball(.06,Math.cos(a)*r,.4-r*.42,-.05+Math.sin(a)*r*.85,HC,head,{ol:0})}
+     if(FC==="sara"){Ball(.18,0,.18,-.36,HC,head,{ol:.03});let px=.0,py=.05,pz=-.48;for(let i=0;i<9;i++){const t=i/8,x=.22+t*.18,y=-.08-t*.95,z=-.32+Math.min(1,t*1.6)*.78,r=.11-t*.04;Ball(r,x,y,z,HC,head,{ol:.02}).scale.set(1,.85,1)}
+      const tie=mesh(geo("scr",()=>new T.TorusGeometry(.07,.025,6,16)),o2.noeud||"#e7c26a",.4,-.98,.45,head,{ol:.01});tie.rotation.x=1.3;
+      [-1,1].forEach(sd=>{const hp=mesh(geo("hoop",()=>new T.TorusGeometry(.05,.012,6,18)),"#e0b04a",sd*.4,-.15,.03,head,{ol:0});hp.rotation.y=Math.PI/2})}}}
    else{const hm=Ball(.46,0,.1,0,o2.helmet,head);hm.scale.set(1,.85,1);B(.55,.08,.2,0,.14,.36,"#bfe9ff",head,{r:.03,ol:0})}
-   const ey=FC==="kassim"?.75:FC==="ousmane"?.85:1,er=FC==="ousmane"?.085:.1;
-   [-.15,.15].forEach(e=>{const w=Ball(er,e,.06,.33,"#ffffff",head,{ol:.025});w.scale.set(.85,ey,.6);Ball(.06*(er/.1),e,.05,.39,"#2b1a12",head,{ol:0});Ball(.022,e+.02,.09,.43,"#ffffff",head,{ol:0});
-     const br=B(FC==="kassim"?.14:.12,FC==="kassim"?.04:.025,.03,e,.2,.36,HC,head,{ol:0,r:.01});br.rotation.z=e>0?-.15:.15;
-     if(FC==="sara")for(let k=0;k<3;k++){const l=B(.015,.06,.015,e+(k-1)*.035,.15,.37,"#1b1b1b",head,{ol:0,r:.005});l.rotation.z=(k-1)*.4}
-     if(FC==="kassim"){const gl=mesh(geo("lunette",()=>new T.TorusGeometry(.105,.018,6,20)),"#3a2a3f",e,.06,.4,head,{ol:0,cast:false})}});
-   if(FC==="kassim")B(.08,.02,.02,0,.06,.41,"#3a2a3f",head,{ol:0,r:.005});
-   Ball(.045,0,-.04,.39,FC==="youssouf"?"#6b3f24":"#5a3520",head,{ol:0}).scale.set(1.2,.8,.6);
-   
-   const MS={youssouf:[1.15,.85],sara:[.85,.6],kassim:[1.4,.55],ousmane:[1.3,1.1]}[FC]||[1.15,.85];
-   const mo=mesh(geo("mouth",()=>new T.SphereGeometry(.12,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),"#b3262e",0,-.14,.33,head,{ol:.02,cast:false});mo.scale.set(MS[0],MS[1],.45);B(.17*MS[0]/1.15,.035,.03,0,-.155,.37,"#ffffff",head,{ol:0,r:.01});if(FC==="ousmane")Ball(.05,0,-.22,.35,"#ff8fa3",head,{ol:0}).scale.set(1.3,.6,.4);const sm=mo;
+   const ey=FC==="kassim"?.82:FC==="ousmane"?.9:1;
+   [-.14,.14].forEach(e=>{const sd=e>0?1:-1;const w=Ball(.075,e,.05,.33,"#fbf6ef",head,{ol:0});w.scale.set(1.25,.72*ey,.55);
+     Ball(.048,e,.045,.365,"#4a2a18",head,{ol:0}).scale.set(1,1,.5);Ball(.026,e,.045,.385,"#120a06",head,{ol:0}).scale.set(1,1,.5);Ball(.012,e+.016,.065,.395,"#ffffff",head,{ol:0});
+     const lid=mesh(geo("lid",()=>new T.SphereGeometry(.08,18,8,0,Math.PI*2,0,Math.PI*.42)),SK,e,.05,.33,head,{ol:0,cast:false});lid.scale.set(1.28,.8*ey,.62);lid.rotation.x=.25;
+     const ln=B(.17,.016,.02,e,.083,.372,"#140c08",head,{ol:0,r:.006});ln.rotation.z=-sd*.12;
+     if(FC==="sara"){const l=B(.04,.012,.012,e+sd*.085,.095,.36,"#140c08",head,{ol:0,r:.004});l.rotation.z=sd*.6}
+     const br=B(FC==="kassim"?.15:.13,FC==="kassim"?.038:.028,.03,e+sd*.01,.18,.365,HC==="#1a110c"?"#1a110c":HC,head,{ol:0,r:.012});br.rotation.z=-sd*(FC==="sara"?.22:.1);
+     if(FC==="kassim"){mesh(geo("lunette",()=>new T.TorusGeometry(.1,.015,6,22)),"#2b2230",e,.05,.405,head,{ol:0,cast:false})}});
+   if(FC==="kassim"){B(.07,.018,.018,0,.06,.41,"#2b2230",head,{ol:0,r:.005});[-1,1].forEach(sd=>B(.2,.018,.018,sd*.25,.07,.3,"#2b2230",head,{ol:0,r:.005}).rotation.y=sd*1.2)}
+   Ball(.05,0,-.03,.395,SK,head,{ol:0}).scale.set(1,1.3,.8);Ball(.055,0,-.08,.39,SKL,head,{ol:0}).scale.set(1.35,.75,.8);[-1,1].forEach(sd=>Ball(.018,sd*.035,-.095,.43,"#2a160d",head,{ol:0}).scale.set(1.2,.6,.5));
+   const LW={youssouf:1,sara:.9,kassim:1.05,ousmane:1.15}[FC]||1;
+   const up=Ball(.06,0,-.175,.375,"#5a2b22",head,{ol:0});up.scale.set(1.45*LW,.42,.55);
+   const mo=Ball(.062,0,-.205,.37,FC==="sara"?"#8a4036":"#7a3a2e",head,{ol:0});mo.scale.set(1.35*LW,.5,.55);
+   B(.15*LW,.012,.012,0,-.19,.405,"#2a120c",head,{ol:0,r:.005});[-1,1].forEach(sd=>{const c=B(.035,.012,.012,sd*.085*LW,-.18,.4,"#2a120c",head,{ol:0,r:.005});c.rotation.z=sd*.5});const sm=mo;
    const armL=new T.Group();armL.position.set(-.3,1.18,0);g.add(armL);mesh(geo("arm",()=>new T.CapsuleGeometry(.08,.35,4,8)),shirt,0,-.25,0,armL,{ol:.03});Ball(.09,0,-.5,0,skin,armL);
    const armR=new T.Group();armR.position.set(.3,1.18,0);g.add(armR);mesh(geo("arm",()=>0),shirt,0,-.25,0,armR,{ol:.03});Ball(.09,0,-.5,0,skin,armR);
    if(o2.robe){const rb=mesh(geo("robe",()=>new T.ConeGeometry(.42,.6,20)),o2.robe,0,.62,0,g,{ol:OL});if(o2.robe2)for(let i=0;i<3;i++){const st=mesh(geo("rst",()=>new T.TorusGeometry(.3,.03,6,24)),o2.robe2,0,.45+i*.15,0,g,{ol:0});st.rotation.x=Math.PI/2;st.scale.setScalar(1.25-i*.18)}}
