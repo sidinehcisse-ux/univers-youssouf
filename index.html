@@ -111,6 +111,12 @@ body{padding-bottom:96px}body.nodock #dock{display:none}body.nodock{padding-bott
 .phbig{font-size:40px;line-height:1.6;margin:10px 0}.phbig .w{font-size:40px}.phn{color:#8a7fb0;font-weight:700;margin:4px 0 10px}
 .phch{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}.phopt{min-width:140px;min-height:140px}.phopt .em{width:96px;height:96px;font-size:84px}.phopt.good{outline:6px solid #51cf66}.phopt.bad,.phw.bad{outline:6px solid #ff6b6b}
 .phw{font-size:28px;min-height:56px}.phslot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.phs{min-width:80px;min-height:56px;border-bottom:5px solid #c9b8ff;font-size:30px;font-weight:800;padding:4px 6px}
+.defi{margin:14px 0;background:#fff;border-radius:26px;padding:14px 16px;box-shadow:0 8px 22px rgba(0,0,0,.12);color:#3a2a3f}.dtop{display:flex;justify-content:space-between;font-size:22px;margin-bottom:8px}.dtop span{font-weight:800;color:#ff7a2f}
+.dlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.dit{display:flex;align-items:center;gap:10px;border:3px solid #ffd9a8;background:#fff8ee;border-radius:20px;padding:10px 12px;font:800 18px inherit;color:#3a2a3f;cursor:pointer;text-align:left}.dit .em{width:42px;height:42px;font-size:36px;flex:none}.dit span:nth-child(2){flex:1}.dit i{font-style:normal;font-size:22px}.dit.ok{background:#e9fbe9;border-color:#8ce99a}
+.dmot{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;border:3px dashed #c9b8ff;background:#f6f1ff;border-radius:20px;padding:10px 14px;cursor:pointer;text-align:left;color:#3a2a3f;font:inherit}.dmot .em{width:46px;height:46px;font-size:40px}.dmot small{display:block;color:#8e5cf7;font-weight:800}.dmot b{font-size:20px}.dmot em{color:#2a9d8f;font-style:normal}.dmot i{margin-left:auto;font-style:normal;font-size:26px}
+.micbig{display:block;margin:12px auto;font-size:24px;min-height:64px;padding:8px 26px}.micbig.on{background:#ff6b6b;color:#fff;animation:mpulse 1s infinite}@keyframes mpulse{50%{transform:scale(1.06)}}
+.pochbtn{font-size:26px;min-height:70px;padding:10px 30px}.albm{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px}.alb{aspect-ratio:1;border-radius:18px;background:#eee8f6;display:grid;place-items:center;border:3px dashed #c9b8ff}.alb .em{width:60%;height:60%;font-size:44px;opacity:.35}.alb.on{background:#fff;border:3px solid #ffd23f;box-shadow:0 4px 0 #f2b705}.alb.on .em{opacity:1}
+.pouv{display:grid;place-items:center;margin:16px 0}.pcard{width:200px;height:200px;border-radius:30px;background:radial-gradient(circle,#fff6c2,#ffd23f);display:grid;place-items:center;box-shadow:0 0 50px #ffd23f;animation:pcard 1s ease-out}.pcard .em{width:150px;height:150px;font-size:130px}@keyframes pcard{0%{transform:rotateY(180deg) scale(.3)}100%{transform:none}}
 .mwrap{position:relative;height:calc(100vh - 170px);min-height:440px;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#ffd9a8}
 .mcan{display:block;width:100%;height:100%;touch-action:none}.mload{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:800;color:#24304f}
 .mtop{position:absolute;top:10px;left:10px;display:flex;gap:8px;flex-wrap:wrap}.mtop .btn{min-height:44px;padding:8px 14px;font-size:17px}
@@ -820,15 +826,20 @@ function globe(){
    <div class="glzoom"><button id="zin" aria-label="Zoomer">＋</button><button id="zout" aria-label="Dézoomer">－</button><button id="zrot" aria-label="Tourner tout seul" class="on">🔄</button></div>
    <div class="glcard" id="glk" hidden></div><div class="glhint" id="glh">👆 Fais tourner la Terre avec ton doigt, puis touche un pays !</div></div>
    <div class="glbar"><button class="glchip on mode" id="glmode"><span class="em">🛰️</span>Vue satellite</button><button class="glchip on" data-l="cl"><span class="em">☁️</span>Nuages</button>${[["oc","🌊","Océans"],["ri","🏞️","Fleuves"],["fo","🌳","Forêts et déserts"],["mo","🏔️","Montagnes"],["an","🦁","Animaux"],["wo","🏛️","Merveilles"],["sh","⛵","Bateaux"],["nm","🗺️","Noms des pays"]].map(x=>`<button class="glchip on" data-l="${x[0]}"><span class="em">${x[1]}</span>${x[2]}</button>`).join("")}</div>
-   <button class="btn bigx" id="glexp">🔍 Zoomer jusqu’aux rues et aux maisons</button><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="glrand">🎲 Voyage surprise</button><button class="btn alt" id="glgame">🎯 Jeu : trouve le pays</button><button class="btn alt" id="glpass">🛂 Mon passeport (<span id="glpc">0</span>)</button></div>`;
+   <button class="btn bigx" id="glexp">🔍 Zoomer jusqu’aux rues et aux maisons</button><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="gltour">✈️ Le voyage de Youssouf</button><button class="btn" id="glrand">🎲 Voyage surprise</button><button class="btn alt" id="glgame">🎯 Jeu : trouve le pays</button><button class="btn alt" id="glpass">🛂 Mon passeport (<span id="glpc">0</span>)</button></div>`;
   const fail=e=>{console.error("GLOBE",e&&e.stack||e);view.insertAdjacentHTML("beforeend",`<p class="panel">Le globe n’a pas pu se charger.</p>`)};
   Promise.all([loadScript("geolib.js"),loadScript("globe-data.js"),loadScript("three-lite.js").catch(()=>0)]).then(()=>glRun()).catch(fail);
   say("Voici notre planète, la Terre ! Fais-la tourner avec ton doigt, et touche un pays, une mer ou un animal pour le découvrir.");
 }
+const GL_TOURS=[
+ {e:"🌍",n:"Chez la famille en Afrique",s:[["🗼","Paris",2.35,48.86,"On part de Paris, en France. Attache ta ceinture, l’avion décolle !"],["🌊","Dakar",-17.45,14.69,"Nous voilà à Dakar, la capitale du Sénégal, au bord de l’océan Atlantique. On y parle wolof !"],["🐫","Nouakchott",-15.98,18.08,"Et voici Nouakchott, la capitale de la Mauritanie, au bord du désert du Sahara."]]},
+ {e:"🏛️",n:"Les merveilles du monde",s:[["🗼","Paris",2.35,48.86,"Paris et sa tour Eiffel, toute en fer, haute de 330 mètres !"],["🐪","Le Caire",31.24,30.04,"En Égypte, près du Caire, voici les grandes pyramides. Elles ont plus de 4 000 ans !"],["🕌","Agra",78.04,27.17,"En Inde, voici le Taj Mahal, un palais tout blanc construit par amour."],["🐉","Pékin",116.4,40.4,"En Chine, la Grande Muraille serpente sur les montagnes. Elle est immense !"],["🎭","Sydney",151.21,-33.86,"En Australie, l’opéra de Sydney ressemble à des voiles de bateau."],["⛰️","Rio de Janeiro",-43.21,-22.95,"Au Brésil, la statue du Christ regarde la ville de Rio du haut de sa montagne."],["🗽","New York",-74.04,40.69,"Aux États-Unis, la statue de la Liberté tient une torche. Elle a été offerte par la France !"],["🏠","Paris",2.35,48.86,"Et on rentre à la maison. Quel beau voyage autour du monde !"]]},
+ {e:"🦁",n:"Le grand tour de l’Afrique",s:[["🌊","Dakar",-17.45,14.69,"On part de Dakar, au Sénégal, tout à l’ouest de l’Afrique."],["🕌","Marrakech",-7.99,31.63,"Marrakech, au Maroc, la ville rouge, avec ses marchés pleins d’épices."],["🐪","Le Caire",31.24,30.04,"Le Caire, en Égypte, au bord du Nil, le fleuve le plus long d’Afrique."],["🦒","Nairobi",36.82,-1.29,"Nairobi, au Kenya : dans la savane, on voit des girafes, des lions et des zèbres !"],["🐧","Le Cap",18.42,-33.92,"Le Cap, tout au sud de l’Afrique : il y a même des pingouins sur la plage !"],["🦍","Kinshasa",15.27,-4.32,"Kinshasa, au Congo, près de la grande forêt où vivent les gorilles."],["🌊","Dakar",-17.45,14.69,"Retour à Dakar. Bravo, tu as fait le tour de l’Afrique !"]]},
+ {e:"❄️",n:"Du froid au chaud",s:[["🐻‍❄️","Le pôle Nord",0,85,"Brrr ! Au pôle Nord, tout est glace. Ici vit l’ours blanc."],["🌲","Le Canada",-75.7,45.4,"Le Canada, ses grandes forêts de sapins et ses élans."],["🌴","Les Caraïbes",-66,18,"Les Caraïbes : des îles avec du sable blanc et des palmiers !"],["🦜","L’Amazonie",-60,-3,"L’Amazonie, la plus grande forêt du monde, pleine de perroquets et de singes."],["🐧","L’Antarctique",0,-80,"Et voici l’Antarctique, au pôle Sud : le pays des manchots !"]]}];
 function glRun(){
   const D=glPrep(),cv=$("#glc"),wrap=$("#glw"),ctx=cv.getContext("2d");
   const L={oc:1,ri:1,fo:1,mo:1,an:1,wo:1,sh:1,nm:1,cl:1};let sat=false,gl=null;
-  let rot=[-10,-20],zoom=1,W=0,H=0,R=0,dpr=1,auto=true,vel=[0,0],sel=null,game=null,lastT=performance.now(),busy=0,fly=null,dirty=true,alive=true;
+  let rot=[-10,-20],zoom=1,W=0,H=0,R=0,dpr=1,auto=true,vel=[0,0],sel=null,game=null,lastT=performance.now(),busy=0,fly=null,dirty=true,alive=true,tour=null;
   const pass=getPass();$("#glpc").textContent=pass.size;
   const proj=G3.geoOrthographic().clipAngle(90).precision(.4),path=G3.geoPath(proj,ctx);
   const size=()=>{const r=wrap.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=Math.max(360,Math.min(window.innerHeight*.72,r.width*1.05));cv.style.height=H+"px";cv.width=W*dpr;cv.height=H*dpr;R=Math.min(W,H)*.43;dirty=true};
@@ -881,6 +892,10 @@ function glRun(){
     if(!sat){g=ctx.createRadialGradient(cx-r*.35,cy-r*.42,r*.05,cx,cy,r*1.02);g.addColorStop(0,"rgba(255,255,255,.28)");g.addColorStop(.35,"rgba(255,255,255,0)");g.addColorStop(.82,"rgba(0,10,40,0)");g.addColorStop(1,"rgba(0,10,40,.42)");
     ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill();}
     else{g=ctx.createRadialGradient(cx,cy,r*.86,cx,cy,r);g.addColorStop(0,"rgba(120,190,255,0)");g.addColorStop(1,"rgba(150,210,255,.3)");ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill()}
+    if(tour){ctx.save();ctx.setLineDash([8,7]);ctx.lineWidth=4;ctx.strokeStyle="#ff4d6d";ctx.lineCap="round";for(let j=0;j<tour.i;j++){ctx.beginPath();path({type:"LineString",coordinates:[tour.T.s[j].slice(2,4),tour.T.s[j+1].slice(2,4)]});ctx.stroke()}
+      if(tour.pos){ctx.beginPath();path({type:"LineString",coordinates:[tour.T.s[tour.i].slice(2,4),tour.pos]});ctx.stroke()}ctx.restore();
+      tour.T.s.forEach((st,j)=>{if(!vis(st[2],st[3]))return;const p=proj([st[2],st[3]]);ctx.fillStyle=j<=tour.i?"#ff4d6d":"#fff";ctx.strokeStyle="#24304f";ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],7,0,7);ctx.fill();ctx.stroke();label(st[1],p[0],p[1]-14,14,"#24304f","rgba(255,255,255,.9)")});
+      if(tour.pos&&vis(tour.pos[0],tour.pos[1])){const p=proj(tour.pos),im=glImg("✈️"),k=54;ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(tour.ang||0);if(im.complete&&im.naturalWidth)ctx.drawImage(im,-k/2,-k/2,k,k);ctx.restore()}}
     if(sel&&sel.lon!=null&&vis(sel.lon,sel.lat)){const p=proj([sel.lon,sel.lat]),pu=6+3*Math.sin(t/200);ctx.strokeStyle="#ffcf2e";ctx.lineWidth=3;ctx.beginPath();ctx.arc(p[0],p[1],10+pu,0,7);ctx.stroke()}
   }
   function label(s,x,y,fs,col,halo,small){ctx.font=`800 ${fs}px "Baloo 2",sans-serif`;ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle=halo;ctx.lineJoin="round";ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
@@ -888,7 +903,10 @@ function glRun(){
   function loop(t){
     if(!alive)return;if(!cv.isConnected){alive=false;ro.disconnect();return}
     const dt=Math.min(50,t-lastT);lastT=t;
-    if(fly){const k=Math.min(1,(t-fly.t0)/fly.d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;rot=[fly.a[0]+(fly.b[0]-fly.a[0])*e,fly.a[1]+(fly.b[1]-fly.a[1])*e];zoom=fly.za+(fly.zb-fly.za)*e-Math.sin(e*Math.PI)*.35*Math.max(0,fly.za-.6);if(k>=1){const cb=fly.cb;fly=null;busy=0;cb&&cb()}}
+    if(tour&&tour.fly){const F=tour.fly,k=Math.min(1,(t-F.t0)/F.d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const ip=G3.geoInterpolate(F.a,F.b);const p=ip(e),p2=ip(Math.min(1,e+.01));tour.pos=p;
+      const pa=proj(p),pb=proj(p2);if(pa&&pb)tour.ang=Math.atan2(pb[1]-pa[1],pb[0]-pa[0])+Math.PI/4;let tr=[-p[0],clampLat(-p[1])];while(tr[0]-rot[0]>180)tr[0]-=360;while(tr[0]-rot[0]<-180)tr[0]+=360;rot=[rot[0]+(tr[0]-rot[0])*.08,rot[1]+(tr[1]-rot[1])*.08];zoom+=(F.z-zoom)*.04;busy=1;
+      if(k>=1){tour.fly=null;tour.i++;tour.pos=null;tourStop()}}
+    else if(fly){const k=Math.min(1,(t-fly.t0)/fly.d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;rot=[fly.a[0]+(fly.b[0]-fly.a[0])*e,fly.a[1]+(fly.b[1]-fly.a[1])*e];zoom=fly.za+(fly.zb-fly.za)*e-Math.sin(e*Math.PI)*.35*Math.max(0,fly.za-.6);if(k>=1){const cb=fly.cb;fly=null;busy=0;cb&&cb()}}
     else if(!drag.on){if(Math.abs(vel[0])+Math.abs(vel[1])>.01){rot[0]+=vel[0]*dt;rot[1]=clampLat(rot[1]+vel[1]*dt);vel=vel.map(v=>v*Math.pow(.94,dt/16));busy=1}
       else{busy=0;if(auto&&!sel)rot[0]+=dt*.006}}
     renderGL(t);draw(t);requestAnimationFrame(loop)}
@@ -945,7 +963,17 @@ function glRun(){
     res.querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=D.idx[+b.dataset.i];inp.value="";res.innerHTML="";inp.blur();
       const z=x.f?Math.max(1.6,Math.min(6,.06/Math.sqrt(x.f.ar||.001))):(x.m||x.v)?5:2.2;
       flyTo(x.lon,x.lat,z,()=>show(x.f?{t:"pays",f:x.f}:x.m?{t:"monu",m:x.m}:x.v?{t:"ville",v:x.v}:x.o?{t:"mer",o:x.o}:x.r?{t:"fleuve",r:x.r}:{t:"lieu",p:x.p}))})};
-  $("#glrand").onclick=()=>{const big=D.f50.filter(f=>f.ar>.0004&&f.fr);const f=big[Math.floor(Math.random()*big.length)];say("Attache ta ceinture, on décolle !");$("#glk").hidden=true;
+function tourStop(){if(!tour)return;const st=tour.T.s[tour.i];const k=$("#glk");k.hidden=false;sel={lon:st[2],lat:st[3]};const last=tour.i>=tour.T.s.length-1;
+    k.innerHTML=`<button class="glx" aria-label="Fermer">✕</button><div class="glkh"><span class="em">${st[0]}</span><b>${esc(st[1])}</b></div><p>${esc(st[4])}</p><p style="font-weight:800;color:#8e5cf7">Étape ${tour.i+1} sur ${tour.T.s.length}</p><div class="row">${last?`<button class="btn" id="tgo">🏆 Fin du voyage</button>`:`<button class="btn" id="tgo">✈️ On repart !</button>`}<button class="btn alt" id="tsay">🔊 Écouter</button></div>`;
+    say(st[4]);if(!pass.has("✈️ "+st[1])){pass.add("✈️ "+st[1]);savePass(pass);$("#glpc").textContent=pass.size}
+    k.querySelector(".glx").onclick=()=>{k.hidden=true;tour=null;sel=null};$("#tsay").onclick=()=>say(st[4]);
+    $("#tgo").onclick=()=>{if(last){addStar(3);say("Bravo ! Le voyage est fini. Trois étoiles pour toi, grand voyageur !");k.hidden=true;tour=null;sel=null;return}k.hidden=true;sel=null;tourGo()}}
+  function tourGo(){const a=tour.T.s[tour.i].slice(2,4),b=tour.T.s[tour.i+1].slice(2,4),d=G3.geoDistance(a,b);tour.fly={a,b,t0:performance.now(),d:Math.max(3500,Math.min(9000,d*4200)),z:d>1.2?1:d>.5?1.4:2.2};say(["Décollage !","En route !","On vole au-dessus des nuages !"][tour.i%3])}
+  $("#gltour").onclick=()=>{const k=$("#glk");k.hidden=false;sel=null;auto=false;
+    k.innerHTML=`<button class="glx" aria-label="Fermer">✕</button><div class="glkh"><span class="em">✈️</span><b>Le voyage de Youssouf</b></div><p>Choisis ton voyage en avion !</p><div class="row" style="flex-wrap:wrap">${GL_TOURS.map((T,i)=>`<button class="btn alt" data-t="${i}">${T.e} ${esc(T.n)}</button>`).join("")}</div>`;
+    say("Le voyage de Youssouf ! Choisis ton voyage en avion.");k.querySelector(".glx").onclick=()=>{k.hidden=true};
+    k.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const T=GL_TOURS[+b.dataset.t];tour={T,i:0,pos:null};k.hidden=true;const s0=T.s[0];flyTo(s0[2],s0[3],2,()=>tourStop())})};
+    $("#glrand").onclick=()=>{const big=D.f50.filter(f=>f.ar>.0004&&f.fr);const f=big[Math.floor(Math.random()*big.length)];say("Attache ta ceinture, on décolle !");$("#glk").hidden=true;
     zoom=Math.min(zoom,1.6);setTimeout(()=>flyTo(f.c[0],f.c[1],Math.max(1.6,Math.min(5,.06/Math.sqrt(f.ar))),()=>show({t:"pays",f})),300)};
   $("#glpass").onclick=()=>{const k=$("#glk");k.hidden=false;sel=null;const list=[...pass];
     k.innerHTML=`<button class="glx">✕</button><div class="glkh"><span class="em">🛂</span><b>Mon passeport</b></div><p>${list.length?`Tu as visité ${list.length} pays !`:"Touche des pays sur le globe pour avoir des tampons !"}</p><div class="stamps">${list.map(n=>{const f=D.f50.find(x=>x.fr===n);return `<span class="stamp">${f&&FLAGS[f.k]?flag(f.k,"glflag sm"):"🌍"} ${esc(n)}</span>`}).join("")}</div>`;
@@ -2514,7 +2542,7 @@ function heroize(){
   h1.replaceWith(d);if(lead)lead.remove();
 }
 let UPD=false;window.__updateReady=()=>{UPD=true};
-function go(fn,arg,push=true){if(UPD&&fn===home){UPD=false;location.reload();return}clearT();hush();if(push&&cur)stack.push(cur);cur={fn,arg};fn(arg);heroize();replay();window.scrollTo(0,0)}
+function go(fn,arg,push=true){if(UPD&&fn===home){UPD=false;location.reload();return}clearT();hush();if(push&&cur)stack.push(cur);cur={fn,arg};fn(arg);try{defiCheck(fn.name)}catch(e){};heroize();replay();window.scrollTo(0,0)}
 function replay(){view.style.animation="none";void view.offsetWidth;view.style.animation=""}
 let cur=null;
 $("#bHome").onclick=()=>{stack=[];HCAT="tout";go(home,null,false)};
@@ -2531,7 +2559,8 @@ const SECTIONS=[
  {e:"🛝",n:"Le parc des copains",k:"jouer",s:"Nouveau en 3D : toboggan, balançoire, lac…",c:"c2",go:()=>go(parc3d)},
  {e:"🌱",n:"Mon potager",k:"jouer",s:"Plante, arrose et récolte",c:"c4",go:()=>go(potager3d)},
  {e:"👩‍🍳",n:"L’atelier de cuisine",k:"creer",s:"Crêpes, pizza, bissap…",c:"c4",go:()=>go(cuisine)},
- {e:"🎮",n:"Les jeux",k:"jouer",s:"19 jeux : labyrinthe, morpion, pêche…",c:"c1",go:()=>go(jeux)},
+ {e:"🎮",n:"Les jeux",k:"jouer",s:"26 jeux : karts, cubes, course 3D…",c:"c1",go:()=>go(jeux)},
+ {e:"🎁",n:"La boutique des étoiles",k:"jouer",s:"Échange tes étoiles contre des autocollants",c:"c6",go:()=>go(boutique)},
  {e:"🎥",n:"Le cinéma des découvertes",k:"regarder",s:"40 vraies vidéos pour apprendre",c:"c7",go:()=>go(videos)},
  ...((window.AndroidApp||window.AndroidTTS)?[]:[{e:"🌐",n:"Le globe 3D",k:"decouvrir",s:"Voyage sur la vraie Terre !",c:"c6",go:()=>go(globe)}]),
  {e:"🛰️",n:"Explorer jusqu’aux rues",k:"decouvrir",s:"Villes, maisons, monuments",c:"c3",go:()=>go(explorer)},
@@ -2593,10 +2622,11 @@ function home(cat){
   view.innerHTML=`<div class="homehero">${homeScene()}<div class="txt"><div class="hav">${persoSVG("youssouf")}</div><h1>${hi} Youssouf ! 👋</h1><p>Où veux-tu partir à l’aventure aujourd’hui ?</p>${last?`<button class="hcont" id="hcont"><span class="em">${last.e}</span><span><small>Continuer</small><b>${last.n}</b></span><span class="hgo">▶</span></button>`:""}</div></div>
   <div class="sect">⭐ À la une</div>
   <div class="hune">${UNE.map((t,i)=>`<button class="hcard ${t.c}" data-u="${i}"><span class="em">${t.e}</span><b>${t.n}</b><small>${t.s}</small></button>`).join("")}</div>
+  ${defiHTML()}
   <button class="svt" id="svt"><span class="em">${sv[0]}</span><div><b>✨ Le savais-tu ?</b><span class="t">${sv[1]}</span></div></button>
   <div class="hchips">${HCATS.map(([k,e,n])=>`<button class="hchip ${k===HCAT?"on":""}" data-k="${k}"><span class="em">${e}</span>${n}</button>`).join("")}</div>
   <div id="hgrid">${tiles(L,"grid big")}</div>`;
-  $("#svt").onclick=()=>say("Le savais-tu ? "+sv[1]);
+  $("#svt").onclick=()=>say("Le savais-tu ? "+sv[1]);defiBind();
   const open=t=>{try{localStorage.setItem("uy_last",t.n)}catch(e){};t.go()};
   if(last)$("#hcont").onclick=()=>open(last);
   view.querySelectorAll(".hcard").forEach(b=>b.onclick=()=>open(UNE[+b.dataset.u]));
@@ -4067,6 +4097,45 @@ function recherche(){
     res.querySelectorAll(".fact").forEach(f=>f.onclick=()=>hits[+f.dataset.i].o());
   };
   q.oninput=run;q.focus();
+  // 🎤 chercher en parlant (pour les enfants qui ne savent pas encore écrire)
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){const mb=document.createElement("button");mb.className="btn micbig";mb.innerHTML="🎤 Dis un mot";q.after(mb);
+    mb.onclick=()=>{try{const r=new SR();r.lang="fr-FR";r.interimResults=false;r.maxAlternatives=1;mb.classList.add("on");mb.innerHTML="👂 J’écoute…";hush();
+      r.onresult=e=>{const t=e.results[0][0].transcript.replace(/[.!?]/g,"");q.value=t;run();say("Tu as dit : "+t)};r.onerror=()=>{say("Je n’ai pas bien entendu. Essaie encore !")};r.onend=()=>{mb.classList.remove("on");mb.innerHTML="🎤 Dis un mot"};r.start()}catch(e){say("Le micro ne marche pas ici.")}};
+    say("Tu peux écrire un mot, ou appuyer sur le micro et dire un mot !")}
+}
+
+
+/* ================= LE DÉFI DU JOUR + LE MOT DU JOUR (accueil) ================= */
+const DEFI_POOL={
+ apprendre:[["lirePhrases","📖","Lis des petites phrases",()=>go(lirePhrases)],["calcul","🔢","Fais des calculs",()=>go(calcul)],["langues","🗣️","Apprends une langue",()=>go(langues)],["ecrire","✍️","Écris avec ton doigt",()=>go(ecrire)],["lire","🔤","Apprends à lire",()=>go(lire)],["ecole","🏫","Va à l’école",()=>go(ecole)]],
+ decouvrir:[["globe","🌐","Voyage sur le globe",()=>go(globe)],["animaux","🦁","Découvre un animal",()=>go(animaux)],["espace","🚀","Visite l’espace",()=>go(espace)],["corps","🧍","Découvre ton corps",()=>go(corps)],["metiers","👷","Aide un métier",()=>go(metiers)],["videos","🎥","Regarde une découverte",()=>go(videos)]],
+ jouer:[["potager3d","🌱","Arrose ton potager",()=>go(potager3d)],["animal3d","🐾","Occupe-toi de ton animal",()=>go(animal3d)],["course3d","🏃","Fais une course",()=>go(course3d)],["cubes3d","🧱","Construis en cubes",()=>go(cubes3d)],["kart3d","🏎️","Fais un grand prix",()=>go(kart3d)],["parc3d","🛝","Va au parc",()=>go(parc3d)],["cuisine","👩‍🍳","Cuisine une recette",()=>go(cuisine)]]};
+const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const dayNum=()=>{const d=new Date();return Math.floor((d-new Date(2026,0,1))/864e5)};
+function defiList(){const n=dayNum();return ["apprendre","decouvrir","jouer"].map((k,i)=>{const P=DEFI_POOL[k];return P[(n*(i+3)+i*7)%P.length]})}
+function defiState(){let st={};try{st=JSON.parse(localStorage.getItem("uy_defi")||"{}")}catch(e){}if(st.d!==dayKey())st={d:dayKey(),done:[],ok:false};return st}
+function defiSave(st){try{localStorage.setItem("uy_defi",JSON.stringify(st))}catch(e){}}
+function defiCheck(name){const L=defiList();if(!L.some(x=>x[0]===name))return;const st=defiState();if(st.done.includes(name))return;st.done.push(name);
+  if(st.done.length>=3&&!st.ok){st.ok=true;defiSave(st);setTimeout(()=>{addStar(5);say("Bravo Youssouf ! Tu as réussi tous les défis du jour ! Cinq étoiles pour toi !")},2500)}else defiSave(st)}
+function motDuJour(){const all=[];(typeof WOLOF_THEMES!=="undefined"?WOLOF_THEMES:[]).forEach(t=>t.w.forEach(w=>{if(w[1]&&w[1].split(" ").length<=3&&!/[?!.]$/.test(w[1]))all.push(w)}));return all.length?all[(dayNum()*37)%all.length]:null}
+function defiHTML(){const L=defiList(),st=defiState(),m=motDuJour();
+  return `<div class="defi"><div class="dtop"><b>🎯 Mes défis du jour</b><span>${st.done.length}/3 ${st.ok?"🏆":""}</span></div><div class="dlist">${L.map((x,i)=>`<button class="dit ${st.done.includes(x[0])?"ok":""}" data-d="${i}"><span class="em">${x[1]}</span><span>${x[2]}</span><i>${st.done.includes(x[0])?"✅":"▶"}</i></button>`).join("")}</div>
+  ${m?`<button class="dmot" id="dmot"><span class="em">${m[0]}</span><span><small>Le mot du jour en wolof</small><b>${esc(m[1])} = <em>${esc(m[2])}</em></b></span><i>🔊</i></button>`:""}</div>`}
+function defiBind(){const L=defiList();view.querySelectorAll(".dit").forEach(b=>b.onclick=()=>{try{localStorage.setItem("uy_last","")}catch(e){};L[+b.dataset.d][3]()});const m=motDuJour(),b=$("#dmot");if(b&&m)b.onclick=()=>say("Le mot du jour. En français : "+m[1]+". En wolof, on dit : "+(m[3]||m[2]))}
+
+/* ================= LA BOUTIQUE DES ÉTOILES : un album d'autocollants ================= */
+const STICK=["🦁","🐘","🦒","🦓","🐒","🐊","🦛","🐆","🐪","🦩","🐬","🐳","🐙","🦀","🐢","🐠","🦋","🐝","🐞","🐌","🦉","🦅","🦜","🐧","🐼","🐨","🦊","🐰","🐱","🐶","🐴","🐮","🐷","🐔","🦄","🐲","🚀","🛸","🌍","🌙","⭐","☀️","🌈","⚡","❄️","🔥","🚒","🚑","🚜","🚂","✈️","🚁","⛵","🏎️","🎸","🥁","⚽","🏀","🎈","🎁","🍉","🍓","🍕","🍦","🧁","🍩","👑","💎","🏆","🎉"];
+const POCHETTE=5;
+function album(){try{return JSON.parse(localStorage.getItem("uy_album")||"[]")}catch(e){return []}}
+function boutique(){title("La boutique des étoiles");const A=album();
+  view.innerHTML=`<h1>🎁 La boutique des étoiles</h1><p class="lead">Tu as ⭐ ${stars} étoiles. Une pochette surprise coûte ${POCHETTE} étoiles : elle contient un autocollant pour ton album !</p>
+  <div class="row" style="justify-content:center;gap:12px;flex-wrap:wrap"><button class="btn pochbtn" id="poch" ${stars<POCHETTE||A.length>=STICK.length?"disabled":""}>🎁 Ouvrir une pochette (${POCHETTE} ⭐)</button></div>
+  <div id="pres"></div><h2 style="color:var(--ink)">📒 Mon album : ${A.length}/${STICK.length}</h2><div class="albm">${STICK.map(c=>`<div class="alb ${A.includes(c)?"on":""}"><span class="em">${A.includes(c)?c:"❔"}</span></div>`).join("")}</div>
+  <p class="lead" style="text-align:center">Gagne des étoiles en jouant et en apprenant partout dans ton univers !</p>`;
+  say(stars>=POCHETTE?"La boutique des étoiles ! Tu as "+stars+" étoiles. Ouvre une pochette surprise !":"La boutique des étoiles ! Il te faut "+POCHETTE+" étoiles pour une pochette. Joue et apprends pour en gagner !");
+  $("#poch").onclick=()=>{const A2=album();const left=STICK.filter(c=>!A2.includes(c));if(stars<POCHETTE||!left.length)return;stars-=POCHETTE;saveStars();const c=left[Math.floor(Math.random()*left.length)];A2.push(c);try{localStorage.setItem("uy_album",JSON.stringify(A2))}catch(e){}
+    $("#pres").innerHTML=`<div class="pouv"><div class="pcard"><span class="em">${c}</span></div></div>`;say("Ouah ! Un nouvel autocollant pour ton album !");if(A2.length===STICK.length)setTimeout(()=>say("Incroyable ! Ton album est complet !"),2500);setTimeout(()=>{if(cur&&cur.fn===boutique)boutique()},3200)};
 }
 
 

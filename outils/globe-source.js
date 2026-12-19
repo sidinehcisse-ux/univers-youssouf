@@ -1,4 +1,4 @@
-
+/*GLOBE-START*/
 /* ===================== LE GLOBE 3D — voyage virtuel ===================== */
 const GL_OCEANS=[
  ["Océan Atlantique",-35,15,"L’océan Atlantique sépare l’Europe et l’Afrique de l’Amérique. Autrefois, les grands voiliers mettaient des semaines pour le traverser !",1],
@@ -124,21 +124,27 @@ function getPass(){try{return new Set(JSON.parse(localStorage.getItem("uy_pass")
 function savePass(s){try{localStorage.setItem("uy_pass",JSON.stringify([...s]))}catch(e){}}
 
 function globe(){
+  if(window.AndroidApp||window.AndroidTTS){GL_GOTO=null;monde();return}
   title("Le globe terrestre");
   view.innerHTML=`<div class="glwrap" id="glw"><canvas id="glg"></canvas><canvas id="glc" aria-label="Globe terrestre en 3D"></canvas>
    <div class="glsearch"><span class="em">🔍</span><input id="gls" type="search" placeholder="Cherche un pays, une mer, un fleuve…" autocomplete="off"><div id="glr" class="glres"></div></div>
    <div class="glzoom"><button id="zin" aria-label="Zoomer">＋</button><button id="zout" aria-label="Dézoomer">－</button><button id="zrot" aria-label="Tourner tout seul" class="on">🔄</button></div>
    <div class="glcard" id="glk" hidden></div><div class="glhint" id="glh">👆 Fais tourner la Terre avec ton doigt, puis touche un pays !</div></div>
    <div class="glbar"><button class="glchip on mode" id="glmode"><span class="em">🛰️</span>Vue satellite</button><button class="glchip on" data-l="cl"><span class="em">☁️</span>Nuages</button>${[["oc","🌊","Océans"],["ri","🏞️","Fleuves"],["fo","🌳","Forêts et déserts"],["mo","🏔️","Montagnes"],["an","🦁","Animaux"],["wo","🏛️","Merveilles"],["sh","⛵","Bateaux"],["nm","🗺️","Noms des pays"]].map(x=>`<button class="glchip on" data-l="${x[0]}"><span class="em">${x[1]}</span>${x[2]}</button>`).join("")}</div>
-   <button class="btn bigx" id="glexp">🔍 Zoomer jusqu’aux rues et aux maisons</button><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="glrand">🎲 Voyage surprise</button><button class="btn alt" id="glgame">🎯 Jeu : trouve le pays</button><button class="btn alt" id="glpass">🛂 Mon passeport (<span id="glpc">0</span>)</button></div>`;
+   <button class="btn bigx" id="glexp">🔍 Zoomer jusqu’aux rues et aux maisons</button><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="gltour">✈️ Le voyage de Youssouf</button><button class="btn" id="glrand">🎲 Voyage surprise</button><button class="btn alt" id="glgame">🎯 Jeu : trouve le pays</button><button class="btn alt" id="glpass">🛂 Mon passeport (<span id="glpc">0</span>)</button></div>`;
   const fail=e=>{console.error("GLOBE",e&&e.stack||e);view.insertAdjacentHTML("beforeend",`<p class="panel">Le globe n’a pas pu se charger.</p>`)};
   Promise.all([loadScript("geolib.js"),loadScript("globe-data.js"),loadScript("three-lite.js").catch(()=>0)]).then(()=>glRun()).catch(fail);
   say("Voici notre planète, la Terre ! Fais-la tourner avec ton doigt, et touche un pays, une mer ou un animal pour le découvrir.");
 }
+const GL_TOURS=[
+ {e:"🌍",n:"Chez la famille en Afrique",s:[["🗼","Paris",2.35,48.86,"On part de Paris, en France. Attache ta ceinture, l’avion décolle !"],["🌊","Dakar",-17.45,14.69,"Nous voilà à Dakar, la capitale du Sénégal, au bord de l’océan Atlantique. On y parle wolof !"],["🐫","Nouakchott",-15.98,18.08,"Et voici Nouakchott, la capitale de la Mauritanie, au bord du désert du Sahara."]]},
+ {e:"🏛️",n:"Les merveilles du monde",s:[["🗼","Paris",2.35,48.86,"Paris et sa tour Eiffel, toute en fer, haute de 330 mètres !"],["🐪","Le Caire",31.24,30.04,"En Égypte, près du Caire, voici les grandes pyramides. Elles ont plus de 4 000 ans !"],["🕌","Agra",78.04,27.17,"En Inde, voici le Taj Mahal, un palais tout blanc construit par amour."],["🐉","Pékin",116.4,40.4,"En Chine, la Grande Muraille serpente sur les montagnes. Elle est immense !"],["🎭","Sydney",151.21,-33.86,"En Australie, l’opéra de Sydney ressemble à des voiles de bateau."],["⛰️","Rio de Janeiro",-43.21,-22.95,"Au Brésil, la statue du Christ regarde la ville de Rio du haut de sa montagne."],["🗽","New York",-74.04,40.69,"Aux États-Unis, la statue de la Liberté tient une torche. Elle a été offerte par la France !"],["🏠","Paris",2.35,48.86,"Et on rentre à la maison. Quel beau voyage autour du monde !"]]},
+ {e:"🦁",n:"Le grand tour de l’Afrique",s:[["🌊","Dakar",-17.45,14.69,"On part de Dakar, au Sénégal, tout à l’ouest de l’Afrique."],["🕌","Marrakech",-7.99,31.63,"Marrakech, au Maroc, la ville rouge, avec ses marchés pleins d’épices."],["🐪","Le Caire",31.24,30.04,"Le Caire, en Égypte, au bord du Nil, le fleuve le plus long d’Afrique."],["🦒","Nairobi",36.82,-1.29,"Nairobi, au Kenya : dans la savane, on voit des girafes, des lions et des zèbres !"],["🐧","Le Cap",18.42,-33.92,"Le Cap, tout au sud de l’Afrique : il y a même des pingouins sur la plage !"],["🦍","Kinshasa",15.27,-4.32,"Kinshasa, au Congo, près de la grande forêt où vivent les gorilles."],["🌊","Dakar",-17.45,14.69,"Retour à Dakar. Bravo, tu as fait le tour de l’Afrique !"]]},
+ {e:"❄️",n:"Du froid au chaud",s:[["🐻‍❄️","Le pôle Nord",0,85,"Brrr ! Au pôle Nord, tout est glace. Ici vit l’ours blanc."],["🌲","Le Canada",-75.7,45.4,"Le Canada, ses grandes forêts de sapins et ses élans."],["🌴","Les Caraïbes",-66,18,"Les Caraïbes : des îles avec du sable blanc et des palmiers !"],["🦜","L’Amazonie",-60,-3,"L’Amazonie, la plus grande forêt du monde, pleine de perroquets et de singes."],["🐧","L’Antarctique",0,-80,"Et voici l’Antarctique, au pôle Sud : le pays des manchots !"]]}];
 function glRun(){
   const D=glPrep(),cv=$("#glc"),wrap=$("#glw"),ctx=cv.getContext("2d");
   const L={oc:1,ri:1,fo:1,mo:1,an:1,wo:1,sh:1,nm:1,cl:1};let sat=false,gl=null;
-  let rot=[-10,-20],zoom=1,W=0,H=0,R=0,dpr=1,auto=true,vel=[0,0],sel=null,game=null,lastT=performance.now(),busy=0,fly=null,dirty=true,alive=true;
+  let rot=[-10,-20],zoom=1,W=0,H=0,R=0,dpr=1,auto=true,vel=[0,0],sel=null,game=null,lastT=performance.now(),busy=0,fly=null,dirty=true,alive=true,tour=null;
   const pass=getPass();$("#glpc").textContent=pass.size;
   const proj=G3.geoOrthographic().clipAngle(90).precision(.4),path=G3.geoPath(proj,ctx);
   const size=()=>{const r=wrap.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=Math.max(360,Math.min(window.innerHeight*.72,r.width*1.05));cv.style.height=H+"px";cv.width=W*dpr;cv.height=H*dpr;R=Math.min(W,H)*.43;dirty=true};
@@ -191,6 +197,10 @@ function glRun(){
     if(!sat){g=ctx.createRadialGradient(cx-r*.35,cy-r*.42,r*.05,cx,cy,r*1.02);g.addColorStop(0,"rgba(255,255,255,.28)");g.addColorStop(.35,"rgba(255,255,255,0)");g.addColorStop(.82,"rgba(0,10,40,0)");g.addColorStop(1,"rgba(0,10,40,.42)");
     ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill();}
     else{g=ctx.createRadialGradient(cx,cy,r*.86,cx,cy,r);g.addColorStop(0,"rgba(120,190,255,0)");g.addColorStop(1,"rgba(150,210,255,.3)");ctx.fillStyle=g;ctx.beginPath();path({type:"Sphere"});ctx.fill()}
+    if(tour){ctx.save();ctx.setLineDash([8,7]);ctx.lineWidth=4;ctx.strokeStyle="#ff4d6d";ctx.lineCap="round";for(let j=0;j<tour.i;j++){ctx.beginPath();path({type:"LineString",coordinates:[tour.T.s[j].slice(2,4),tour.T.s[j+1].slice(2,4)]});ctx.stroke()}
+      if(tour.pos){ctx.beginPath();path({type:"LineString",coordinates:[tour.T.s[tour.i].slice(2,4),tour.pos]});ctx.stroke()}ctx.restore();
+      tour.T.s.forEach((st,j)=>{if(!vis(st[2],st[3]))return;const p=proj([st[2],st[3]]);ctx.fillStyle=j<=tour.i?"#ff4d6d":"#fff";ctx.strokeStyle="#24304f";ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],7,0,7);ctx.fill();ctx.stroke();label(st[1],p[0],p[1]-14,14,"#24304f","rgba(255,255,255,.9)")});
+      if(tour.pos&&vis(tour.pos[0],tour.pos[1])){const p=proj(tour.pos),im=glImg("✈️"),k=54;ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(tour.ang||0);if(im.complete&&im.naturalWidth)ctx.drawImage(im,-k/2,-k/2,k,k);ctx.restore()}}
     if(sel&&sel.lon!=null&&vis(sel.lon,sel.lat)){const p=proj([sel.lon,sel.lat]),pu=6+3*Math.sin(t/200);ctx.strokeStyle="#ffcf2e";ctx.lineWidth=3;ctx.beginPath();ctx.arc(p[0],p[1],10+pu,0,7);ctx.stroke()}
   }
   function label(s,x,y,fs,col,halo,small){ctx.font=`800 ${fs}px "Baloo 2",sans-serif`;ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle=halo;ctx.lineJoin="round";ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
@@ -198,7 +208,10 @@ function glRun(){
   function loop(t){
     if(!alive)return;if(!cv.isConnected){alive=false;ro.disconnect();return}
     const dt=Math.min(50,t-lastT);lastT=t;
-    if(fly){const k=Math.min(1,(t-fly.t0)/fly.d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;rot=[fly.a[0]+(fly.b[0]-fly.a[0])*e,fly.a[1]+(fly.b[1]-fly.a[1])*e];zoom=fly.za+(fly.zb-fly.za)*e-Math.sin(e*Math.PI)*.35*Math.max(0,fly.za-.6);if(k>=1){const cb=fly.cb;fly=null;busy=0;cb&&cb()}}
+    if(tour&&tour.fly){const F=tour.fly,k=Math.min(1,(t-F.t0)/F.d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const ip=G3.geoInterpolate(F.a,F.b);const p=ip(e),p2=ip(Math.min(1,e+.01));tour.pos=p;
+      const pa=proj(p),pb=proj(p2);if(pa&&pb)tour.ang=Math.atan2(pb[1]-pa[1],pb[0]-pa[0])+Math.PI/4;let tr=[-p[0],clampLat(-p[1])];while(tr[0]-rot[0]>180)tr[0]-=360;while(tr[0]-rot[0]<-180)tr[0]+=360;rot=[rot[0]+(tr[0]-rot[0])*.08,rot[1]+(tr[1]-rot[1])*.08];zoom+=(F.z-zoom)*.04;busy=1;
+      if(k>=1){tour.fly=null;tour.i++;tour.pos=null;tourStop()}}
+    else if(fly){const k=Math.min(1,(t-fly.t0)/fly.d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;rot=[fly.a[0]+(fly.b[0]-fly.a[0])*e,fly.a[1]+(fly.b[1]-fly.a[1])*e];zoom=fly.za+(fly.zb-fly.za)*e-Math.sin(e*Math.PI)*.35*Math.max(0,fly.za-.6);if(k>=1){const cb=fly.cb;fly=null;busy=0;cb&&cb()}}
     else if(!drag.on){if(Math.abs(vel[0])+Math.abs(vel[1])>.01){rot[0]+=vel[0]*dt;rot[1]=clampLat(rot[1]+vel[1]*dt);vel=vel.map(v=>v*Math.pow(.94,dt/16));busy=1}
       else{busy=0;if(auto&&!sel)rot[0]+=dt*.006}}
     renderGL(t);draw(t);requestAnimationFrame(loop)}
@@ -255,7 +268,17 @@ function glRun(){
     res.querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=D.idx[+b.dataset.i];inp.value="";res.innerHTML="";inp.blur();
       const z=x.f?Math.max(1.6,Math.min(6,.06/Math.sqrt(x.f.ar||.001))):(x.m||x.v)?5:2.2;
       flyTo(x.lon,x.lat,z,()=>show(x.f?{t:"pays",f:x.f}:x.m?{t:"monu",m:x.m}:x.v?{t:"ville",v:x.v}:x.o?{t:"mer",o:x.o}:x.r?{t:"fleuve",r:x.r}:{t:"lieu",p:x.p}))})};
-  $("#glrand").onclick=()=>{const big=D.f50.filter(f=>f.ar>.0004&&f.fr);const f=big[Math.floor(Math.random()*big.length)];say("Attache ta ceinture, on décolle !");$("#glk").hidden=true;
+function tourStop(){if(!tour)return;const st=tour.T.s[tour.i];const k=$("#glk");k.hidden=false;sel={lon:st[2],lat:st[3]};const last=tour.i>=tour.T.s.length-1;
+    k.innerHTML=`<button class="glx" aria-label="Fermer">✕</button><div class="glkh"><span class="em">${st[0]}</span><b>${esc(st[1])}</b></div><p>${esc(st[4])}</p><p style="font-weight:800;color:#8e5cf7">Étape ${tour.i+1} sur ${tour.T.s.length}</p><div class="row">${last?`<button class="btn" id="tgo">🏆 Fin du voyage</button>`:`<button class="btn" id="tgo">✈️ On repart !</button>`}<button class="btn alt" id="tsay">🔊 Écouter</button></div>`;
+    say(st[4]);if(!pass.has("✈️ "+st[1])){pass.add("✈️ "+st[1]);savePass(pass);$("#glpc").textContent=pass.size}
+    k.querySelector(".glx").onclick=()=>{k.hidden=true;tour=null;sel=null};$("#tsay").onclick=()=>say(st[4]);
+    $("#tgo").onclick=()=>{if(last){addStar(3);say("Bravo ! Le voyage est fini. Trois étoiles pour toi, grand voyageur !");k.hidden=true;tour=null;sel=null;return}k.hidden=true;sel=null;tourGo()}}
+  function tourGo(){const a=tour.T.s[tour.i].slice(2,4),b=tour.T.s[tour.i+1].slice(2,4),d=G3.geoDistance(a,b);tour.fly={a,b,t0:performance.now(),d:Math.max(3500,Math.min(9000,d*4200)),z:d>1.2?1:d>.5?1.4:2.2};say(["Décollage !","En route !","On vole au-dessus des nuages !"][tour.i%3])}
+  $("#gltour").onclick=()=>{const k=$("#glk");k.hidden=false;sel=null;auto=false;
+    k.innerHTML=`<button class="glx" aria-label="Fermer">✕</button><div class="glkh"><span class="em">✈️</span><b>Le voyage de Youssouf</b></div><p>Choisis ton voyage en avion !</p><div class="row" style="flex-wrap:wrap">${GL_TOURS.map((T,i)=>`<button class="btn alt" data-t="${i}">${T.e} ${esc(T.n)}</button>`).join("")}</div>`;
+    say("Le voyage de Youssouf ! Choisis ton voyage en avion.");k.querySelector(".glx").onclick=()=>{k.hidden=true};
+    k.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const T=GL_TOURS[+b.dataset.t];tour={T,i:0,pos:null};k.hidden=true;const s0=T.s[0];flyTo(s0[2],s0[3],2,()=>tourStop())})};
+    $("#glrand").onclick=()=>{const big=D.f50.filter(f=>f.ar>.0004&&f.fr);const f=big[Math.floor(Math.random()*big.length)];say("Attache ta ceinture, on décolle !");$("#glk").hidden=true;
     zoom=Math.min(zoom,1.6);setTimeout(()=>flyTo(f.c[0],f.c[1],Math.max(1.6,Math.min(5,.06/Math.sqrt(f.ar))),()=>show({t:"pays",f})),300)};
   $("#glpass").onclick=()=>{const k=$("#glk");k.hidden=false;sel=null;const list=[...pass];
     k.innerHTML=`<button class="glx">✕</button><div class="glkh"><span class="em">🛂</span><b>Mon passeport</b></div><p>${list.length?`Tu as visité ${list.length} pays !`:"Touche des pays sur le globe pour avoir des tampons !"}</p><div class="stamps">${list.map(n=>{const f=D.f50.find(x=>x.fr===n);return `<span class="stamp">${f&&FLAGS[f.k]?flag(f.k,"glflag sm"):"🌍"} ${esc(n)}</span>`}).join("")}</div>`;
@@ -276,3 +299,4 @@ function glRun(){
   requestAnimationFrame(loop);
 }
 
+/*GLOBE-END*/
