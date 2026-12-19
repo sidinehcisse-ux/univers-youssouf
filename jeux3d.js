@@ -80,10 +80,16 @@ function kit(T,W,o){o=o||{};
  // enfant dessin animé (Youssouf et les copains)
  const kid=(o2,par)=>{o2=o2||{};const g=new T.Group();const skin=o2.skin||"#7a4a2c",shirt=o2.shirt||"#2b2b2b";if(o2.pants==null&&o2.shirt==null){o2.pants="#9aa3ad";o2.shoes=o2.shoes||"#ffffff"}
    let legL=null,legR=null;if(!o2.sit){[-.13,.13].forEach((x,i)=>{const lg=new T.Group();lg.position.set(x,.55,0);g.add(lg);Cyl(.09,.09,.55,0,-.55,0,o2.pants||"#2d4f9e",lg);if(o2.shoes)B(.2,.12,.3,0,-.58,.05,o2.shoes,lg,{r:.05});i?legR=lg:legL=lg})}
-   mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),shirt,0,.95,0,g,{ol:OL});const head=new T.Group();head.position.set(0,1.6,0);g.add(head);Ball(.36,0,0,0,skin,head);
-   if(o2.helmet){}else if(o2.hair==="tresses"){Ball(.37,0,.1,-.05,"#1d1410",head).scale.set(1,.75,1);Ball(.13,-.33,.05,-.05,"#1d1410",head);Ball(.13,.33,.05,-.05,"#1d1410",head)}else Ball(.37,0,.1,-.05,o2.hairC||"#1d1410",head).scale.set(1,.7,1);
-   if(o2.helmet){const hm=Ball(.42,0,.08,0,o2.helmet,head);hm.scale.set(1,.85,1);B(.5,.08,.2,0,.1,.32,"#bfe9ff",head,{r:.03,ol:0})}
-   [-.13,.13].forEach(e=>{Ball(.07,e,.05,.31,"#ffffff",head,{ol:.02});Ball(.04,e,.05,.37,"#1b1b1b",head,{ol:0})});const sm=mesh(geo("smile",()=>new T.TorusGeometry(.1,.022,6,12,Math.PI)),"#5a1f1f",0,-.1,.33,head,{cast:false});sm.rotation.z=Math.PI;
+   mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),shirt,0,.95,0,g,{ol:OL});const head=new T.Group();head.position.set(0,1.66,0);g.add(head);Ball(.4,0,0,0,skin,head);
+   // visage d'enfant comme le dessin de Youssouf : cheveux courts avec une vraie ligne de cheveux, grands yeux, joues roses, oreilles, grand sourire
+   [-1,1].forEach(sd=>Ball(.1,sd*.4,-.02,0,skin,head,{ol:.03}));
+   const hairC=o2.hairC||"#1d1410";
+   if(!o2.helmet){const cap=mesh(geo("haircap",()=>new T.SphereGeometry(.425,28,16,0,Math.PI*2,0,1.28)),hairC,0,.02,-.01,head,{ol:.04});cap.rotation.x=-.38;
+     if(o2.hair==="tresses"){Ball(.17,-.3,.32,-.08,hairC,head);Ball(.17,.3,.32,-.08,hairC,head);Ball(.07,-.3,.32,.1,"#ff4f8b",head,{ol:.02});Ball(.07,.3,.32,.1,"#ff4f8b",head,{ol:.02})}}
+   else{const hm=Ball(.46,0,.1,0,o2.helmet,head);hm.scale.set(1,.85,1);B(.55,.08,.2,0,.14,.36,"#bfe9ff",head,{r:.03,ol:0})}
+   [-.15,.15].forEach(e=>{const w=Ball(.1,e,.06,.33,"#ffffff",head,{ol:.025});w.scale.set(.85,1,.6);Ball(.06,e,.05,.39,"#2b1a12",head,{ol:0});Ball(.022,e+.02,.09,.43,"#ffffff",head,{ol:0});const br=B(.12,.025,.03,e,.2,.36,hairC,head,{ol:0,r:.01});br.rotation.z=e>0?-.15:.15});
+   [-.25,.25].forEach(x=>{const c=Ball(.07,x,-.07,.32,"#e86a6a",head,{ol:0});c.scale.set(1,.8,.4)});
+   const mo=mesh(geo("mouth",()=>new T.SphereGeometry(.12,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),"#b3262e",0,-.13,.33,head,{ol:.02,cast:false});mo.scale.set(1.15,.85,.45);B(.18,.035,.03,0,-.145,.37,"#ffffff",head,{ol:0,r:.01});const sm=mo;
    const armL=new T.Group();armL.position.set(-.3,1.18,0);g.add(armL);mesh(geo("arm",()=>new T.CapsuleGeometry(.08,.35,4,8)),shirt,0,-.25,0,armL,{ol:.03});Ball(.09,0,-.5,0,skin,armL);
    const armR=new T.Group();armR.position.set(.3,1.18,0);g.add(armR);mesh(geo("arm",()=>0),shirt,0,-.25,0,armR,{ol:.03});Ball(.09,0,-.5,0,skin,armR);
    g.userData={head,armL,armR,legL,legR};(par||S).add(g);return g};
@@ -492,18 +498,26 @@ function potager(ctx){addCss();const T=window.T3,W=ctx.W;W.style.position="relat
    6. LE PARC DES COPAINS EN 3D : choisis un enfant, touche un jeu du parc
    ===================================================================== */
 function parc(ctx){addCss();const T=window.T3,W=ctx.W;W.style.position="relative";
- const K=kit(T,W,{fov:42,sky1:"#69b8ff",sky2:"#dff4ff",shadowSize:24});const {S,C,B,Ball,Cyl,Cone,mesh,beam}=K;S.fog=new T.Fog("#dff4ff",60,130);const anim=[];
- const gr=mesh(new T.CircleGeometry(100,56),"#6cc94e",0,-.01,0,S,{cast:false});gr.rotation.x=-Math.PI/2;
- // allées
- const path=mesh(new T.RingGeometry(9,11,64),"#e9d8b4",0,.01,0,S,{cast:false});path.rotation.x=-Math.PI/2;
- // barrière + arbres + fleurs
- for(let i=0;i<70;i++){const a=i/70*Math.PI*2,x=Math.cos(a)*22,z=Math.sin(a)*22;if(z>18&&Math.abs(x)<3)continue;const p=B(.22,1,.12,x,0,z,"#ffffff",S,{r:.05});p.rotation.y=-a+Math.PI/2}
- [[-18,-8,"rond"],[-15,10,"rose"],[16,-12,"sapin"],[18,6,"rond"],[-6,-17,"sapin"],[7,-18,"rond"],[-19,2,"sapin"],[12,15,"rose"]].forEach(([x,z,k])=>K.tree(x,z,1.1,k));
+ // Même style que la maison de la savane (demande du papa) : ciel orangé, sable, mur ocre décoré, baobabs, palmiers, bougainvilliers
+ const K=kit(T,W,{fov:42,sky1:"#ffb86b",sky2:"#ffe9c4",groundLight:"#c99a5a",shadowSize:24});const {S,C,B,Ball,Cyl,Cone,mesh,beam}=K;S.fog=new T.Fog("#ffe2b8",60,130);const anim=[];
+ const gr=mesh(new T.CircleGeometry(100,56),"#e8c98a",0,-.01,0,S,{cast:false});gr.rotation.x=-Math.PI/2;
+ // taches d'herbe et touffes
+ for(let i=0;i<26;i++){const a=i*2.39,r=4+(i*7.3)%17;const g=mesh(new T.CircleGeometry(1.4+(i%3)*.9,14),"#b9c45a",Math.cos(a)*r,.005,Math.sin(a)*r,S,{cast:false});g.rotation.x=-Math.PI/2}
+ {const n=600,m=new T.InstancedMesh(K.coneG(.07,.35,4),K.mat("#7fbf4d"),n),o=new T.Object3D();let k=0;for(let i=0;i<n/3;i++){const a=Math.random()*Math.PI*2,r=3+Math.random()*19;if(r>8.6&&r<11.4)continue;const x=Math.cos(a)*r,z=Math.sin(a)*r;for(let j=0;j<3;j++){o.position.set(x+(j-1)*.07,.15,z+(j%2)*.05);o.rotation.set((j-1)*.35,0,(j-1)*.3);o.scale.setScalar(.7+Math.random()*.6);o.updateMatrix();m.setMatrixAt(k++,o.matrix)}}m.count=k;S.add(m)}
+ // allée en latérite
+ const path=mesh(new T.RingGeometry(9,11,64),"#d9a066",0,.01,0,S,{cast:false});path.rotation.x=-Math.PI/2;
+ // mur d'enceinte ocre avec frise blanche et turquoise, portail bleu
+ for(let i=0;i<36;i++){const a=i/36*Math.PI*2+.087,x=Math.cos(a)*22,z=Math.sin(a)*22;if(z>18&&Math.abs(x)<4)continue;const w=B(4,1.2,.4,x,0,z,"#e9a15f",S,{r:.12});w.rotation.y=-a+Math.PI/2;const f=B(.5,.15,.1,0,.25,.22,i%2?"#ffffff":"#2a9d8f",w,{ol:0,r:.03});f.position.set(0,.25,.22)}
+ [-3.6,3.6].forEach(x=>B(.7,1.9,.7,x,0,21.7,"#b4532a",S,{r:.1}));
+ [[-18,-8,"baobab",1.2],[-15,10,"palmier",1.1],[16,-12,"baobab",1.1],[18,6,"palmier",1],[-6,-17,"rond",1.2],[7,-18,"palmier",1.1],[-19,2,"rond",1.1],[12,15,"palmier",1]].forEach(([x,z,k,sc])=>K.tree(x,z,sc,k));
+ // bougainvilliers en fleurs et pots en terre cuite
+ [[-12,-14],[14,-4],[-16,14],[10,12],[3,-16]].forEach(([x,z],i)=>{const g=new T.Group();g.position.set(x,0,z);S.add(g);[[0,.55,0,.6],[.5,.4,.1,.45],[-.5,.4,-.05,.45]].forEach(([a,b,c,r])=>Ball(r,a,b,c,"#2f8f3e",g));for(let k=0;k<7;k++){const a=k*.9;Ball(.11,Math.cos(a)*.55,.55+(k%2)*.3,Math.sin(a)*.55+.1,i%2?"#ff4fa3":"#ff7ac0",g,{ol:.02})}});
+ [[-4,-6],[5,-7]].forEach(([x,z])=>{Cyl(.35,.26,.55,x,0,z,"#c0582d",S);Ball(.38,x,.8,z,"#2f8f3e",S)});
  for(let i=0;i<6;i++)K.cloud(-40+i*16,20+(i%2)*4,-40,2,anim);
  const pick=[];const zone=(id,g)=>{g.userData.zone=id;pick.push(g);return g};
  // toboggan
  const tob=zone("toboggan",new T.Group());tob.position.set(-7,0,-4);tob.rotation.y=.6;S.add(tob);
- [[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]].forEach(([x,z])=>Cyl(.1,.1,2.4,x,0,z,"#ff5a5a",tob));B(1.6,.15,1.6,0,2.4,0,"#ffd23f",tob,{r:.06});
+ [[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]].forEach(([x,z])=>Cyl(.1,.1,2.4,x,0,z,"#c96b3c",tob));B(1.6,.15,1.6,0,2.4,0,"#ffd23f",tob,{r:.06});
  for(let i=0;i<6;i++)B(1,.1,.3,0,.35+i*.38,-1-i*.05,"#4dabf7",tob,{r:.04});[-.55,.55].forEach(x=>beam(x,0,-1.4,x,2.5,-.7,.06,"#4dabf7",tob));
  const sl=B(1.1,.12,3.6,0,1.2,2.1,"#51cf66",tob,{r:.05});sl.rotation.x=.62;[-.6,.6].forEach(x=>{const r=B(.1,.3,3.6,x,1.3,2.1,"#2bb673",tob,{r:.04});r.rotation.x=.62});
  // balançoire

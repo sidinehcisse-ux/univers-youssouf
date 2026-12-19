@@ -81,9 +81,12 @@ function maison3D(T,W,style,opts){
    anim.push(t=>{const f=Math.sin(t*14+ph)*.9;wl.rotation.z=f;wr.rotation.z=-f;g.position.set(cx+Math.sin(t*.4+ph)*3,1.3+Math.sin(t*1.3+ph)*.5,cz+Math.sin(t*.27+ph*2)*3);g.rotation.y=t*.4+ph});return g};
  const kid=(x,z,par,o)=>{o=o||{};const g=new T.Group();g.position.set(x,0,z);const skin=o.skin||"#7a4a2c",sh=o.shirt||"#2b2b2b",ph=o.ph||0;
    Cyl(.09,.09,.55,-.13,0,0,o.pants||"#9aa3ad",g);Cyl(.09,.09,.55,.13,0,0,o.pants||"#9aa3ad",g);B(.22,.1,.32,-.13,0,.04,"#ffffff",g);B(.22,.1,.32,.13,0,.04,"#ffffff",g);
-   mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),sh,0,.95,0,g,{ol:OL});const head=Ball(.36,0,1.6,0,skin,g);Ball(.37,0,1.7,-.05,"#1d1410",g).scale.set(1,.7,1);if(o.tresses){Ball(.13,-.33,1.65,-.05,"#1d1410",g);Ball(.13,.33,1.65,-.05,"#1d1410",g)}
-   [-.13,.13].forEach(e=>{Ball(.07,e,1.65,.31,"#ffffff",g,{ol:.02});Ball(.04,e,1.65,.37,"#1b1b1b",g,{ol:0})});const sm=mesh(geo("smile",()=>new T.TorusGeometry(.1,.022,6,12,Math.PI)),"#5a1f1f",0,1.5,.33,g,{cast:false});sm.rotation.z=Math.PI;
-   Ball(.1,-.36,1.6,0,skin,g);Ball(.1,.36,1.6,0,skin,g);
+   mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),sh,0,.95,0,g,{ol:OL});const head=new T.Group();head.position.set(0,1.66,0);g.add(head);Ball(.4,0,0,0,skin,head);[-1,1].forEach(sd=>Ball(.1,sd*.4,-.02,0,skin,head,{ol:.03}));
+   const cap=mesh(geo("haircap",()=>new T.SphereGeometry(.425,28,16,0,Math.PI*2,0,1.28)),"#1d1410",0,.02,-.01,head,{ol:.04});cap.rotation.x=-.38;
+   if(o.tresses){Ball(.17,-.3,.32,-.08,"#1d1410",head);Ball(.17,.3,.32,-.08,"#1d1410",head);Ball(.07,-.3,.32,.1,"#ff4f8b",head,{ol:.02});Ball(.07,.3,.32,.1,"#ff4f8b",head,{ol:.02})}
+   [-.15,.15].forEach(e=>{const w=Ball(.1,e,.06,.33,"#ffffff",head,{ol:.025});w.scale.set(.85,1,.6);Ball(.06,e,.05,.39,"#2b1a12",head,{ol:0});Ball(.022,e+.02,.09,.43,"#ffffff",head,{ol:0})});
+   [-.25,.25].forEach(x=>{const c=Ball(.07,x,-.07,.32,"#e86a6a",head,{ol:0});c.scale.set(1,.8,.4)});
+   const mo=mesh(geo("mouth",()=>new T.SphereGeometry(.12,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2)),"#b3262e",0,-.13,.33,head,{ol:.02,cast:false});mo.scale.set(1.15,.85,.45);B(.18,.035,.03,0,-.18,.37,"#ffffff",head,{ol:0,r:.01});
    const armL=new T.Group();armL.position.set(-.3,1.18,0);g.add(armL);mesh(geo("arm",()=>new T.CapsuleGeometry(.08,.35,4,8)),sh,0,-.25,0,armL,{ol:.03});Ball(.09,0,-.5,0,skin,armL);
    const armR=new T.Group();armR.position.set(.3,1.18,0);g.add(armR);mesh(geo("arm",()=>0),sh,0,-.25,0,armR,{ol:.03});Ball(.09,0,-.5,0,skin,armR);armR.rotation.z=2.6;
    (par||S).add(g);anim.push(t=>{armR.rotation.z=(Math.sin(t*.7+ph)>-.2?2.5+Math.sin(t*6+ph)*.35:.1);head.rotation.z=Math.sin(t*2+ph)*.08;g.position.y=Math.abs(Math.sin(t*3+ph))*.04});if(o.id){g.traverse(m=>{if(m.isMesh&&!m.userData.ol){m.userData.room="ami:"+o.id;pick.push(m)}})}return g};
