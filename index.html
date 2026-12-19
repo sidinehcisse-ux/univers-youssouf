@@ -117,6 +117,7 @@ body{padding-bottom:96px}body.nodock #dock{display:none}body.nodock{padding-bott
 .micbig{display:block;margin:12px auto;font-size:24px;min-height:64px;padding:8px 26px}.micbig.on{background:#ff6b6b;color:#fff;animation:mpulse 1s infinite}@keyframes mpulse{50%{transform:scale(1.06)}}
 .pochbtn{font-size:26px;min-height:70px;padding:10px 30px}.albm{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px}.alb{aspect-ratio:1;border-radius:18px;background:#eee8f6;display:grid;place-items:center;border:3px dashed #c9b8ff}.alb .em{width:60%;height:60%;font-size:44px;opacity:.35}.alb.on{background:#fff;border:3px solid #ffd23f;box-shadow:0 4px 0 #f2b705}.alb.on .em{opacity:1}
 .pouv{display:grid;place-items:center;margin:16px 0}.pcard{width:200px;height:200px;border-radius:30px;background:radial-gradient(circle,#fff6c2,#ffd23f);display:grid;place-items:center;box-shadow:0 0 50px #ffd23f;animation:pcard 1s ease-out}.pcard .em{width:150px;height:150px;font-size:130px}@keyframes pcard{0%{transform:rotateY(180deg) scale(.3)}100%{transform:none}}
+.havimg{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .mwrap{position:relative;height:calc(100vh - 170px);min-height:440px;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#ffd9a8}
 .mcan{display:block;width:100%;height:100%;touch-action:none}.mload{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:800;color:#24304f}
 .mtop{position:absolute;top:10px;left:10px;display:flex;gap:8px;flex-wrap:wrap}.mtop .btn{min-height:44px;padding:8px 14px;font-size:17px}
@@ -1474,12 +1475,12 @@ function maison3D(T,W,style,opts){
    const a=mesh(wg,col,0,0,0,wl,{cast:false});a.rotation.x=-Math.PI/2;const b=mesh(wg,col,0,0,0,wr,{cast:false});b.rotation.x=-Math.PI/2;b.scale.x=-1;g.add(wl,wr);mesh(cylG(.025,.025,.3,6),"#333",0,0,0,g,{cast:false}).rotation.x=Math.PI/2;S.add(g);const ph=Math.random()*9;
    anim.push(t=>{const f=Math.sin(t*14+ph)*.9;wl.rotation.z=f;wr.rotation.z=-f;g.position.set(cx+Math.sin(t*.4+ph)*3,1.3+Math.sin(t*1.3+ph)*.5,cz+Math.sin(t*.27+ph*2)*3);g.rotation.y=t*.4+ph});return g};
  const kid=(x,z,par)=>{const g=new T.Group();g.position.set(x,0,z);const skin="#7a4a2c";
-   Cyl(.09,.09,.55,-.13,0,0,"#2d4f9e",g);Cyl(.09,.09,.55,.13,0,0,"#2d4f9e",g);B(.22,.1,.32,-.13,0,.04,"#ffffff",g);B(.22,.1,.32,.13,0,.04,"#ffffff",g);
-   mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),"#ff7a2f",0,.95,0,g,{ol:OL});const head=Ball(.36,0,1.6,0,skin,g);Ball(.37,0,1.7,-.05,"#1d1410",g).scale.set(1,.7,1);
+   Cyl(.09,.09,.55,-.13,0,0,"#9aa3ad",g);Cyl(.09,.09,.55,.13,0,0,"#9aa3ad",g);B(.22,.1,.32,-.13,0,.04,"#ffffff",g);B(.22,.1,.32,.13,0,.04,"#ffffff",g);
+   mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),"#2b2b2b",0,.95,0,g,{ol:OL});const head=Ball(.36,0,1.6,0,skin,g);Ball(.37,0,1.7,-.05,"#1d1410",g).scale.set(1,.7,1);
    [-.13,.13].forEach(e=>{Ball(.07,e,1.65,.31,"#ffffff",g,{ol:.02});Ball(.04,e,1.65,.37,"#1b1b1b",g,{ol:0})});const sm=mesh(geo("smile",()=>new T.TorusGeometry(.1,.022,6,12,Math.PI)),"#5a1f1f",0,1.5,.33,g,{cast:false});sm.rotation.z=Math.PI;
    Ball(.1,-.36,1.6,0,skin,g);Ball(.1,.36,1.6,0,skin,g);
-   const armL=new T.Group();armL.position.set(-.3,1.18,0);g.add(armL);mesh(geo("arm",()=>new T.CapsuleGeometry(.08,.35,4,8)),"#ff7a2f",0,-.25,0,armL,{ol:.03});Ball(.09,0,-.5,0,skin,armL);
-   const armR=new T.Group();armR.position.set(.3,1.18,0);g.add(armR);mesh(geo("arm",()=>0),"#ff7a2f",0,-.25,0,armR,{ol:.03});Ball(.09,0,-.5,0,skin,armR);armR.rotation.z=2.6;
+   const armL=new T.Group();armL.position.set(-.3,1.18,0);g.add(armL);mesh(geo("arm",()=>new T.CapsuleGeometry(.08,.35,4,8)),"#2b2b2b",0,-.25,0,armL,{ol:.03});Ball(.09,0,-.5,0,skin,armL);
+   const armR=new T.Group();armR.position.set(.3,1.18,0);g.add(armR);mesh(geo("arm",()=>0),"#2b2b2b",0,-.25,0,armR,{ol:.03});Ball(.09,0,-.5,0,skin,armR);armR.rotation.z=2.6;
    (par||S).add(g);anim.push(t=>{armR.rotation.z=2.5+Math.sin(t*6)*.35;head.rotation.z=Math.sin(t*2)*.08;g.position.y=Math.abs(Math.sin(t*3))*.04});return g};
  // ---------- sol ----------
  const ground=style==="ile"?null:mesh(geo("gr",()=>new T.CircleGeometry(160,64)),ST.ground,0,0,0,S,{cast:false});if(ground)ground.rotation.x=-Math.PI/2;
@@ -2105,8 +2106,8 @@ const PERSOS={
  youssouf:{n:"Youssouf",court:"Youssouf",rate:1.0,pitch:1.3}
 };
 function persoSVG(k){
-  const skin={christel:"#f1c7a3",sara:"#8d5a3b",kassim:"#c68a5c",youssouf:"#a96d45",ousmane:"#6e4428"}[k]||"#c68a5c";
-  const shirt={christel:"#8e5cf7",sara:"#ff6fa8",kassim:"#2a9df4",youssouf:"#ffb020",ousmane:"#2bb673"}[k]||"#2a9df4";
+  const skin={christel:"#f1c7a3",sara:"#8d5a3b",kassim:"#c68a5c",youssouf:"#7a4a2c",ousmane:"#6e4428"}[k]||"#c68a5c";
+  const shirt={christel:"#8e5cf7",sara:"#ff6fa8",kassim:"#2a9df4",youssouf:"#2b2b2b",ousmane:"#2bb673"}[k]||"#2a9df4";
   const hair={christel:"#7a4a22",sara:"#2b1a12",kassim:"#2b1a12",youssouf:"#1d120c",ousmane:"#140c08"}[k]||"#2b1a12";
   const sh=(c,a)=>{const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=a<0?0:255,t=Math.abs(a);r=Math.round((f-r)*t+r);g=Math.round((f-g)*t+g);b=Math.round((f-b)*t+b);return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)};
   const id="pk"+k;
@@ -2624,7 +2625,7 @@ function home(cat){
   let last=null;try{last=SECTIONS.find(x=>x.n===localStorage.getItem("uy_last"))}catch(e){}
   const UNE=["La maison de Youssouf","Le parc des copains","Mon école","Le cinéma des découvertes","Les jeux","Le globe 3D"].map(n=>SECTIONS.find(x=>x.n===n)).filter(Boolean);
   const L=HCAT==="tout"?SECTIONS:SECTIONS.filter(x=>x.k===HCAT);
-  view.innerHTML=`<div class="homehero">${homeScene()}<div class="txt"><div class="hav">${persoSVG("youssouf")}</div><h1>${hi} Youssouf ! 👋</h1><p>Où veux-tu partir à l’aventure aujourd’hui ?</p>${last?`<button class="hcont" id="hcont"><span class="em">${last.e}</span><span><small>Continuer</small><b>${last.n}</b></span><span class="hgo">▶</span></button>`:""}</div></div>
+  view.innerHTML=`<div class="homehero">${homeScene()}<div class="txt"><div class="hav"><img class="havimg" src="perso/youssouf.jpg" alt="Youssouf"></div><h1>${hi} Youssouf ! 👋</h1><p>Où veux-tu partir à l’aventure aujourd’hui ?</p>${last?`<button class="hcont" id="hcont"><span class="em">${last.e}</span><span><small>Continuer</small><b>${last.n}</b></span><span class="hgo">▶</span></button>`:""}</div></div>
   <div class="sect">⭐ À la une</div>
   <div class="hune">${UNE.map((t,i)=>`<button class="hcard ${t.c}" data-u="${i}"><span class="em">${t.e}</span><b>${t.n}</b><small>${t.s}</small></button>`).join("")}</div>
   ${defiHTML()}

@@ -78,7 +78,7 @@ function kit(T,W,o){o=o||{};
    const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false}));s.scale.set(2.6*(sc||1),.71*(sc||1),1);s.renderOrder=20;(par||S).add(s);return s};
  const beam=(x1,y1,z1,x2,y2,z2,r,c,par)=>{const a=new T.Vector3(x1,y1,z1),b=new T.Vector3(x2,y2,z2),d=b.clone().sub(a),L=d.length();const m=mesh(cylG(r,r,L,10),c,0,0,0,par,{ol:.04});m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return m};
  // enfant dessin animé (Youssouf et les copains)
- const kid=(o2,par)=>{o2=o2||{};const g=new T.Group();const skin=o2.skin||"#7a4a2c",shirt=o2.shirt||"#ff7a2f";
+ const kid=(o2,par)=>{o2=o2||{};const g=new T.Group();const skin=o2.skin||"#7a4a2c",shirt=o2.shirt||"#2b2b2b";if(o2.pants==null&&o2.shirt==null){o2.pants="#9aa3ad";o2.shoes=o2.shoes||"#ffffff"}
    let legL=null,legR=null;if(!o2.sit){[-.13,.13].forEach((x,i)=>{const lg=new T.Group();lg.position.set(x,.55,0);g.add(lg);Cyl(.09,.09,.55,0,-.55,0,o2.pants||"#2d4f9e",lg);if(o2.shoes)B(.2,.12,.3,0,-.58,.05,o2.shoes,lg,{r:.05});i?legR=lg:legL=lg})}
    mesh(geo("torso",()=>new T.CapsuleGeometry(.27,.35,6,14)),shirt,0,.95,0,g,{ol:OL});const head=new T.Group();head.position.set(0,1.6,0);g.add(head);Ball(.36,0,0,0,skin,head);
    if(o2.helmet){}else if(o2.hair==="tresses"){Ball(.37,0,.1,-.05,"#1d1410",head).scale.set(1,.75,1);Ball(.13,-.33,.05,-.05,"#1d1410",head);Ball(.13,.33,.05,-.05,"#1d1410",head)}else Ball(.37,0,.1,-.05,o2.hairC||"#1d1410",head).scale.set(1,.7,1);
@@ -130,7 +130,7 @@ function kart(ctx){addCss();const T=window.T3,W=ctx.W;W.style.position="relative
    const d=K.kid(Object.assign({sit:true},who),body);d.position.set(0,.05,-.15);d.scale.setScalar(.82);d.userData.armL.rotation.x=-1.1;d.userData.armR.rotation.x=-1.1;
    const nm=who.n==='Youssouf'?null:K.label(who.n,.5,g);if(nm)nm.position.set(0,2.4,0);
    S.add(g);return {g,body,wheels,nm,drv:d}};
- const WHO=[{n:"Youssouf",skin:"#7a4a2c",shirt:"#ff7a2f",helmet:"#ffd23f",col:"#ff5a3c"},{n:"Sara",skin:"#8d5a3b",shirt:"#ff8fab",hair:"tresses",helmet:"#ff8fab",col:"#c64dff"},{n:"Kassim",skin:"#6b3f24",shirt:"#51cf66",helmet:"#51cf66",col:"#2bb673"},{n:"Ousmane",skin:"#5a3520",shirt:"#4dabf7",helmet:"#4dabf7",col:"#1c7ed6"}];
+ const WHO=[{n:"Youssouf",skin:"#7a4a2c",shirt:"#2b2b2b",helmet:"#1c7ed6",col:"#ff5a3c"},{n:"Sara",skin:"#8d5a3b",shirt:"#ff8fab",hair:"tresses",helmet:"#ff8fab",col:"#c64dff"},{n:"Kassim",skin:"#6b3f24",shirt:"#51cf66",helmet:"#51cf66",col:"#2bb673"},{n:"Ousmane",skin:"#5a3520",shirt:"#4dabf7",helmet:"#4dabf7",col:"#1c7ed6"}];
  const karts=WHO.map((w,i)=>Object.assign(makeKart(w.col,w),{who:w,s:[-13,-2,-5.5,-9][i],lat:[0,-2,2,-1.5][i],v:0,lap:0,done:false,spin:0,boost:0,place:0,aiV:20+Math.random()*1.5,aiPh:Math.random()*6}));
  const me=karts[0];
  // ----- objets sur la piste : étoiles, flèches turbo, plots -----
@@ -525,7 +525,7 @@ function parc(ctx){addCss();const T=window.T3,W=ctx.W;W.style.position="relative
  const glace=zone("glace",new T.Group());glace.position.set(13,0,-1);glace.rotation.y=-1.4;S.add(glace);B(2.2,1.2,1.2,0,0,0,"#ffffff",glace,{r:.15});[[-.6,"#ff8fab"],[0,"#ffffff"],[.6,"#ff8fab"]].forEach(([x,c])=>B(.6,.2,1.25,x,1.2,0,c,glace,{r:.05}));[-1,1].forEach(x=>Cyl(.04,.04,1.4,x,1.2,0,"#999",glace));B(2.6,.15,1.6,0,2.6,0,"#ff5a5a",glace,{r:.08});const cone=new T.Group();cone.position.set(0,3,0);glace.add(cone);const ck=Cone(.25,.6,0,0,0,"#e8a86b",cone,{n:12});ck.rotation.x=Math.PI;ck.position.y=-.3;Ball(.28,0,.15,0,"#ff8fab",cone);Ball(.22,0,.48,0,"#7a4a2a",cone);
  const balloons=[];[["#ff5a5a",-12,-2],["#4dabf7",-11.5,-2.3],["#ffd23f",-12.3,-2.5]].forEach(([c,x,z],i)=>{const b=Ball(.4,x,3.2+i*.3,z,c,S);b.scale.y=1.2;beam(x,0,z,x,2.8+i*.3,z,.01,"#666",S);balloons.push(b)});
  // les copains
- const WHO={youssouf:{n:"Youssouf",skin:"#7a4a2c",shirt:"#ff7a2f"},sara:{n:"Sara",skin:"#8d5a3b",shirt:"#ff8fab",hair:"tresses",pants:"#9b5de5"},kassim:{n:"Kassim",skin:"#6b3f24",shirt:"#51cf66",pants:"#2d4f9e"},ousmane:{n:"Ousmane",skin:"#5a3520",shirt:"#4dabf7",pants:"#343a40"}};
+ const WHO={youssouf:{n:"Youssouf",skin:"#7a4a2c",shirt:"#2b2b2b",pants:"#9aa3ad",shoes:"#ffffff"},sara:{n:"Sara",skin:"#8d5a3b",shirt:"#ff8fab",hair:"tresses",pants:"#9b5de5"},kassim:{n:"Kassim",skin:"#6b3f24",shirt:"#51cf66",pants:"#2d4f9e"},ousmane:{n:"Ousmane",skin:"#5a3520",shirt:"#4dabf7",pants:"#343a40"}};
  const kids={};Object.keys(WHO).forEach((k,i)=>{const g=K.kid(WHO[k]);const home=[-2.25+i*1.5,0,13];g.position.set(...home);g.rotation.y=Math.PI;const lb=K.label(WHO[k].n,.55,g);lb.position.set(0,2.5,0);kids[k]={g,home,busy:false,k,lb};g.rotation.y=0;g.userData.kid=k;pick.push(g)});
  let who="youssouf";
  const ui=el(`<div class="j3ui"><div class="j3hud">${Object.keys(WHO).map(k=>`<button class="j3b${k===who?" on":""}" data-k="${k}">${WHO[k].n}</button>`).join("")}</div></div>`);W.appendChild(ui);
