@@ -607,3 +607,6 @@ const SONS=[
  ["ill","ye","#c2255c",[["👧","fille"],["🍃","feuille"],["🐝","abeille"],["🦋","papillon"]]]
 ];
 SONS[9][3][3]=["💇","peigne"];
+
+// Thème 32 (déc. 2026) : mots relevés sur la page Facebook « Apprendre le Wolof » (Ludovic Baron) — plats et vie de tous les jours
+WOLOF_THEMES.push({e:"🍲",n:"À table au Sénégal",w:[["🍚","le riz blanc","ñankatan","gnankatan"],["🥬","les feuilles d’oseille (bissap)","bëgëj","beuguedj"],["🫛","le gombo","kànja","kandja"],["🫗","l’huile de palme","diw tiir","diou tir"],["🧆","les beignets (accras)","akara","akara"],["🌶️","le piment","kaani","kâni"],["🐟","le poisson","jën","djeune"],["🌳","la brousse, la forêt","àll","all"],["💰","l’argent","xaalis","khâliss"],["🕊️","la paix","jàmm","djamm"]]});
