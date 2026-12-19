@@ -1138,6 +1138,8 @@ const JEUX=[
  {e:"🫧",n:"Les bulles magiques",s:"Nouveau ! Éclate-les avec tes mains",c:"c6",go:()=>go(bulles3d)},
  {e:"🌱",n:"Mon potager",s:"Nouveau ! Plante, arrose et récolte",c:"c2",go:()=>go(potager3d)},
  {e:"🛝",n:"Le parc des copains",s:"Nouveau en 3D !",c:"c3",go:()=>go(parc3d)},
+ {e:"🚙",n:"Le safari photo",s:"Nouveau ! Photographie les animaux",c:"c5",go:()=>go(safari3d)},
+ {e:"🛒",n:"La boutique du marché",s:"Nouveau ! Paie avec des pièces",c:"c7",go:()=>go(marche3d)},
  {e:"🎨",n:"Coloriage magique",s:"Touche une couleur, puis une partie du dessin",c:"c4",go:()=>go(colorMenu)},
  {e:"🖍️",n:"Dessin libre",s:"Dessine ce que tu veux",c:"c7",go:()=>go(dessin)},
  {e:"✨",n:"Relie les points",s:"1, 2, 3… un dessin apparaît !",c:"c5",go:()=>go(pointsMenu)},
@@ -1161,7 +1163,7 @@ const JEUX=[
 /* ---------- Les jeux 3D (jeux3d.js) ---------- */
 function j3(k,t){title(t);document.body.classList.add("nodock");
   view.innerHTML=`<div class="j3wrap" id="j3"><div class="mload">⏳ Le jeu se prépare…</div></div>`;
-  const ctx={W:null,say:(x,cb)=>say(x,cb),star:n=>addStar(n||1),get:(key,d)=>{try{const v=JSON.parse(localStorage.getItem(key));return v==null?d:v}catch(e){return d}},set:(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}},
+  const ctx={W:null,drawing:window.__vivant&&window.__vivant.src,drawingAR:window.__vivant&&window.__vivant.ar,say:(x,cb)=>say(x,cb),star:n=>addStar(n||1),get:(key,d)=>{try{const v=JSON.parse(localStorage.getItem(key));return v==null?d:v}catch(e){return d}},set:(key,v)=>{try{localStorage.setItem(key,JSON.stringify(v))}catch(e){}},
     sayAs:(k,x)=>{try{parcSay(k,x)}catch(e){say(x)}},img:ch=>{const e=EMO[ch]||EMO[ch+"\ufe0f"];return e?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 ${e[1]} ${e[2]}">${e[0]}</svg>`):null}};
   loadScript("three-lite.js").then(()=>loadScript("jeux3d.js")).then(()=>{const w=$("#j3");if(!w)return;w.innerHTML="";ctx.W=w;J3[k](ctx)}).catch(()=>{const w=$("#j3");if(w)w.innerHTML=`<div class="mload">😕 Ce jeu ne peut pas s’ouvrir ici.</div>`})}
 function kart3d(){j3("kart","Le grand prix des copains")}
@@ -1171,6 +1173,9 @@ function bulles3d(){j3("bulles","Les bulles magiques")}
 function potager3d(){j3("potager","Mon potager")}
 function parc3d(){j3("parc","Le parc des copains")}
 function course3d(){j3("course","La course de Youssouf")}
+function safari3d(){j3("safari","Le safari photo")}
+function vivant3d(){j3("vivant","Mon dessin prend vie")}
+function marche3d(){j3("marche","La boutique du marché")}
 function jeux(){
   title("Les jeux");
   view.innerHTML=`<h1>🎮 L’espace de jeux</h1><p class="lead">Dessine, colorie, réfléchis et pars à l’aventure !</p>`+tiles(JEUX,"grid big");
@@ -2526,7 +2531,7 @@ function bigText(){
 }
 addEventListener("resize",()=>{clearTimeout(bigText.t);bigText.t=setTimeout(bigText,200)});
 function heroize(){
-  try{const n=cur&&cur.fn&&cur.fn.name;document.body.classList.toggle("plmode",n==="contes");document.body.classList.toggle("nodock",["maison","contes","dessin","globe","explorer","coloriage","points","courseJeu","ecrTrace","labyrinthe","puzzle","ballons","tresorEtape","vidPlay","kart3d","cubes3d","animal3d","bulles3d","potager3d","parc3d","course3d"].includes(n))}catch(e){}
+  try{const n=cur&&cur.fn&&cur.fn.name;document.body.classList.toggle("plmode",n==="contes");document.body.classList.toggle("nodock",["maison","contes","dessin","globe","explorer","coloriage","points","courseJeu","ecrTrace","labyrinthe","puzzle","ballons","tresorEtape","vidPlay","kart3d","cubes3d","animal3d","bulles3d","potager3d","parc3d","course3d","safari3d","vivant3d","marche3d"].includes(n))}catch(e){}
   bigText();
   const h1=view.firstElementChild;if(!h1||h1.tagName!=="H1")return;
   let txt=h1.textContent.trim(),icon="";
@@ -2739,8 +2744,8 @@ const HAB=[
 HAB.push(...HAB_PLUS);
 function animaux(){
   title("Les animaux");
-  view.innerHTML=`<h1>Les animaux 🦁</h1><p class="lead">Où vivent-ils ? Choisis un endroit !</p>`+tiles(HAB);
-  say("Où vivent les animaux ? Choisis un endroit !");
+  view.innerHTML=`<h1>Les animaux 🦁</h1><p class="lead">Où vivent-ils ? Choisis un endroit !</p><button class="btn bigx" id="safb" style="display:block;margin:0 auto 14px;font-size:24px">🚙 Partir en safari photo 3D !</button>`+tiles(HAB);
+  say("Où vivent les animaux ? Choisis un endroit, ou pars en safari photo !");$("#safb").onclick=()=>go(safari3d);
   bindTiles(HAB,h=>go(habitat,HAB.indexOf(h)));
 }
 function habitat(i){
@@ -3057,8 +3062,8 @@ const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function choices(ans,max=10){const s=new Set([ans]);while(s.size<3)s.add(Math.max(0,Math.min(max,ans+rnd(-3,3))));return [...s].sort(()=>Math.random()-.5)}
 function calcul(){
   title("Les calculs");
-  view.innerHTML=`<h1>Les calculs 🔢</h1><p class="lead">Choisis un jeu. Chaque bonne réponse gagne une étoile !</p>`+tiles(CM);
-  say("Choisis un jeu de calcul !");
+  view.innerHTML=`<h1>Les calculs 🔢</h1><p class="lead">Choisis un jeu. Chaque bonne réponse gagne une étoile !</p><button class="btn bigx" id="marb" style="display:block;margin:0 auto 14px;font-size:24px">🛒 La boutique du marché en 3D : paie avec des pièces !</button>`+tiles(CM);
+  say("Choisis un jeu de calcul !");$("#marb").onclick=()=>go(marche3d);
   bindTiles(CM,c=>c.m==="cent"?go(cent):c.m==="amis"?go(amisDix):go(calcMode,c.m));
 }
 let clockAns="";
@@ -3168,8 +3173,14 @@ function dessin(){
   const STAMPS=["⭐","❤️","🌸","🐱","🚗","☀️","🌈","🦋"];
   view.innerHTML=`<div class="draw"><div class="pal">${COLS.map((c,i)=>`<button class="sw8 ${i===1?"on":""}" data-c="${c}" style="background:${c}" aria-label="couleur"></button>`).join("")}</div>
   <div class="pal"><button class="tool on" data-t="pen" aria-label="Crayon">✏️</button><button class="tool" data-t="big" aria-label="Gros pinceau">🖌️</button><button class="tool" data-t="era" aria-label="Gomme">🧽</button>${STAMPS.map(s=>`<button class="tool" data-t="st" data-s="${s}">${s}</button>`).join("")}<button class="tool" id="clr" aria-label="Tout effacer">🗑️</button></div>
-  <canvas id="cv"></canvas></div>`;
-  say("Dessine ce que tu veux ! Choisis une couleur et dessine avec ton doigt.");
+  <canvas id="cv"></canvas><div class="row" style="justify-content:center;margin-top:10px"><button class="btn bigx" id="viv" style="font-size:24px">✨ Fais vivre mon dessin !</button></div></div>`;
+  say("Dessine ce que tu veux ! Choisis une couleur et dessine avec ton doigt. Ensuite, appuie sur Fais vivre mon dessin !");
+  $("#viv").onclick=()=>{const c=$("#cv"),x=c.getContext("2d"),w=c.width,h=c.height,d=x.getImageData(0,0,w,h),p=d.data;let x0=w,y0=h,x1=0,y1=0;
+    for(let y=0;y<h;y+=2)for(let xx=0;xx<w;xx+=2){const i=(y*w+xx)*4;if(p[i]<235||p[i+1]<235||p[i+2]<235){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}}
+    if(x1<=x0){say("Fais d’abord un dessin !");return}const m=12;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w-1,x1+m);y1=Math.min(h-1,y1+m);const cw=x1-x0,ch=y1-y0;
+    const o=document.createElement("canvas"),sc=Math.min(1,700/Math.max(cw,ch));o.width=Math.round(cw*sc);o.height=Math.round(ch*sc);const ox=o.getContext("2d");ox.drawImage(c,x0,y0,cw,ch,0,0,o.width,o.height);
+    const od=ox.getImageData(0,0,o.width,o.height),q=od.data;for(let i=0;i<q.length;i+=4){if(q[i]>235&&q[i+1]>235&&q[i+2]>235)q[i+3]=0}ox.putImageData(od,0,0);
+    window.__vivant={src:o.toDataURL("image/png"),ar:o.width/o.height};go(vivant3d)};
   const cv=$("#cv"),ctx=cv.getContext("2d");let col="#ff4d4d",tool="pen",stamp="⭐",down=false,lx=0,ly=0;
   const fit=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;const img=cv.width?ctx.getImageData(0,0,cv.width,cv.height):null;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle="#fff";ctx.fillRect(0,0,r.width,r.height);if(img)ctx.putImageData(img,0,0)};
   fit();const ro=new ResizeObserver(()=>{if(document.body.contains(cv))fit()});ro.observe(cv);
@@ -4110,7 +4121,7 @@ function recherche(){
 const DEFI_POOL={
  apprendre:[["lirePhrases","📖","Lis des petites phrases",()=>go(lirePhrases)],["calcul","🔢","Fais des calculs",()=>go(calcul)],["langues","🗣️","Apprends une langue",()=>go(langues)],["ecrire","✍️","Écris avec ton doigt",()=>go(ecrire)],["lire","🔤","Apprends à lire",()=>go(lire)],["ecole","🏫","Va à l’école",()=>go(ecole)]],
  decouvrir:[["globe","🌐","Voyage sur le globe",()=>go(globe)],["animaux","🦁","Découvre un animal",()=>go(animaux)],["espace","🚀","Visite l’espace",()=>go(espace)],["corps","🧍","Découvre ton corps",()=>go(corps)],["metiers","👷","Aide un métier",()=>go(metiers)],["videos","🎥","Regarde une découverte",()=>go(videos)]],
- jouer:[["potager3d","🌱","Arrose ton potager",()=>go(potager3d)],["animal3d","🐾","Occupe-toi de ton animal",()=>go(animal3d)],["course3d","🏃","Fais une course",()=>go(course3d)],["cubes3d","🧱","Construis en cubes",()=>go(cubes3d)],["kart3d","🏎️","Fais un grand prix",()=>go(kart3d)],["parc3d","🛝","Va au parc",()=>go(parc3d)],["cuisine","👩‍🍳","Cuisine une recette",()=>go(cuisine)]]};
+ jouer:[["potager3d","🌱","Arrose ton potager",()=>go(potager3d)],["animal3d","🐾","Occupe-toi de ton animal",()=>go(animal3d)],["course3d","🏃","Fais une course",()=>go(course3d)],["cubes3d","🧱","Construis en cubes",()=>go(cubes3d)],["kart3d","🏎️","Fais un grand prix",()=>go(kart3d)],["parc3d","🛝","Va au parc",()=>go(parc3d)],["cuisine","👩‍🍳","Cuisine une recette",()=>go(cuisine)],["safari3d","🚙","Pars en safari photo",()=>go(safari3d)],["marche3d","🛒","Fais les courses au marché",()=>go(marche3d)]]};
 const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const dayNum=()=>{const d=new Date();return Math.floor((d-new Date(2026,0,1))/864e5)};
 function defiList(){const n=dayNum();return ["apprendre","decouvrir","jouer"].map((k,i)=>{const P=DEFI_POOL[k];return P[(n*(i+3)+i*7)%P.length]})}
