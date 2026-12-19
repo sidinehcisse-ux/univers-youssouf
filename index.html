@@ -106,6 +106,11 @@ body{padding-bottom:96px}body.nodock #dock{display:none}body.nodock{padding-bott
 .pcard{background:#fff;border-radius:24px;overflow:hidden;text-align:left;display:flex;flex-direction:column;box-shadow:0 8px 0 #c7d6f2,0 14px 24px rgba(20,50,120,.14);color:#24304f}
 .pcard img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#eef3fb}.pcard b{font-size:22px;padding:10px 14px 2px}.pcard small{font-size:16px;padding:0 14px;line-height:1.4}.pcard i{font-size:11px;opacity:.55;padding:8px 14px 12px}
 .j3wrap{position:relative;height:calc(100vh - 110px);min-height:440px;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#bfe6ff}
+.phcard{text-align:center;padding:18px}.phimg{height:120px;display:grid;place-items:center}.phimg .em{width:110px;height:110px;font-size:96px}.phq{font-size:80px;font-weight:800;color:#c9b8ff}.phimg.pop .em{animation:j3popi .5s}
+@keyframes j3popi{0%{transform:scale(.2)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.phbig{font-size:40px;line-height:1.6;margin:10px 0}.phbig .w{font-size:40px}.phn{color:#8a7fb0;font-weight:700;margin:4px 0 10px}
+.phch{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}.phopt{min-width:140px;min-height:140px}.phopt .em{width:96px;height:96px;font-size:84px}.phopt.good{outline:6px solid #51cf66}.phopt.bad,.phw.bad{outline:6px solid #ff6b6b}
+.phw{font-size:28px;min-height:56px}.phslot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.phs{min-width:80px;min-height:56px;border-bottom:5px solid #c9b8ff;font-size:30px;font-weight:800;padding:4px 6px}
 .mwrap{position:relative;height:calc(100vh - 170px);min-height:440px;border-radius:26px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.3);background:#ffd9a8}
 .mcan{display:block;width:100%;height:100%;touch-action:none}.mload{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:800;color:#24304f}
 .mtop{position:absolute;top:10px;left:10px;display:flex;gap:8px;flex-wrap:wrap}.mtop .btn{min-height:44px;padding:8px 14px;font-size:17px}
@@ -3525,7 +3530,7 @@ function lire(){
    {e:"🔠",n:"7. Les mots",s:LIRE_MOTS.length+" mots illustrés",c:"c1",go:()=>go(lireMots)},
    {e:"🧱",n:"8. Jeu : remets le mot en ordre",s:"Les syllabes dans le bon ordre",c:"c4",go:()=>go(jeuOrdre)},
    {e:"🎯",n:"9. Jeu : lis et trouve",s:"Lis le mot, touche l’image",c:"c5",go:()=>go(jeuLire)},
-   {e:"💬",n:"10. Les petites phrases",s:LIRE_PHRASES.length+" phrases",c:"c2",go:()=>go(lirePhrases)},
+   {e:"💬",n:"10. Les petites phrases",s:LIRE_PHR_NIV.reduce((n,l)=>n+l.p.length,0)+" phrases en 5 niveaux + 2 jeux",c:"c2",go:()=>go(lirePhrases)},
    {e:"📚",n:"11. Les petites histoires",s:LIRE_HISTOIRES.length+" histoires faciles",c:"c3",go:()=>go(lireHistoires)},
    {e:"🏅",n:"Mon carnet de lecture",s:"Mes progrès et mes médailles",c:"c1",go:()=>go(carnet)}
   ];
@@ -3787,10 +3792,58 @@ const motsDe=t=>t.split(" ").map(w=>`<button class="w" data-w="${esc(w.replace(/
 function bindMots(root){root.querySelectorAll(".w").forEach(b=>b.onclick=e=>{e.stopPropagation();b.classList.add("on");setTimeout(()=>b.classList.remove("on"),700);say(b.dataset.w,null,"fr-FR",.7)})}
 function lirePhrases(){
   title("Les petites phrases");
-  view.innerHTML=`<h1>💬 Les petites phrases</h1><p class="lead">Touche un mot pour l’entendre, ou 🔊 pour lire toute la phrase.</p><div class="facts">${LIRE_PHRASES.map((p,i)=>`<div class="fact lp" data-i="${i}"><span class="em">${p[0]}</span><div class="ln">${motsDe(p[1])}</div><button class="btn alt rd" aria-label="Lire la phrase">🔊</button></div>`).join("")}</div>`;
-  say("Lis chaque phrase. Si tu bloques sur un mot, touche-le !");
-  bindMots(view);
-  view.querySelectorAll(".lp").forEach(f=>f.querySelector(".rd").onclick=()=>lireLigne(f.querySelector(".ln"),LIRE_PHRASES[+f.dataset.i][1]));
+  const R=phrPrg(),tot=LIRE_PHR_NIV.reduce((n,l)=>n+l.p.length,0),lu=LIRE_PHR_NIV.reduce((n,l,i)=>n+(R["n"+i]||[]).length,0);
+  const T=LIRE_PHR_NIV.map((l,i)=>({e:l.e,n:l.n,s:`${(R["n"+i]||[]).length}/${l.p.length} lues · ${l.s}`,c:"c"+(i%8+1),go:()=>go(lirePhrNiv,i)}))
+   .concat([{e:"🎯",n:"Jeu : lis et trouve l’image",s:"Lis la phrase, touche la bonne image",c:"c6",go:()=>go(jeuPhrImage)},{e:"🧩",n:"Jeu : remets les mots dans l’ordre",s:"Fabrique la phrase",c:"c7",go:()=>go(jeuPhrOrdre)},{e:"📜",n:"Toutes les phrases",s:"La liste, avec les images",c:"c3",go:()=>go(lirePhrListe)}]);
+  view.innerHTML=`<h1>💬 Les petites phrases</h1><p class="lead">${lu} phrases lues sur ${tot}. Commence par le niveau 1, puis monte petit à petit !</p><div class="prgbar"><span style="width:${Math.round(lu/tot*100)}%"></span></div>`+tiles(T,"grid big");
+  say("Les petites phrases ! Il y a cinq niveaux, du plus facile au plus difficile. Et deux jeux pour t’entraîner.");bindTiles(T,t=>t.go());
+}
+function phrPrg(){try{return JSON.parse(localStorage.getItem("uy_lire_phr")||"{}")}catch(e){return {}}}
+function phrMark(n,i){const R=phrPrg(),k="n"+n;R[k]=R[k]||[];if(!R[k].includes(i)){R[k].push(i);try{localStorage.setItem("uy_lire_phr",JSON.stringify(R))}catch(e){}}return R[k].length}
+/* lecture guidée : une phrase à la fois, l’image apparaît quand l’enfant a lu */
+function lirePhrNiv(n,start){
+  const L=LIRE_PHR_NIV[n];title(L.n);const R=phrPrg(),done=R["n"+n]||[];let i=start!=null?start:Math.max(0,L.p.findIndex((_,j)=>!done.includes(j)));if(i<0)i=0;
+  const show=()=>{const ph=L.p[i],dn=phrPrg()["n"+n]||[];
+    view.innerHTML=`<h2 style="color:var(--ink);margin:4px 0">${L.e} ${L.n}</h2><div class="prgbar"><span style="width:${Math.round(dn.length/L.p.length*100)}%"></span></div>
+    <div class="panel phcard"><div class="phimg" id="phi">${dn.includes(i)?`<span class="em">${ph[0]}</span>`:`<span class="phq">?</span>`}</div><div class="ln phbig">${motsDe(ph[1])}</div>
+    <p class="phn">Phrase ${i+1} sur ${L.p.length}</p>
+    <div class="row" style="justify-content:center;flex-wrap:wrap;gap:10px"><button class="btn alt" id="phP" ${i?"":"disabled"}>⏮️</button><button class="btn alt" id="phL">🔊 Lis avec moi</button><button class="btn" id="phOk">✅ J’ai lu !</button><button class="btn alt" id="phN" ${i<L.p.length-1?"":"disabled"}>⏭️</button></div></div>
+    <p class="lead" style="text-align:center">Essaie de lire tout seul. Si un mot est difficile, touche-le !</p>`;
+    bindMots(view);
+    $("#phL").onclick=()=>lireLigne(view.querySelector(".phbig"),ph[1]);
+    $("#phP").onclick=()=>{if(i>0){i--;show()}};$("#phN").onclick=()=>{if(i<L.p.length-1){i++;show()}};
+    $("#phOk").onclick=()=>{const c=phrMark(n,i);$("#phi").innerHTML=`<span class="em">${ph[0]}</span>`;$("#phi").classList.add("pop");
+      const fin=c===L.p.length&&!dn.includes(i);if(fin)addStar(3);else if(c%5===0&&!dn.includes(i))addStar();
+      lireLigne(view.querySelector(".phbig"),ph[1],()=>{if(!cur||cur.fn!==lirePhrNiv)return;if(fin){say("Bravo ! Tu as lu tout le "+L.n.split(" :")[0].toLowerCase()+" ! Trois étoiles pour toi !");return}
+        say(["Bravo !","Super !","Très bien !","Tu lis comme un grand !","Génial !"][i%5],()=>{if(cur&&cur.fn===lirePhrNiv&&i<L.p.length-1){i++;show()}})})};
+    say("Lis cette phrase.");
+  };show();
+}
+function lirePhrListe(){
+  title("Toutes les phrases");
+  const all=[["⭐ Les premières",LIRE_PHRASES]].concat(LIRE_PHR_NIV.map(l=>[l.e+" "+l.n,l.p]));
+  view.innerHTML=`<h1>📜 Toutes les petites phrases</h1><p class="lead">Touche un mot pour l’entendre, ou 🔊 pour lire toute la phrase.</p>`+all.map(([t,ps],g)=>`<h2 style="color:var(--ink)">${t}</h2><div class="facts">${ps.map((p,i)=>`<div class="fact lp" data-g="${g}" data-i="${i}"><span class="em">${p[0]}</span><div class="ln">${motsDe(p[1])}</div><button class="btn alt rd" aria-label="Lire la phrase">🔊</button></div>`).join("")}</div>`).join("");
+  say("Voici toutes les petites phrases. Touche un mot si tu bloques !");bindMots(view);
+  view.querySelectorAll(".lp").forEach(f=>f.querySelector(".rd").onclick=()=>lireLigne(f.querySelector(".ln"),all[+f.dataset.g][1][+f.dataset.i][1]));
+}
+function phrPool(max){const R=phrPrg();let lv=0;for(let i=0;i<LIRE_PHR_NIV.length;i++)if((R["n"+i]||[]).length>=10)lv=i+1;lv=Math.min(LIRE_PHR_NIV.length-1,Math.max(1,lv));
+  return LIRE_PHR_NIV.slice(0,lv+1).flatMap(l=>l.p).filter(p=>!max||p[1].split(" ").length<=max)}
+function jeuPhrImage(){title("Lis et trouve l’image");let sc=0,n=0;
+  const tour=()=>{const pool=phrPool(),ok=pool[Math.floor(Math.random()*pool.length)];const ch=[ok];while(ch.length<3){const x=pool[Math.floor(Math.random()*pool.length)];if(!ch.find(c=>c[0]===x[0]))ch.push(x)}ch.sort(()=>Math.random()-.5);
+    view.innerHTML=`<h2 style="color:var(--ink);margin:4px 0">🎯 Lis et trouve l’image</h2><p class="lead">⭐ ${sc} · Lis la phrase, puis touche la bonne image.</p><div class="panel phcard"><div class="ln phbig">${motsDe(ok[1])}</div><div class="row" style="justify-content:center;margin:8px 0"><button class="btn alt" id="phL">🔊 Aide-moi</button></div>
+    <div class="phch">${ch.map((c,i)=>`<button class="tile phopt" data-i="${i}"><span class="em">${c[0]}</span></button>`).join("")}</div></div>`;
+    bindMots(view);$("#phL").onclick=()=>lireLigne(view.querySelector(".phbig"),ok[1]);
+    view.querySelectorAll(".phopt").forEach(b=>b.onclick=()=>{const c=ch[+b.dataset.i];if(c===ok){b.classList.add("good");sc++;n++;if(sc%5===0)addStar();say(["Bravo !","Oui, c’est ça !","Super lecteur !"][sc%3]+" "+ok[1],()=>{if(cur&&cur.fn===jeuPhrImage)tour()})}else{b.classList.add("bad");say("Non, relis bien la phrase.")}});
+    say("Lis la phrase et trouve la bonne image.")};tour();
+}
+function jeuPhrOrdre(){title("Remets les mots dans l’ordre");let sc=0;
+  const tour=()=>{const pool=phrPool(6),ok=pool[Math.floor(Math.random()*pool.length)];const ws=ok[1].split(" ");let mix=ws.map((w,i)=>({w,i}));do{mix.sort(()=>Math.random()-.5)}while(ws.length>1&&mix.every((m,k)=>m.i===k));let got=[];
+    const draw=()=>{view.innerHTML=`<h2 style="color:var(--ink);margin:4px 0">🧩 Remets les mots dans l’ordre</h2><p class="lead">⭐ ${sc} · Touche les mots dans le bon ordre pour fabriquer la phrase.</p><div class="panel phcard"><div class="phimg"><span class="em">${ok[0]}</span></div>
+      <div class="phslot">${ws.map((_,k)=>`<span class="phs">${got[k]!=null?esc(ws[got[k]]):""}</span>`).join("")}</div><div class="phch">${mix.map((m,k)=>`<button class="btn alt phw" data-k="${k}" ${got.includes(m.i)?"disabled":""}>${esc(m.w)}</button>`).join("")}</div>
+      <div class="row" style="justify-content:center;margin-top:8px"><button class="btn alt" id="phL">🔊 Écouter la phrase</button><button class="btn alt" id="phR">↩️ Recommencer</button></div></div>`;
+      $("#phL").onclick=()=>say(ok[1],null,"fr-FR",.75);$("#phR").onclick=()=>{got=[];draw()};
+      view.querySelectorAll(".phw").forEach(b=>b.onclick=()=>{const m=mix[+b.dataset.k];const want=got.length;if(ws[m.i]===ws[want]){got.push(want===m.i?m.i:want);say(m.w,null,"fr-FR",.8);if(got.length===ws.length){sc++;if(sc%3===0)addStar();draw();say("Bravo ! "+ok[1],()=>{if(cur&&cur.fn===jeuPhrOrdre)tour()});return}draw()}else{b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),500);say("Pas encore. Quel mot vient après ?")}})};
+    draw();say("Fabrique la phrase. Quel est le premier mot ?")};tour();
 }
 function lireHistoires(){
   title("Les petites histoires");
