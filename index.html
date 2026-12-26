@@ -2832,7 +2832,7 @@ const SECTIONS=[
  {e:"🇫🇷",n:"La France",k:"decouvrir",s:"Symboles, régions, villes",c:"c4",go:()=>go(france)},
  {e:"🇪🇺",n:"L’Europe",k:"decouvrir",s:"Pays, capitales, l’Union",c:"c6",go:()=>go(europe)},
  {e:"📜",n:"L’histoire du monde",k:"decouvrir",s:"Du Big Bang à aujourd’hui",c:"c1",go:()=>go(histoire)},
- {e:"🗣️",n:"Les langues",k:"apprendre",s:"Français, arabe, anglais, wolof, soninké",c:"c3",go:()=>go(langues)},
+ {e:"🗣️",n:"Les langues",k:"apprendre",s:"Français, arabe, anglais, wolof, soninké, hassanya",c:"c3",go:()=>go(langues)},
  {e:"📖",n:"Apprendre à lire",k:"apprendre",s:"Mots, phrases, petites histoires",c:"c2",go:()=>go(lire)},
  {e:"📘",n:"Grammaire et conjugaison",k:"apprendre",s:"Le petit Bescherelle",c:"c8",go:()=>go(bescherelle)},
  {e:"🌕",n:"La Lune",k:"decouvrir",s:"Tout savoir sur la Lune",c:"c5",go:()=>go(lune)},
@@ -3545,10 +3545,11 @@ function langues(){
    {e:flagStack("en"),n:"Apprendre l’anglais",s:"Words, colors, numbers",c:"c4",go:()=>go(course,"en")},
    {e:flagStack("wo"),n:"Apprendre le wolof",s:"Sénégal · Gambie · Mauritanie",c:"c6",go:()=>go(locLang,"wo")},
    {e:flagStack("sk"),n:"Apprendre le soninké",s:"Mauritanie · Mali · Sénégal · Gambie",c:"c8",go:()=>go(locLang,"sk")},
+   {e:flagStack("hs"),n:"Apprendre le hassanya",s:"Mauritanie · Mali · Sénégal",c:"c2",go:()=>go(locLang,"hs")},
    {e:"👋",n:"Bonjour dans le monde",s:"16 langues",c:"c1",go:()=>go(bonjourMonde)}
   ];
   view.innerHTML=`<h1>Les langues 🗣️</h1><p class="lead">Quelle langue veux-tu apprendre aujourd’hui ?</p>`+tiles(list,"grid big");
-  say("Quelle langue veux-tu apprendre ? Le français, l’arabe ou l’anglais ?");
+  say("Quelle langue veux-tu apprendre ? Le français, l’arabe, l’anglais, le wolof, le soninké ou le hassanya ?");
   bindTiles(list,t=>t.go());
 }
 function course(k){
@@ -3728,7 +3729,7 @@ function locNb(c){
 }
 function locJeu(c){
   const L=LOCAL[c],ph=[...locData(c),...L.themes.flatMap((_,t)=>locData(c,t))].filter(w=>w[2]);title("Jeu : "+L.n.replace(/^le /,""));
-  const q=()=>{const pick=ph.slice().sort(()=>Math.random()-.5).slice(0,3),ans=rnd(0,pick.length-1),w=pick[ans];
+  const nf=x=>x.toLowerCase().replace(/ \(.*$/,"");const q=()=>{const pick=ph.slice().sort(()=>Math.random()-.5).filter((p,i,A)=>A.findIndex(z=>nf(z[1])===nf(p[1])||z[2]===p[2])===i).slice(0,3),ans=rnd(0,pick.length-1),w=pick[ans];
     view.innerHTML=`<div class="panel"><p class="q" style="text-align:center">Que veut dire<br><span style="font-size:1.4em;color:var(--sky)">« ${esc(w[2])} »</span> ?</p>
     <div class="opts">${pick.map((p,i)=>`<button class="opt" data-i="${i}"><span class="em">${esc(p[0])}</span>${esc(p[1])}</button>`).join("")}</div><div class="fb" id="fb"></div></div>`;
     if(AUD.has(c+":"+w[2]))say("Que veut dire…",()=>playRec(c+":"+w[2]),"fr-FR",.9);else say("Que veut dire : "+w[3]+" ?",null,"fr-FR",.8);
@@ -4349,6 +4350,7 @@ function buildIndex(){
   VOCAB.forEach((v,i)=>v.w.forEach(w=>I.push({e:w[0],t:w[1],x:`Anglais : ${w[2]} · Arabe : ${w[3]} (${w[4]})`,o:()=>go(mots,["fr",i])})));
   WOLOF.forEach(w=>I.push({e:w[0],t:w[1],x:`Wolof : ${w[2]}`,o:()=>go(locLang,"wo")}));
   SONINKE.forEach(w=>I.push({e:w[0],t:w[1],x:`Soninké : ${w[2]}`,o:()=>go(locLang,"sk")}));
+  HASSANYA.forEach(w=>I.push({e:w[0],t:w[1],x:`Hassanya : ${w[2]}`,o:()=>go(locLang,"hs")}));
   GRAM.forEach((g,i)=>I.push({e:g.e,t:g.n,x:"Grammaire · "+g.t,o:()=>go(lecon,i)}));
   VERBES.forEach((v,i)=>I.push({e:v.e,t:"Conjuguer "+v.v,x:"Conjugaison · "+v.g+" · présent : "+v.c["Présent"].map((f,p)=>conjForm(p,f)).join(", "),o:()=>go(verbe,[i,0])}));
   CONTES.forEach((c,i)=>I.push({e:c.e,t:c.n,x:"Histoire du soir de Petite Lune",o:()=>go(conte,i)}));
@@ -4478,7 +4480,7 @@ function reglages(){
   <p style="font-size:15px;color:#6b4a35">Dessins : <b>OpenMoji</b> (openmoji.org, licence CC BY-SA 4.0), et quelques-uns Fluent Emoji (Microsoft, licence MIT).</p>
   <h2 style="color:var(--ink)">🔠 La taille des textes (ordinateur)</h2><p>Sur le grand écran, les pages (leçons, conjugaison, jeux de questions) sont agrandies pour être bien lisibles.</p>
   <div class="row" style="margin:8px 0;gap:8px;flex-wrap:wrap">${[["auto","Automatique"],["1","Normal"],["1.3","Grand"],["1.6","Très grand"],["2","Énorme"]].map(([v,t])=>`<button class="btn ${((()=>{try{return localStorage.getItem("uy_zoom")||"auto"}catch(e){return "auto"}})()===v)?"":"alt"} zbt" data-z="${v}" style="font-size:18px;padding:8px 16px">${t}</button>`).join("")}</div>
-  <h2 style="color:var(--ink)">🎙️ Ta propre voix</h2><p>Aucun appareil ne sait bien prononcer le wolof et le soninké, et l’arabe n’est pas toujours juste. Active le mode enregistrement, puis va dans une leçon et <b>touche un mot</b> pour enregistrer ta prononciation. L’appli jouera ta voix à la place de la voix de l’appareil.</p>
+  <h2 style="color:var(--ink)">🎙️ Ta propre voix</h2><p>Aucun appareil ne sait bien prononcer le wolof, le soninké et le hassanya, et l’arabe n’est pas toujours juste. Active le mode enregistrement, puis va dans une leçon et <b>touche un mot</b> pour enregistrer ta prononciation. L’appli jouera ta voix à la place de la voix de l’appareil.</p>
   <button class="btn" id="rm">${recMode?"⏹️ Arrêter le mode enregistrement":"🎙️ Activer le mode enregistrement"}</button> <span style="font-weight:700">${AUD.size} mot${AUD.size>1?"s":""} enregistré${AUD.size>1?"s":""}</span></div>`;
   view.querySelectorAll(".vsel").forEach(s=>s.onchange=()=>{vpref[s.dataset.p]=s.value;try{localStorage.setItem("uy_voice",JSON.stringify(vpref))}catch(e){}});
   const T={fr:"Bonjour Youssouf ! Je suis ton narrateur.",ar:"السلام عليكم يا يوسف",en:"Hello Youssouf! How are you?"};

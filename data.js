@@ -199,7 +199,7 @@ const EUROPE=[
 const LANGS=[
  {n:"Français",l:"fr-FR",bj:"Bonjour",me:"Merci",ar:"Au revoir",e:"🇫"},
  {n:"Arabe",l:"ar-SA",bj:"السلام عليكم",bjr:"As-salâm alaykoum",me:"شكرا",mer:"Choukran",ar:"مع السلامة",arr:"Ma‘a salâma"},
- {n:"Hassaniya",l:"",bj:"Salam alaykoum / Ech hal-ek",me:"Choukran",ar:"Lahi yselmek"},
+ {n:"Hassanya",l:"",bj:"Is-selaamu ‘aleykum",bjr:"is sélamou aléïkoum",me:"Shukran",mer:"choukrane",ar:"Ma‘a is-selaam",arr:"maa is sélam"},
  {n:"Anglais",l:"en-GB",bj:"Hello",me:"Thank you",ar:"Goodbye"},
  {n:"Espagnol",l:"es-ES",bj:"Hola",me:"Gracias",ar:"Adiós"},
  {n:"Wolof",l:"",bj:"Nanga def",me:"Jërëjëf",ar:"Ba beneen yoon"},
@@ -648,3 +648,52 @@ const LIRE_PHR_NIV=[
   ["🛝","Au parc, je glisse sur le toboggan avec Sara."],["⚽","Kassim marque un but et tout le monde applaudit."],["🖍️","Ousmane dessine une maison avec un grand soleil."],["🧑‍🌾","Le fermier donne à manger aux poules."],["✈️","L’avion vole au-dessus des nuages blancs."],["🌍","La Terre tourne autour du soleil."],["🧊","Quand il fait très froid, l’eau devient de la glace."],["🌱","La graine pousse grâce à l’eau et au soleil."],["🐝","Les abeilles volent de fleur en fleur."],["🦒","La girafe est si grande qu’elle mange en haut des arbres."],
   ["🍲","Dimanche, toute la famille mange le thiéboudienne."],["🐫","Le chameau peut marcher longtemps sans boire."],["🌴","Sous le palmier, il fait frais et on se repose."],["🎒","Je mets mon cahier et ma trousse dans mon cartable."],["👟","Je cours si vite que je gagne la course."],["🌈","Le soleil et la pluie font un bel arc-en-ciel."],["🦉","Le hibou ouvre ses grands yeux dans la nuit."],["🏠","Quand je rentre à la maison, je fais un câlin à papa."],["🎵","Nous chantons tous ensemble une jolie chanson."],["⭐","Bravo, tu sais lire des phrases très longues !"]]}
 ];
+
+
+/* ---------- HASSANYA (déc. 2026), arabe parlé en Mauritanie [emoji, français, mot, prononciation] ----------
+   Mots repris des leçons « Hassaniya » et du manuel « Mauritanian Arabic » du Peace Corps (Mauritanie) et du lexique d'Amatlich Tours (Mauritanie).
+   ‘ = la lettre arabe ‘ayn. Les mots vides ("") n'ont pas été trouvés dans une source sûre : à compléter par la famille avec ✏️.
+   Nouveaux thèmes À LA FIN (corrections des parents rangées par numéro uy_lang_hs_tN). */
+const HASSANYA=[
+ ["👋","Bonjour (la paix sur vous)","Is-selaamu ‘aleykum","is sélamou aléïkoum"],
+ ["🤝","Réponse : et sur vous la paix","We ‘aleykum is-selaam","wé aléïkoum is sélam"],
+ ["😊","Comment vas-tu ?","Ish haalak ?","ich halak"],
+ ["🕊️","Tu vas bien ?","Iyaak lebaas ?","iyak lébass"],
+ ["👍","Ça va bien, grâce à Dieu","Lebaas, il-hamdulillaah","lébass, il hamdou lillah"],
+ ["🌅","Bonjour (le matin)","Ish haal is-sbaah ?","ich hal is sbah"],
+ ["🌇","Bonsoir","Ish haal li-mbaat ?","ich hal lim bat"],
+ ["🙋","Comment tu t’appelles ? (à un garçon)","Nte esmak ?","nté esmak"],
+ ["🧒","Je m’appelle Youssouf","Aane esmi Youssouf","âné esmi Youssouf"],
+ ["🇲🇷","Je viens de Mauritanie","Aane min Muuritaan","âné min mouritan"],
+ ["🙏","Merci","Shukran","choukrane"],
+ ["✅","Oui","Eheyh","éhèï"],
+ ["❌","Non","Ebday","ebdaï"],
+ ["🙇","Pardon, excuse-moi","Esmah li","esmah li"],
+ ["🎉","Bienvenue !","Merhbe !","merhbé"],
+ ["😋","J’ai faim (un garçon)","Aane ji‘aan","âné jiâne"],
+ ["💧","J’ai soif (un garçon)","Aane ‘atshaan","âné atchane"],
+ ["😴","Je suis fatigué (un garçon)","Aane vetraan","âné vétrane"],
+ ["🔥","C’est chaud","Haadhe haami","hazé hami"],
+ ["🧊","C’est froid","Haadhe baarid","hazé barid"],
+ ["🗣️","Tu parles hassanya ?","Nte titkellem il-hassaaniye ?","nté titkélem il hassanié"],
+ ["🤏","Je parle un peu hassanya","Aane nitkellem il-hassaaniye shwey","âné nitkélem il hassanié chwèï"],
+ ["🚪","Au revoir","Ma‘a is-selaam","maa is sélam"],
+ ["🌄","À demain","Ile is-subh","ilé is soubh"],
+ ["🌙","Bonne nuit","Leyle sa‘iide","leïlé saïdé"]
+];
+const HASSANYA_NB=[["1","waahid","wahid"],["2","ethneyn","ethnèïne"],["3","ethlaathe","ethlathé"],["4","arb‘a","arba"],["5","khamse","khamsé"],["6","sitte","sité"],["7","seb‘a","séba"],["8","ethmaanye","ethmanié"],["9","tis‘a","tissa"],["10","‘ashra","achra"]];
+const HASSANYA_THEMES=[
+ {e:"🏡",n:"La famille",w:[["👨","le père","bu","bou"],["👩","la mère","um","oum"],["👦","le frère","khu","khou"],["👧","la sœur","khit","khite"],["🧒","l’enfant","ishiir","ichir"],["👦","le garçon","tvel","tvel"],["👧","la fille","tivle","tivlé"],["👨","l’homme","raajil","rajil"],["👩","la femme","mra","mra"],["🫂","la famille","usra","ousra"],["👴","le grand-père","",""],["👵","la grand-mère","",""]]},
+ {e:"🍚",n:"Manger et boire",w:[["💧","l’eau","il-me","il mé"],["🥛","le lait","il-lben","il l’bène"],["🫖","le thé","etaay","étaï"],["🍚","le riz","maaru","marou"],["🍞","le pain","mburu","mbourou"],["🍖","la viande","il-lham","il l’ham"],["🐟","le poisson","il-huut","il hout"],["🍬","le sucre","is-sekker","is sékère"],["🌴","la datte","tamar","tamar"],["🌿","la menthe","nana","nana"],["🥚","les œufs","baydh","baïdh"]]},
+ {e:"🏠",n:"La maison",w:[["🏠","la maison","id-daar","id dar"],["⛺","la tente","il-khayme","il khaïmé"],["🚪","la porte","baab","bab"],["🪑","la chaise","mig‘ayde","migaïdé"],["🥄","la cuillère","kiddu","kidou"],["🍽️","l’assiette","plaat","plat"],["🔪","le couteau","muus","mouss"],["🥛","le verre","kas","kass"],["🫖","la théière","barraad","barad"],["🧹","le balai","balayya","balaya"],["👟","les chaussures","n‘aayil","naïl"],["📖","le livre","ktaab","ktab"]]},
+ {e:"🌍",n:"La nature et le désert",w:[["☀️","le soleil","ish-shams","ich chams"],["🌙","la lune","il-gamar","il gamar"],["⭐","l’étoile","najm","najm"],["☁️","le nuage","mzin","mzine"],["🌧️","la pluie","il-matar","il matar"],["💨","le vent","riih","rih"],["🔥","le feu","naar","nar"],["🏜️","le sable","traab","trab"],["⛰️","la montagne","jabal","jabal"],["🌴","les palmiers","nkhal","nkhal"],["🪣","le puits","haasi","hassi"],["🌳","l’arbre","",""]]},
+ {e:"🐪",n:"Les animaux",w:[["🐪","le chameau (dromadaire)","jmel","jmel"],["🐫","la chamelle","naaga","naga"],["🐐","la chèvre","‘anz","ann’z"],["🐟","le poisson","huut","hout"],["🐄","la vache","",""],["🐑","le mouton","",""],["🐔","la poule","",""],["🫏","l’âne","",""],["🐴","le cheval","",""],["🐶","le chien","",""],["🐱","le chat","",""],["🐦","l’oiseau","",""]]},
+ {e:"🎨",n:"Les couleurs",w:[["🔴","rouge","ahmar","ahmar"],["🟢","vert","akhdhar","akhdhar"],["🟡","jaune","asfar","asfar"],["⚪","blanc","abyadh","abyadh"],["⚫","noir","aswad","aswad"],["🔵","bleu","",""]]},
+ {e:"📅",n:"Les jours",w:[["1️⃣","lundi","lethneyn","lethnèïne"],["2️⃣","mardi","ith-thlaathe","ith thlathé"],["3️⃣","mercredi","lerb‘a","lerba"],["4️⃣","jeudi","likhmiis","likhmiss"],["5️⃣","vendredi","il-jumu‘a","il joumoua"],["6️⃣","samedi","is-sibt","is sibt"],["7️⃣","dimanche","il-had","il had"]]},
+ {e:"🙋",n:"Les petits mots",w:[["🙋","moi, je","aane","âné"],["👦","toi (un garçon)","nte","nté"],["👧","toi (une fille)","nti","nti"],["👨","lui, il","huwe","houwé"],["👩","elle","hiye","hiyé"],["👨‍👩‍👧","nous","nahne","nahné"],["🐘","grand, gros","kbiir","kbir"],["🐭","petit","sghiir","sghir"],["🌟","beau, bien (garçon)","zeyn","zèïne"],["🌸","belle, bien (fille)","zeyna","zèïna"],["😄","content (un garçon)","farhaan","farhane"],["📍","ici","hawn","haoune"]]},
+ {e:"🏫",n:"Où je vais",w:[["🏫","l’école","il-medrase","il médrassé"],["🛒","le marché","il-marsa","il marsa"],["🏪","la boutique","il-butiig","il boutig"],["🕌","la mosquée","li-msiid","lim sid"],["🏥","le dispensaire","it-tabb","it tab"],["🏠","Je vais à la maison (un garçon)","Aane gaayes id-daar","âné gayess id dar"],["🎒","Je vais à l’école (un garçon)","Aane gaayes il-medrase","âné gayess il médrassé"],["❓","Où vas-tu ? (à un garçon)","Nte ish gaayes ?","nté ich gayess"]]},
+ {e:"🔢",n:"Les grands nombres",w:[["1️⃣1️⃣","onze","ethda‘sh","ethdach"],["1️⃣2️⃣","douze","athna‘sh","athnach"],["2️⃣0️⃣","vingt","‘ishriin","ichrine"],["💯","cent","miiye","miyé"]]}
+];
+LOCAL.hs={n:"le hassanya",t:"Apprendre le hassanya",e:"🐪",where:"Le hassanya est l’arabe que l’on parle tous les jours en Mauritanie. On le parle aussi au Mali, au Sénégal et dans le Sahara.",ph:HASSANYA,nb:HASSANYA_NB,check:true,themes:HASSANYA_THEMES};
+LANG_FLAGS.hs=["mr","ml","sn","ma"];
+LANG_PAYS.hs="Se parle surtout en Mauritanie, et aussi au Mali, au Sénégal et dans le Sahara.";
