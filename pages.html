@@ -872,7 +872,7 @@ function glRun(){
     const clouds=new T.Mesh(new T.SphereGeometry(1.012,96,64),new T.MeshLambertMaterial({color:0xffffff,alphaMap:tx("globe/nuages.jpg"),transparent:true,opacity:.9,depthWrite:false}));
     scn.add(earth,clouds);scn.add(new T.AmbientLight(0xffffff,.55));const sun=new T.DirectionalLight(0xffffff,2.9);sun.position.set(-3,2.2,4);scn.add(sun);
     gl={ren,scn,cam,earth,clouds,glc};sat=true;
-    if(window.TERRE3D)TERRE3D(T,{fleuves:GL_RIVERS.map(r=>r[1])}).then(g=>{if(!alive)return;gl.t3=g;scn.add(g);ren.shadowMap.enabled=true;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.004;const c=sun.shadow.camera;c.left=c.bottom=-1.3;c.right=c.top=1.3;c.near=.1;c.far=9;gl.hemi=new T.HemisphereLight(0xe6f2ff,0x8a76a8,1.5);scn.add(gl.hemi);gl.amb=scn.children.find(x=>x.isAmbientLight);vue=0}).catch(e=>console.error("TERRE3D",e))}}catch(e){gl=null;sat=false}
+    if(window.TERRE3D)TERRE3D(T,{fleuves:GL_RIVERS.map(r=>r[1])}).then(g=>{if(!alive)return;gl.t3=g;scn.add(g);ren.shadowMap.enabled=true;sun.castShadow=true;sun.shadow.mapSize.set(window.__LEG?1024:2048,window.__LEG?1024:2048);sun.shadow.normalBias=.004;const c=sun.shadow.camera;c.left=c.bottom=-1.3;c.right=c.top=1.3;c.near=.1;c.far=9;gl.hemi=new T.HemisphereLight(0xe6f2ff,0x8a76a8,1.5);scn.add(gl.hemi);gl.amb=scn.children.find(x=>x.isAmbientLight);vue=0}).catch(e=>console.error("TERRE3D",e))}}catch(e){gl=null;sat=false}
   if(!gl){$("#glmode").classList.remove("on");$("#glmode").innerHTML='<span class="em">🗺️</span>Vue carte';$("#glg").hidden=true}
   const renderGL=t=>{if(!gl||!sat)return;const{ren,cam,earth,clouds}=gl;ren.setPixelRatio(dpr);ren.setSize(W,H,false);const s=R*zoom;
     cam.left=-W/2/s;cam.right=W/2/s;cam.top=H/2/s;cam.bottom=-H/2/s;cam.updateProjectionMatrix();
@@ -1455,7 +1455,7 @@ function maison3D(T,W,style,opts){
  // lumières : ciel + soleil qui fait des ombres douces
  S.add(new T.HemisphereLight("#ffffff",style==="savane"?"#c99a5a":"#6fb45a",1.35));
  const sun=new T.DirectionalLight(style==="savane"?"#fff0d0":"#ffffff",2.1);sun.position.set(14,26,18);sun.castShadow=true;
- sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;S.add(sun);
+ sun.shadow.mapSize.set(window.__LEG?1024:2048,window.__LEG?1024:2048);Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:80});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;S.add(sun);
  // ---------- boîte à outils dessin animé ----------
  const grad=(()=>{const t=new T.DataTexture(new Uint8Array([110,185,255]),3,1,T.RedFormat);t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t})();
  const MC={},mat=c=>MC[c]||(MC[c]=new T.MeshToonMaterial({color:c,gradientMap:grad}));
@@ -2687,7 +2687,7 @@ let voices=[];
 function loadV(){try{voices=speechSynthesis.getVoices()}catch(e){}}
 if("speechSynthesis" in window){loadV();speechSynthesis.onvoiceschanged=loadV}
 let vpref={};try{vpref=JSON.parse(localStorage.getItem("uy_voice")||"{}")}catch(e){}
-function vscore(v){const n=v.name||"";return (/natural|neural|online|premium|enhanced|améliorée|wavenet|studio/i.test(n)?100:0)+(/google/i.test(n)?40:0)+(/denise|vivienne|eloise|henri|remy|rémy|hamed|zariyah|salma|shakir/i.test(n)?30:0)+(v.localService===false?10:0)+(/vivienne/i.test(n)?8:/denise/i.test(n)?5:0)}
+function vscore(v){const n=v.name||"";return (/natural|neural|online|premium|enhanced|améliorée|wavenet|studio/i.test(n)?100:0)+(/google/i.test(n)?40:0)+(/denise|vivienne|eloise|henri|remy|rémy|hamed|zariyah|salma|shakir/i.test(n)?30:0)+(v.localService===false?10:0)}
 function bestVoice(lang){const p=lang.slice(0,2).toLowerCase();const list=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(p));
   const chosen=vpref[p]&&list.find(v=>v.name===vpref[p]);if(chosen)return chosen;
   return list.sort((a,b)=>vscore(b)-vscore(a)+((b.lang||"").toLowerCase().startsWith(lang.toLowerCase())?1:0)-((a.lang||"").toLowerCase().startsWith(lang.toLowerCase())?1:0))[0]}
@@ -2725,16 +2725,22 @@ function say(t,cb,lang="fr-FR",rate=.88,pitch){
   try{MUS.duck(String(t).length)}catch(e){}
   if(sound&&AZ.on()&&String(t).trim()){try{if(NATIVE)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){};AZ.speak(t,cb,lang,rate*(vpref.rate||1),pitch||vpref.pitch||1.05,()=>sayLocal(t,cb,lang,rate,pitch));return}
   sayLocal(t,cb,lang,rate,pitch)}
+let PAROLE=0,MUETTE=0; // MUETTE : la voix d'internet n'a pas répondu, on garde la voix du PC 3 minutes
 function sayLocal(t,cb,lang="fr-FR",rate=.88,pitch){
   if(NATIVE&&sound){try{stopAudio();const id="u"+(++nid);if(cb){let done=false;const f=()=>{if(!done){done=true;cb()}};ncb[id]=f;setTimeout(f,t.length*110+5000)}
     AndroidTTS.speak(id,String(t),lang,rate*(vpref.rate||1),pitch||vpref.pitch||1.05,vpref[lang.slice(0,2)]||"");}catch(e){if(cb)setTimeout(cb,3000)}return}
   if(!sound||!("speechSynthesis" in window)){if(cb)setTimeout(cb,Math.max(3500,t.length*70));return}
   try{
-    speechSynthesis.cancel();stopAudio();
-    const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate*(vpref.rate||1);u.pitch=pitch||vpref.pitch||1.05;
-    let v=bestVoice(lang);if(/^fr/i.test(lang)&&pitch){const c=r=>voices.find(q=>/^fr/i.test(q.lang)&&/natural|online/i.test(q.name)&&r.test(q.name));v=(pitch>=1.25?c(/eloise/i):pitch>1.08?c(/remy|rémy|henri/i):null)||v}if(v){u.voice=v;if(/natural|online/i.test(v.name)){u.pitch=Math.min(1.12,u.pitch);u.rate=Math.max(.93,u.rate)}}
-    if(cb){let done=false;const f=()=>{if(!done){done=true;cb()}};u.onend=f;setTimeout(f,t.length*95+4000)}
-    speechSynthesis.speak(u);
+    const mien=++PAROLE,occupe=speechSynthesis.speaking||speechSynthesis.pending;speechSynthesis.cancel();stopAudio();
+    let fini=false;const f=()=>{if(!fini){fini=true;if(cb)cb()}};if(cb)setTimeout(f,t.length*95+4000);
+    // si la voix d'internet ne part pas, on recommence avec une voix du PC : un mot touché est toujours dit
+    const essai=n=>{if(mien!==PAROLE)return;const u=window.__u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate*(vpref.rate||1);u.pitch=pitch||vpref.pitch||1.05;
+      let v=bestVoice(lang);if(n){const p=lang.slice(0,2).toLowerCase(),l=voices.filter(q=>q.lang&&q.lang.toLowerCase().startsWith(p)&&q.localService);v=l[0]||v}if(v)u.voice=v;
+      let parti=false;const suite=()=>{if(parti||mien!==PAROLE)return;parti=true;if(n<1){MUETTE=Date.now()+18e4;try{speechSynthesis.cancel()}catch(e){};setTimeout(()=>essai(n+1),80)}};
+      u.onstart=()=>{parti=true};u.onend=()=>{if(mien===PAROLE&&parti)f()};
+      u.onerror=e=>{if(mien!==PAROLE||e.error==="interrupted"||e.error==="canceled")return;if(e.error==="not-allowed"&&parent!==window){parti=true;parent.postMessage({dis:t,ton:pitch||0},"*");return}parti=false;suite()};
+      setTimeout(suite,3500);speechSynthesis.speak(u)};
+    const d=Date.now()<MUETTE?1:0;occupe?setTimeout(()=>essai(d),60):essai(d);
   }catch(e){if(cb)setTimeout(cb,4000)}
 }
 let curAudio=null;function stopAudio(){try{if(curAudio){curAudio.pause();curAudio=null}}catch(e){}}
@@ -2770,7 +2776,7 @@ const MUS=(()=>{
 })();
 $("#bMus").onclick=e=>{e.stopPropagation();MUS.toggle()};
 
-function hush(){try{AZ.cancel()}catch(e){};try{if(NATIVE)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){};stopAudio();document.querySelectorAll("iframe.plf").forEach(f=>{try{const w=f.contentWindow;w.hush&&w.hush();if(!NATIVE)w.speechSynthesis.cancel()}catch(e){}})}
+function hush(){PAROLE++;try{AZ.cancel()}catch(e){};try{if(NATIVE)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){};stopAudio();document.querySelectorAll("iframe.plf").forEach(f=>{try{const w=f.contentWindow;w.hush&&w.hush();if(!NATIVE)w.speechSynthesis.cancel()}catch(e){}})}
 $("#bSnd").textContent=sound?"🔊":"🔇";
 $("#bSnd").onclick=()=>{sound=!sound;$("#bSnd").textContent=sound?"🔊":"🔇";try{localStorage.setItem("uy_snd",sound?"1":"0")}catch(e){};if(!sound)hush();else say("J’ai retrouvé ma voix !")};
 /* ---------- fête ---------- */
@@ -4636,7 +4642,7 @@ Règles :
     return t.replace(/<\/?reponse>/gi,"").replace(/\*\*?|#+\s|`/g,"").replace(/https?:\/\/\S+/g,"").replace(/\n{2,}/g,"\n").trim();
   }
   async function call(model,body,key){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
     const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j};
   }
   /* Jarvis (FreeLLMAPI sur le PC → modèles gratuits NVIDIA) : sans limite de questions par jour */
@@ -4672,7 +4678,7 @@ Règles :
   }
   // réveille l'IA du PC à l'avance : la première réponse arrive plus vite
   async function warm(){try{await autoLocal();const c=cfg();if(!c.lm)return;fetch((c.lu||"http://localhost:11434").replace(/\/+$/,"")+"/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:c.lm,prompt:"",keep_alive:"30m"})}).catch(()=>{})}catch(e){}}
-  async function localModels(url){try{const r=await fetch((url||"http://localhost:11434").replace(/\/+$/,"")+"/api/tags");const j=await r.json();return (j.models||[]).map(m=>m.name)}catch(e){return null}}
+  async function localModels(url){try{const r=await fetch((url||"http://localhost:11434").replace(/\/+$/,"")+"/api/tags",{signal:AbortSignal.timeout(2500)});const j=await r.json();return (j.models||[]).map(m=>m.name)}catch(e){return null}}
   // sur le PC : si Ollama tourne, on le trouve tout seul (pas de limite de questions)
   let autoTried=false;
   async function autoLocal(){
@@ -4683,17 +4689,28 @@ Règles :
     let pick=null;for(const p of pref){pick=ok.find(n=>n.startsWith(p));if(pick)break}pick=pick||ok[0];
     set(Object.assign(cfg(),{lm:pick,la:true}));
   }
+  /* réponses que le Hibou connaît par cœur : immédiates, même sans internet */
+  const SAVOIR=[["ciel.*bleu", "Le Soleil envoie une lumière de toutes les couleurs. En traversant l’air, le bleu s’éparpille partout dans le ciel. Alors, quand on lève les yeux, on voit du bleu !"], ["(dor|sommeil).*poisson|poisson.*dor", "Les poissons se reposent sans fermer les yeux, car presque tous n’ont pas de paupières. Ils restent calmes, près du fond ou cachés dans les plantes."], ["volcan", "Un volcan, c’est une montagne avec un chemin qui descend très profond dans la Terre. Là-dessous, la roche est si chaude qu’elle fond. Quand elle sort, on l’appelle la lave !"], ["lune.*(forme|change|croissant)", "La Lune ne change pas vraiment de forme ! C’est une boule, et le Soleil en éclaire toujours une moitié. Comme elle tourne autour de nous, on voit cette partie éclairée un peu plus ou un peu moins."], ["plus (grand|gros) animal", "C’est la baleine bleue ! Elle est aussi longue que deux autobus. C’est le plus gros animal de la Terre."], ["arc.en.ciel", "Quand il pleut et que le Soleil brille en même temps, les gouttes d’eau séparent la lumière en plusieurs couleurs. Ça dessine un arc-en-ciel !"], ["pourquoi.*pleu|(d.o[uù]|comment).*pluie", "L’eau de la mer et des lacs monte dans le ciel, toute légère. Elle forme des nuages. Quand les gouttes deviennent trop lourdes, elles tombent : c’est la pluie !"], ["dinosaure.*(disparu|mort|plus|o[uù])", "Il y a très longtemps, un énorme caillou de l’espace est tombé sur la Terre. Il a fait froid et sombre, et les dinosaures n’ont plus trouvé à manger. Mais les oiseaux sont leurs petits cousins !"], ["mer.*sal", "La pluie et les rivières emportent un tout petit peu de sel des roches jusqu’à la mer. Depuis très longtemps, ce sel s’y rassemble. Voilà pourquoi la mer est salée !"], ["pourquoi.*(il fait )?nuit", "La Terre tourne sur elle-même comme une toupie. Quand notre côté regarde le Soleil, c’est le jour. Quand il lui tourne le dos, c’est la nuit !"], ["abeille.*miel|miel.*abeille|comment.*miel", "Les abeilles boivent le nectar sucré des fleurs. Elles le rapportent à la ruche, où il devient épais et doré : c’est le miel !"], ["avion.*vol|vol.*avion", "Les moteurs poussent l’avion très vite. L’air qui passe autour de ses ailes le porte vers le haut. Alors, il s’envole !"], ["girafe.*cou|cou.*girafe", "Avec son long cou, la girafe attrape les feuilles tout en haut des arbres, là où les autres animaux ne peuvent pas aller !"], ["plus rapide", "Sur la terre, c’est le guépard, il court aussi vite qu’une voiture. Et dans le ciel, c’est le faucon pèlerin quand il plonge !"], ["dents", "Tes dents de lait sont petites, comme toi. Quand tu grandis, elles tombent et laissent la place à de plus grandes dents. C’est normal !"], ["soleil.*(chaud|brill|br[uû]l)|c.est quoi.*soleil", "Le Soleil est une étoile, une énorme boule de gaz très, très chaude. Il nous donne la lumière et la chaleur. Il ne faut jamais le regarder droit dans les yeux !"], ["[ée]toile.*(brill|quoi)|c.est quoi.*[ée]toile", "Les étoiles sont des soleils très lointains. Elles brillent aussi le jour, mais le ciel est trop clair pour qu’on les voie."]].map(([r,t])=>[new RegExp(r,"i"),t]);
+  const savoir=q=>{const x=q.replace(/[’']/g,"'");if(x.length>70)return null;const s=SAVOIR.find(k=>k[0].test(x));return s&&s[1]};
   async function ask(q,ctx){
     await autoLocal();
-    const c=cfg();if(!c.key&&!c.lm&&!c.jk)return {err:"nokey"};
+    const c=cfg();if(!c.key&&!c.lm&&!c.jk&&!savoir(q))return {err:"nokey"};
     if(BAD.test(" "+q+" "))return {txt:"Ça, c’est une question à poser à papa ou maman. Tu veux savoir pourquoi le ciel est bleu ?",blocked:true};
     const user=(ctx?`(Youssouf regarde en ce moment : ${ctx}.) `:"")+q;
-    if(c.jk){const jt=await askJarvis(c,user); // Jarvis d'abord : sans limite
-      if(jt){hist.push({role:"user",parts:[{text:user}]},{role:"model",parts:[{text:jt}]});hist=hist.slice(-12);log(q,"[Jarvis] "+jt);return {txt:jt,src:"jarvis",logged:true}}
-      if(!c.lm&&!c.key)return {err:jErr||"jarvis"}}
-    if(c.lm){const lt=await askLocal(c,user); // IA du PC : sans limite
-      if(lt){hist.push({role:"user",parts:[{text:user}]},{role:"model",parts:[{text:lt}]});hist=hist.slice(-12);log(q,"[PC] "+lt);return {txt:lt,src:"local",logged:true}}
-      if(!c.key)return {err:"local"}}
+    const su=savoir(q);if(su&&!ctx){hist.push({role:"user",parts:[{text:user}]},{role:"model",parts:[{text:su}]});hist=hist.slice(-12);log(q,"[Hibou] "+su);return {txt:su,src:"savoir",logged:true}}
+    // les IA partent l'une après l'autre sans s'attendre : la première qui répond gagne, et au bout de 45 s on n'attend plus
+    const garde=(t,src,nom)=>{hist.push({role:"user",parts:[{text:user}]},{role:"model",parts:[{text:t}]});hist=hist.slice(-12);log(q,nom+t);return {txt:t,src,logged:true}};
+    let gagne=false;const att=ms=>new Promise(r=>setTimeout(r,ms)),L=[];
+    if(c.jk)L.push(["jarvis",()=>askJarvis(c,user,40000).then(t=>t?{t,n:"[Jarvis] "}:null)]);
+    if(c.lm)L.push(["local",()=>askLocal(c,user).then(t=>t?{t,n:"[PC] "}:null)]);
+    if(c.key)L.push(["gemini",()=>gagne?null:askGem(c,user).then(r=>r&&r.txt?{r}:(gerr=r,null))]);
+    let gerr=null;
+    const res=await Promise.race([att(45000).then(()=>null),new Promise(ok=>{let reste=L.length,i=0;const part=()=>{if(gagne||i>=L.length)return;const [src,fn]=L[i++];let passe=false;const suivant=()=>{if(!passe){passe=true;part()}};
+      Promise.resolve(fn()).catch(()=>null).then(x=>{if(x&&!gagne){gagne=true;ok({...x,src})}else if(--reste<=0)ok(null);else suivant()});setTimeout(suivant,6000)};part()})]);
+    gagne=true;if(res)return res.r||garde(res.t,res.src,res.n);
+    if(gerr)return gerr;return {err:c.jk?(jErr||"jarvis"):"local"};
+  }
+  async function askGem(c,user){
     const mx=c.max===0?0:(+c.max||40);if(mx>0&&count()>=mx)return {txt:"On a posé beaucoup de questions aujourd’hui ! Mon cerveau de hibou a besoin de dormir. On continue demain ?"};
     const contents=[...hist.slice(-8),{role:"user",parts:[{text:user}]}];
     const safety=["HARM_CATEGORY_HARASSMENT","HARM_CATEGORY_HATE_SPEECH","HARM_CATEGORY_SEXUALLY_EXPLICIT","HARM_CATEGORY_DANGEROUS_CONTENT"].map(category=>({category,threshold:"BLOCK_LOW_AND_ABOVE"}));
@@ -5169,7 +5186,7 @@ try{if(!NATIVE&&"serviceWorker" in navigator&&location.protocol==="https:"&&!/cl
 /* ---------- départ ---------- */
 const ferme=()=>{try{$("#mod").classList.remove("on")}catch(_){}try{STUDIO.close()}catch(_){}try{GEM.close()}catch(_){}};
 const VERS={espace2:espace,globe,explorer,monde,france,europe,histoire,espace,lune,dinosaures,metiers,decouvertes:sciences,ecole,langues,grammaire:bescherelle,corps,aliments,quiz:quizMenu,dessin,chercher:recherche,dessinsanimes:cartoons,petitelune:contes,videos,histoires:lire,calculs:calcul,animaux2:animaux,cuisine,jeux,studio,boutique,netflix:tvKids,ancienne:maison,hibou:()=>{title("Le Hibou Savant");view.innerHTML="";GEM.open("")}};
-addEventListener("message",e=>{if(e.source!==parent)return;const m=e.data||{};if(m.vers&&VERS[m.vers]){ferme();stack=[];cur=null;if(m.voix)vpref.fr=m.voix;if(m.etoiles!=null){stars=m.etoiles;saveStars()}go(VERS[m.vers],undefined)}if(m.retour)$("#bBack").click();if(m.parents)$("#bLock").click();if(m.chut){clearT();hush();try{MUS&&MUS.stop&&MUS.stop()}catch(_){}cur=null;ferme();view.innerHTML=""}});
+addEventListener("message",e=>{if(e.source!==parent)return;const m=e.data||{};if(m.vers&&VERS[m.vers]){ferme();stack=[];cur=null;if(m.etoiles!=null){stars=m.etoiles;saveStars()}go(VERS[m.vers],undefined)}if(m.retour)$("#bBack").click();if(m.parents)$("#bLock").click();if(m.son!=null&&sound!==!!m.son)$("#bSnd").click();if(m.musique)$("#bMus").click();if(m.leger!=null)window.__LEG=m.leger;if(m.relit){try{vpref=JSON.parse(localStorage.getItem("uy_voice")||"{}")}catch(_){}}if(m.chut){clearT();hush();try{MUS&&MUS.stop&&MUS.stop()}catch(_){}cur=null;ferme();view.innerHTML=""}});
 lockOn(true);parent.postMessage({pret:1},"*");
 }
 </script>
