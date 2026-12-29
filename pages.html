@@ -1156,7 +1156,7 @@ function planet3D(box,tex,opt={}){
 /* ===================== L'ESPACE DE JEUX ===================== */
 const JEUX=[
  {e:"🏎️",n:"Le grand prix des copains",s:"Nouveau ! Course de karts en 3D",c:"c1",go:()=>go(kart3d)},
- {e:"🧱",n:"Mon monde en cubes",s:"Nouveau ! Construis tout en 3D",c:"c8",go:()=>go(cubes3d)},
+ {e:"🧱",n:"Mon grand monde",s:"Nouveau ! Construis, conduis, explore",c:"c8",go:()=>go(cubes3d)},
  {e:"🐾",n:"Mon animal magique",s:"Nouveau ! Adopte et prends soin de lui",c:"c4",go:()=>go(animal3d)},
  {e:"🫧",n:"Les bulles magiques",s:"Nouveau ! Éclate-les avec tes mains",c:"c6",go:()=>go(bulles3d)},
  {e:"🌱",n:"Mon potager",s:"Nouveau ! Plante, arrose et récolte",c:"c2",go:()=>go(potager3d)},
@@ -1190,7 +1190,7 @@ function j3(k,t){title(t);document.body.classList.add("nodock");
     sayAs:(k,x)=>{try{parcSay(k,x)}catch(e){say(x)}},img:ch=>{const e=EMO[ch]||EMO[ch+"\ufe0f"];return e?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 ${e[1]} ${e[2]}">${e[0]}</svg>`):null}};
   loadScript("three-lite.js").then(()=>loadScript("jeux3d.js")).then(()=>{const w=$("#j3");if(!w)return;w.innerHTML="";ctx.W=w;J3[k](ctx)}).catch(()=>{const w=$("#j3");if(w)w.innerHTML=`<div class="mload">😕 Ce jeu ne peut pas s’ouvrir ici.</div>`})}
 function kart3d(){j3("kart","Le grand prix des copains")}
-function cubes3d(){j3("cubes","Mon monde en cubes")}
+function cubes3d(){if(parent!==window){parent.postMessage({maison:'construire'},'*');return}j3("cubes","Mon monde en cubes")}
 function animal3d(){j3("animal","Mon animal magique")}
 function bulles3d(){j3("bulles","Les bulles magiques")}
 function potager3d(){j3("potager","Mon potager")}
