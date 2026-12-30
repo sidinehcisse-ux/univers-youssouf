@@ -2997,7 +2997,7 @@ const MUS=(()=>{
 })();
 $("#bMus").onclick=e=>{e.stopPropagation();MUS.toggle()};
 
-function hush(){PAROLE++;try{AZ.cancel()}catch(e){};try{if(NATIVE)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){};stopAudio();document.querySelectorAll("iframe.plf").forEach(f=>{try{const w=f.contentWindow;w.hush&&w.hush();if(!NATIVE)w.speechSynthesis.cancel()}catch(e){}})}
+function hush(){PAROLE++;try{if(parent!==window)parent.postMessage({tais:1},"*")}catch(e){};try{AZ.cancel()}catch(e){};try{if(NATIVE)AndroidTTS.stop();else speechSynthesis.cancel()}catch(e){};stopAudio();document.querySelectorAll("iframe.plf").forEach(f=>{try{const w=f.contentWindow;w.hush&&w.hush();if(!NATIVE)w.speechSynthesis.cancel()}catch(e){}})}
 $("#bSnd").textContent=sound?"🔊":"🔇";
 $("#bSnd").onclick=()=>{sound=!sound;$("#bSnd").textContent=sound?"🔊":"🔇";try{localStorage.setItem("uy_snd",sound?"1":"0")}catch(e){};if(!sound)hush();else say("J’ai retrouvé ma voix !")};
 /* ---------- fête ---------- */
